@@ -2145,7 +2145,7 @@ summary:focus-visible {
     border-radius: 50%;
   }
 
-  .page-lesson .viewer-bar-btn.viewer-count { padding-inline: 6px; font-variant-numeric: tabular-nums; }
+  .page-lesson .viewer-bar-btn.viewer-count { min-inline-size: 64px; padding-inline: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .page-lesson .viewer-lang-btn[aria-pressed="true"] { background: var(--pg-navy-800); color: #fff; border-color: var(--pg-navy-800); }
   .page-lesson .viewer-divider { inline-size: 1px; block-size: 24px; background: var(--pg-rule); }
 
