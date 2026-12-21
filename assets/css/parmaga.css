@@ -1026,6 +1026,16 @@ summary:focus-visible {
   .page-lesson main {
     padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
   }
+
+  /* في وضع العرض آخر عنصر في المستند هو زر الرجوع إلى القراءة، فلا
+     حاجة إلى الحجز الكامل: 28px فوق الشريط المقيس تغلق الصفحة بدل أن
+     تترك الزر يعوم في أكبر فراغ على الشاشة. حجز وضع القراءة كما هو. */
+  .page-lesson[data-viewer-stage="on"] {
+    padding-bottom: 0;
+  }
+  .page-lesson[data-viewer-stage="on"] main {
+    padding-bottom: calc(var(--viewer-bar-h, 106px) + 28px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* ADR-0012 §4: responsive يغيّر الحجم والموضع فقط. هذه الكتلة لا تنشئ
@@ -2695,6 +2705,14 @@ summary:focus-visible {
   display: flex;
   justify-content: center;
   margin-block-start: var(--pg-space-6);
+  /* يظهر كاملًا فوق الشريط فقط: لا شريحة مقصوصة ولا نقرة على لفظ مقطوع. */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.page-lesson[data-viewer-stage="on"] .lesson-return.is-clear {
+  opacity: 1;
+  pointer-events: auto;
 }
 .page-lesson .lesson-return-btn {
   min-block-size: var(--pg-touch-target);
@@ -2736,7 +2754,9 @@ summary:focus-visible {
   .page-lesson .lesson-viewer-controls,
   .page-lesson .lesson-stage,
   .page-lesson .lesson-notice,
-  .page-lesson .lesson-pen {
+  .page-lesson .lesson-pen,
+  .page-lesson .lesson-return,
+  .page-lesson[data-viewer-stage="on"] .lesson-return {
     display: none;
   }
 

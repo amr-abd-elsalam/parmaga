@@ -2942,6 +2942,28 @@
     if (!el.stage || !el.controls) { return; }
     var h = Math.round(el.controls.getBoundingClientRect().height);
     if (h > 0) { el.stage.style.marginBlockEnd = (h + 24) + 'px'; }
+    watchReturnReveal(h);
+  }
+
+  var returnObserver = null;
+
+  /* زر الرجوع آخر المستند: لا يُنقر ولا يُرى نصف ظاهر فوق الشريط. المراقب
+     يقيس ما فوق الشريط وحده (rootMargin سالب بارتفاعه) ويمنح is-clear حين
+     يصير الزر كاملًا فوقه. لا مستمع تمرير ولا قراءة تخطيط في كل إطار. */
+  function watchReturnReveal(barHeight) {
+    if (!el.returnBlock) { return; }
+    if (typeof IntersectionObserver !== 'function') {
+      el.returnBlock.classList.add('is-clear');
+      return;
+    }
+    if (returnObserver) { returnObserver.disconnect(); returnObserver = null; }
+    if (!barHeight) { return; }
+    returnObserver = new IntersectionObserver(function (entries) {
+      var entry = entries[0];
+      var clear = !!(entry && entry.isIntersecting && entry.intersectionRatio >= 1);
+      el.returnBlock.classList.toggle('is-clear', clear);
+    }, { rootMargin: '0px 0px -' + barHeight + 'px 0px', threshold: [1] });
+    returnObserver.observe(el.returnBlock);
   }
 
   /* ---------- طبقة التحكم: زرا disclosure ولوحتان ---------- */
@@ -4331,6 +4353,7 @@
       el.jumpList = controls.querySelector('[data-viewer-jump-list]');
       el.play = controls.querySelector('[data-viewer-play]');
       el.mode = controls.querySelector('[data-viewer-mode]');
+      el.returnBlock = document.querySelector('[data-viewer-return]');
       el.returnReading = document.querySelector('[data-viewer-return-reading]');
       el.replay = controls.querySelector('[data-viewer-replay]');
       el.skip = controls.querySelector('[data-viewer-skip]');

@@ -40,14 +40,14 @@ ADR_0022_PATH = (
 SECTION_BEGIN = "/* BEGIN lesson-board */"
 SECTION_END = "/* END lesson-board */"
 
-PRINT_BLOCK_LINES = 98
-PRINT_BLOCK_SHA1 = "f8bf32aa9b06dd8d72704d6abab9a37a987a14c3"
+PRINT_BLOCK_LINES = 100
+PRINT_BLOCK_SHA1 = "6c8f9726d0966671435720d239b6094c382d0c84"
 VIEWER_SHA256 = (
     # مرساة بايتات العارض. تغيّرت مع نقل الشريط السفلي من النموذج:
 
-    # كانت cd929a928d6d462ec635f5fde66a39549ce2fd60c1b333ab63ad3d7ea287aaf8، وصارت 7b78c4995e4f60b4abc84603a1e84db3076b053ae0a11b3886b4676edb25e139.
+    # كانت cd929a928d6d462ec635f5fde66a39549ce2fd60c1b333ab63ad3d7ea287aaf8، وصارت 42e39dab45c328babe8a9c7de988ad4c0a05d67ee720e2fc9882115cf1e93993.
 
-    "7b78c4995e4f60b4abc84603a1e84db3076b053ae0a11b3886b4676edb25e139"
+    "42e39dab45c328babe8a9c7de988ad4c0a05d67ee720e2fc9882115cf1e93993"
 )
 
 COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\r\n]*", re.DOTALL)
