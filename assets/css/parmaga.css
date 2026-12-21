@@ -790,21 +790,18 @@ summary:focus-visible {
   margin-bottom: var(--pg-space-8);
 }
 
-.lesson-eyebrow {
-  margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-2);
-  /* سطر بيانات فوق العنوان لا فقرة: 13/700 بالذهبي، مثل سطر رقم الدرس في
-     الشريط واللوحة، وسطر واحد على 390 وعلى 320 (12px تحت 360). */
-  color: var(--pg-wood-700);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 18px;
-}
-
 .page-lesson main h1 {
-  margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-3);
+  /* العنوان في وسط الصفحة: سطر الترويسة أُزيل، فالعنوان هو أول ما يُقرأ،
+     ووسط الصفحة يجعله محورًا لا سطرًا ملتصقًا بالحافة. الالتفاف يبقى
+     متوسطًا على السطرين. */
+  /* المسافة أعلاه من الشريط لا من الترويسة: الترويسة أُزيلت، فالعنوان يحتاج
+     فاصلًا يحمي حدّه العلوي من الشريط اللاصق، وتحته مسافة قبل سطر التعريف. */
+  margin: var(--pg-space-7) var(--pg-space-0) var(--pg-space-4);
   font-size: var(--pg-font-size-heading-2);
   line-height: var(--pg-line-height-heading-2);
   color: var(--pg-navy-900);
+  text-align: center;
+  text-wrap: balance;
 }
 
 .lesson-lede {
@@ -1167,50 +1164,6 @@ summary:focus-visible {
   color: var(--pg-slate-600);
 }
 
-.lesson-foot {
-  margin-top: var(--pg-space-9);
-  padding-top: var(--pg-space-4);
-  border-top: var(--pg-border-width) solid var(--pg-rule);
-}
-
-@media screen {
-  .page-lesson .lesson-nav {
-    display: grid;
-    direction: rtl;
-    grid-template-columns: repeat(3, minmax(var(--pg-touch-target), 1fr));
-    gap: var(--pg-space-3);
-    padding-inline: var(--pg-space-1);
-  }
-
-  .page-lesson .lesson-nav > .action-link {
-    grid-row: 1;
-    display: grid;
-    place-items: center;
-    min-inline-size: var(--pg-touch-target);
-    padding-inline: var(--pg-space-1);
-    text-align: center;
-    overflow-wrap: anywhere;
-    scroll-margin-block-end: var(--pg-space-10);
-  }
-
-  .page-lesson .lesson-nav-prev {
-    grid-column: 1;
-  }
-
-  .page-lesson .lesson-nav-home {
-    grid-column: 2;
-  }
-
-  .page-lesson .lesson-nav-next {
-    grid-column: 3;
-  }
-
-  /* Extra scroll room while the existing fixed viewer panel is open. */
-  .page-lesson main:has(.lesson-viewer-controls[data-panel-open]:not([hidden])) .lesson-foot {
-    padding-block-end: 60vh;
-    padding-block-end: 60dvh;
-  }
-}
 
 /* Interactive Mode — يُفعَّل بعد أول تركيب تفاعلي ناجح وحده.
    تُطوى الصفحات غير النشطة بصريًا، وتُطوى صورة الصفحة النشطة لأن المسرح
@@ -1806,11 +1759,6 @@ summary:focus-visible {
   .page-lesson { --pg-strip-pad: 0px; }
 }
 
-/* السطر كاملًا 316٫7px على 390؛ وعلى 320 المتاح 304 فقط، فينكسر
-   «الذكاء الاصطناعي» بين سطرين. خطوة 12px تُبقيه سطرًا واحدًا. */
-@media screen and (max-width: 359px) {
-  .lesson-eyebrow { font-size: 12px; }
-}
 
 /* الشريط مخفي افتراضيًا ولا يظهر إلا على الشاشة: في الطباعة لا تنقّل. */
 .lesson-switch { display: none; }
@@ -1917,6 +1865,27 @@ summary:focus-visible {
 }
 
 .page-lesson .viewer-sheet-title { margin: 0; font-size: 17px; }
+
+/* الرابط إلى الرئيسة داخل اللوحة: التذييل أُزيل، فالصفحة تحتاج طريقًا إلى
+   الرئيسة يبقى في الوسم ويعمل بلا سكربت، تحت القائمة لا في صف العنوان. */
+.lesson-picker-home-row {
+  margin: var(--pg-space-3) var(--pg-space-0) var(--pg-space-0);
+  text-align: center;
+}
+
+.lesson-picker-home {
+  display: inline-block;
+  padding: var(--pg-space-2) var(--pg-space-3);
+  color: var(--pg-navy-700);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.lesson-picker-home:focus-visible {
+  outline: var(--pg-border-width-strong, 2px) solid var(--pg-navy-700);
+  outline-offset: 2px;
+}
 
 .page-lesson .viewer-sheet-close {
   min-inline-size: var(--pg-touch-target);
