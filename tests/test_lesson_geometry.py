@@ -85,15 +85,32 @@ class LessonGeometryTests(unittest.TestCase):
         self.assertEqual(
             state["overlapChrome"],
             0,
-            "button %r intersects the viewer controls %r by %d px²"
+            "button %r intersects the viewer controls %r by %d px\u00b2"
             % (state["button"], state["chrome"], state["overlapChrome"]),
         )
         self.assertEqual(
             state["overlapBar"],
             0,
-            "button %r intersects a fixed bar %r by %d px²"
+            "button %r intersects a fixed bar %r by %d px\u00b2"
             % (state["button"], state["bar"], state["overlapBar"]),
         )
+
+    def test_button_sits_a_gap_above_the_bar(self):
+        """انحدارُ الإرساء: الزر يُقاس على الحاوية الخارجية لا على الشريط الداخلي.
+
+        الزر القديم كان يأخذ حدّ الشريط الداخلي، فينزل تحت صفّ التشغيل ويلامس
+        الحاوية. هذا الاختبار يسقط على ذلك الإرساء ويمرّ على الحالي.
+        """
+        state = self.payload()["state"]
+        gap = state["chrome"]["y"] - (state["button"]["y"] + state["button"]["h"])
+        self.assertGreaterEqual(
+            gap,
+            8,
+            "button %r is only %dpx above the bar %r" % (state["button"], gap, state["chrome"]),
+        )
+
+    def test_button_stays_inside_the_viewport(self):
+        state = self.payload()["state"]
         self.assertGreaterEqual(state["button"]["y"], 0, "button above the viewport: %r" % state["button"])
         self.assertLessEqual(
             state["button"]["y"] + state["button"]["h"],

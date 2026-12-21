@@ -63,7 +63,7 @@
       var audioTop = audio.getBoundingClientRect().top;
       if (audioTop > 0 && audioTop < chrome.getBoundingClientRect().top) { anchor = audio; }
     }
-    var offset = Math.max(0, Math.round(window.innerHeight - anchor.getBoundingClientRect().top + 12));
+    var offset = Math.max(0, Math.round(window.innerHeight - anchor.getBoundingClientRect().top + 20));
     btn.style.insetBlockEnd = offset + 'px';
   }
 

@@ -2096,6 +2096,9 @@ summary:focus-visible {
   .page-lesson .lesson-viewer-controls {
     position: fixed;
     z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     inset-inline: 0;
     inset-block-end: 0;
     padding: 5px 8px 8px;
@@ -2156,15 +2159,32 @@ summary:focus-visible {
     border-radius: 50%;
   }
 
+  .page-lesson .viewer-bar-btn:focus-visible,
+  .page-lesson .viewer-primary:focus-visible {
+    outline: var(--pg-focus-width) solid var(--pg-navy-700);
+    outline-offset: var(--pg-focus-offset);
+  }
+
   .page-lesson .viewer-bar-btn.viewer-count { min-inline-size: 52px; padding-inline: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .page-lesson .viewer-lang-btn[aria-pressed="true"] { background: var(--pg-navy-900); color: #fff; border-color: var(--pg-navy-900); }
   .page-lesson .viewer-divider { inline-size: 1px; block-size: 24px; background: var(--pg-rule); }
+  /* أضيق من 360: الأدوات تصغر بدل أن تخرج من الشاشة. */
+  @media (max-width: 359px) {
+    .page-lesson .viewer-bar { gap: 2px; }
+    .page-lesson .viewer-group { gap: 2px; }
+    .page-lesson .viewer-bar-btn { min-inline-size: 32px; padding-inline: 3px; font-size: 14px; }
+    .page-lesson .viewer-bar-btn.viewer-count { min-inline-size: 46px; font-size: 12px; }
+    .page-lesson .viewer-primary { min-inline-size: 42px; min-block-size: 42px; }
+  }
 
+
+  /* صفّ التشغيل أولًا ثم صفّ الأدوات، كما في النموذج. */
   .page-lesson .viewer-progress {
+    order: -1;
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-block-start: 4px;
+    inline-size: 100%;
     direction: ltr;
   }
 
@@ -2180,7 +2200,7 @@ summary:focus-visible {
 
   .page-lesson .viewer-track-fill { display: block; block-size: 100%; inline-size: 0; background: var(--pg-navy-900); }
 
-  .page-lesson .viewer-sheet {
+  .page-lesson .lesson-viewer-controls .viewer-sheet {
     margin: auto;
     max-inline-size: 420px;
     inline-size: calc(100% - 32px);
@@ -2191,11 +2211,11 @@ summary:focus-visible {
     color: inherit;
   }
 
-  .page-lesson .viewer-sheet::backdrop { background: rgb(16 24 40 / 45%); }
-  .page-lesson .viewer-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-block-end: 10px; }
-  .page-lesson .viewer-sheet-title { margin: 0; font-size: 17px; }
-  .page-lesson .viewer-sheet-close { min-inline-size: 44px; min-block-size: 44px; border: 1px solid var(--pg-rule); border-radius: 12px; background: var(--pg-paper); font-size: 16px; }
-  .page-lesson .viewer-sheet .viewer-btn {
+  .page-lesson .lesson-viewer-controls .viewer-sheet::backdrop { background: rgb(16 24 40 / 45%); }
+  .page-lesson .lesson-viewer-controls .viewer-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-block-end: 10px; }
+  .page-lesson .lesson-viewer-controls .viewer-sheet-title { margin: 0; font-size: 17px; }
+  .page-lesson .lesson-viewer-controls .viewer-sheet-close { min-inline-size: 44px; min-block-size: 44px; border: 1px solid var(--pg-rule); border-radius: 12px; background: var(--pg-paper); font-size: 16px; }
+  .page-lesson .lesson-viewer-controls .viewer-sheet .viewer-btn {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2209,21 +2229,21 @@ summary:focus-visible {
   }
 
   /* شبكة بلاطات كما في النموذج: عمودان، و«بورد» و«إخفاء القلم» في الصف الأخير. */
-  .page-lesson .viewer-sheet:not([hidden]) {
+  .page-lesson .lesson-viewer-controls .viewer-sheet:not([hidden]) {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
   }
 
-  .page-lesson .viewer-sheet > .viewer-sheet-head,
-  .page-lesson .viewer-sheet > .viewer-sheet-row,
-  .page-lesson .viewer-sheet > .viewer-speed,
-  .page-lesson .viewer-sheet > .viewer-btn:not(.viewer-tile) { grid-column: 1 / -1; }
-  .page-lesson .viewer-sheet .viewer-select { inline-size: 100%; min-block-size: 44px; padding: 8px; font: 600 15px var(--pg-font, Arial, Tahoma, sans-serif); border: 1px solid var(--pg-rule); border-radius: 10px; background: #fff; color: inherit; }
+  .page-lesson .lesson-viewer-controls .viewer-sheet > .viewer-sheet-head,
+  .page-lesson .lesson-viewer-controls .viewer-sheet > .viewer-sheet-row,
+  .page-lesson .lesson-viewer-controls .viewer-sheet > .viewer-speed,
+  .page-lesson .lesson-viewer-controls .viewer-sheet > .viewer-btn:not(.viewer-tile) { grid-column: 1 / -1; }
+  .page-lesson .lesson-viewer-controls .viewer-sheet .viewer-select { inline-size: 100%; min-block-size: 44px; padding: 8px; font: 600 15px var(--pg-font, Arial, Tahoma, sans-serif); border: 1px solid var(--pg-rule); border-radius: 10px; background: #fff; color: inherit; }
 }
 
 @media screen and (prefers-reduced-motion: reduce) {
-  .page-lesson .viewer-sheet { transition: none; animation: none; }
+  .page-lesson .lesson-viewer-controls .viewer-sheet { transition: none; animation: none; }
 }
 
 @media print {
