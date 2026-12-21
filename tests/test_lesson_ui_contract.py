@@ -115,15 +115,18 @@ class TestExplicitEntry(SourceTestCase):
     """المعايير 9 و10 و13 و14 — الدخول والتشغيل بفعل صريح."""
 
     def test_entry_guarded_by_full_phase(self):
-        self.assertIn("function enterInteractive() {", self.js)
+        self.assertIn("function enterInteractive(quiet) {", self.js)
         self.assertIn("if (state.phase !== 'FULL') { return; }", self.js)
 
-    def test_entry_is_bound_to_the_mode_button_only(self):
-        # النموذج يرفع الدخول من ثلاث إيماءات مستخدم صريحة: زر الوضع، وزر
-        # التشغيل في وضع القراءة، واختيار صفحة من شبكة الصفحات. لا مسار آلي
-        # بينها، فالعقد هو الإيماءة لا العدد واحد.
-        self.assertIn("function enterInteractive() {", self.js)
+    def test_entry_is_bound_to_user_gestures_only(self):
+        # أربعة مواضع، كلها إيماءات مستخدم صريحة: زر الوضع، وزر التشغيل في
+        # وضع القراءة، واختيار صفحة من الشبكة، ومسار واحد لأزرار لوحة «⋯»
+        # (runOrEnter) التي تدخل العرض ثم تؤدي فعلها. لا مسار آلي بينها،
+        # فالعقد هو الإيماءة لا العدد واحد.
+        self.assertIn("function enterInteractive(quiet) {", self.js)
         self.assertEqual(3, self.js.count("enterInteractive();"))
+        self.assertEqual(1, self.js.count("enterInteractive(quiet);"))
+        self.assertIn("function runOrEnter(action, quiet) {", self.js)
         self.assertIn("data-viewer-mode", self.html)
 
     def test_loading_then_idle(self):
@@ -267,7 +270,7 @@ class TestUnifiedFloatingModel(SourceTestCase):
         تدريجيًا وسطر الحالة يقول إن الحركة بطلب. الحاجزان: الطلب لا يُرفع
         عند الدخول، والقلم لا يُبنى. والتشغيل يبقى فعل الطالب من زر التشغيل.
         """
-        self.assertIn("startRequested = !state.reduced;", self.js)
+        self.assertIn("startRequested = quiet ? false : !state.reduced;", self.js)
         self.assertIn("if (!root || !state.penVisible || state.reduced) { return null; }",
                       self.js)
 
@@ -409,20 +412,130 @@ class TestSpeedContract(SourceTestCase):
         # اسم واحد لا اسمان: السمة القديمة `data-lesson-stage` لا تبقى في الشجرة.
         self.assertNotIn("data-lesson-stage", self.css + self.js + self.html)
 
-    def test_the_header_carries_the_lesson_eyebrow(self):
-        """PORT-LIST 6: سطر الدرس فوق العنوان، من الإعداد لا من نص مكتوب.
+    def test_the_sheets_respect_the_bar_they_sit_above(self):
+        """سقف اللوحة وهامشها يحترمان الشريط، لا 80vh وحدها.
 
-        الدرس، ثم المادة، ثم الصف. غيابه كان أكبر فرق بصري غير الشريط.
+        في النموذج المرجعي كان درسان فقط، فما بلغت اللوحة الشريط. مع 14
+        درسًا بلغته ورسمت فوقه 94px على 390. السقف الآن النافذة ناقص ارتفاع
+        الشريط المقيس وهامشه، والهامش نفسه ارتفاع الشريط + 12.
         """
-        self.assertIn('{{LESSON_EYEBROW}}', self.template)
-        self.assertIn('<p class="lesson-eyebrow">', self.html)
-        self.assertIn(".lesson-eyebrow {", self.css)
-        self.assertIn("--pg-wood-700", self.css)
-        # النص نفسه في الصفحة المرسومة: الدرس أولًا ثم المادة بشرطة.
-        self.assertRegex(
-            self.html,
-            r'<p class="lesson-eyebrow">الدرس [^<—]+ — [^<]+</p>',
-        )
+        css = self.css
+        marker = "max-block-size: min(calc(100dvh - var(--viewer-bar-h, 106px) - 24px), 560px);"
+        self.assertIn(marker, css)
+        self.assertIn("margin: auto auto calc(var(--viewer-bar-h, 106px) + env(safe-area-inset-bottom, 0px) + 12px);", css)
+        self.assertIn("overflow-y: auto;", css)
+        # ولا سقف 58vh على قائمة الدروس: اللوحة وحدها هي الحاوية التي تُمرَّر.
+        self.assertNotIn("max-block-size: 58vh;", css)
+        listblock = css[css.index(".lesson-picker-list {"):]
+        listblock = listblock[:listblock.index("}")]
+        self.assertIn("max-block-size: none;", listblock)
+        self.assertIn("overflow-y: visible;", listblock)
+
+    def test_the_bar_height_is_measured_not_assumed(self):
+        """--viewer-bar-h يُضبط من الارتفاع المقيس لا من 132px افتراضي.
+
+        الفرق 26px كان يزيد المستند 134px ويترك فجوة 284px بعد آخر صفحة
+        حيث تكفي 168. المتغيّر يقرأه حشو الصفحة وسقف اللوحة وهامشها.
+        """
+        self.assertIn("function setBarHeight() {", self.js)
+        self.assertIn("document.documentElement.style.setProperty('--viewer-bar-h', h + 'px');", self.js)
+        self.assertIn("new window.ResizeObserver(setBarHeight).observe(el.controls);", self.js)
+        self.assertIn("var(--viewer-bar-h, 106px)", self.css)
+        self.assertNotIn("var(--viewer-bar-h, 132px)", self.css)
+
+    def test_the_top_strip_is_the_same_glass_as_the_bottom_bar(self):
+        """الشريط العلوي زجاج كالشريط السفلي، بالقيم نفسها لا بقيم جديدة.
+
+        النموذج المرجعي يترك الشريط ورقة مسطّحة والزجاج للشريط السفلي وحده؛
+        قرار المالك أن السطحين عائلة واحدة. القيم منقولة من كتلة الشريط
+        السفلي نفسها: blur 22px، saturate 1.4، حلقة الخشب، الظل.
+        """
+        css = self.css
+        marker = "rgba(253, 251, 242, .66) !important;"
+        at = css.index(marker, css.index(".page-lesson .lesson-switch"))
+        block = css[at:css.index("}", at)]
+        self.assertIn("blur(22px) saturate(1.4)", block)
+        self.assertIn("rgba(122, 78, 40, .45)", block)
+        self.assertIn("0 6px 24px rgba(122, 78, 40, .14)", block)
+        # والاحتياطي حين لا backdrop-filter: سطح معتم لا شفاف.
+        self.assertIn(".page-lesson .lesson-switch { background: rgba(253, 251, 242, .95) !important; }", css)
+        # والقيم هي قيم الشريط السفلي حرفيًا.
+        bar = css.split(".page-lesson .lesson-viewer-controls{")[1].split("}")[0]
+        self.assertIn("blur(22px) saturate(1.4)", bar)
+        self.assertIn("rgba(122, 78, 40, .45)", bar)
+
+    def test_the_lesson_header_carries_no_eyebrow(self):
+        """قرار المالك: سطر الترويسة ليس جزءًا من الصفحة، فلا يُنقل PORT-LIST 6.
+
+        عاد مع نقل الشريط لأن البند 6 طلبه؛ أُزيل الآن من القالب والورقة
+        والمنشئ، وبقي اسم المادة والصف في العنوان والوصف كما وضعهما البند 1.
+        """
+        self.assertNotIn("lesson-eyebrow", self.template)
+        self.assertNotIn("lesson-eyebrow", self.html)
+        self.assertNotIn("lesson-eyebrow", self.css)
+        self.assertNotIn("{{LESSON_EYEBROW}}", self.template)
+        # والصف يبقى في العنوان والوصف.
+        self.assertIn("ثانية بكالوريا | Parmaga", self.html)
+
+    def test_every_sheet_tile_enters_the_view_and_acts(self):
+        """لوحة «⋯» في وضع القراءة: لا زر يجيب نقرة بصمت.
+
+        في النموذج المرجعي كانت أربعة أزرار إمّا معطّلة بـdisabled فلا تطلق
+        نقرًا، وإمّا حيّة ولا تفعل شيئًا حتى يبدأ الشرح. الآن كل زر يحتاج
+        العرض التفاعلي يدخله ثم يفعل فعله، كما يفعل زر التشغيل.
+        """
+        self.assertIn("function runOrEnter(action, quiet) {", self.js)
+        for fn in ("onSkip", "onReplay", "onReplayLine"):
+            head = self.js.split("function %s() {" % fn)[1].split("\n")[1]
+            self.assertIn("runOrEnter(%s);" % fn, head, fn)
+        # القلم يدخل الوضع هادئًا: زر لا يقول إنه يشغّل لا يبدأ الشرح.
+        pen = self.js.split("function onPenToggle() {")[1].split("\n")[1]
+        self.assertIn("runOrEnter(onPenToggle, true);", pen)
+        # الطلب المعلّق يُنفَّذ بعد التركيب في الفرعين، ويُفرَّغ عند الفشل.
+        self.assertEqual(2, self.js.count("runPending();"))  # فرع البدء وفرع الجاهزية
+        self.assertGreaterEqual(self.js.count("pendingAction = null;"), 3)
+        fail = self.js.split("returnToFull('تعذّر تحميل العرض التفاعلي")[0][-240:]
+        self.assertIn("pendingAction = null;", fail)
+        plan = self.js.split("plan = buildPlan(root);")[1][:320]
+        self.assertIn("pendingAction = null;", plan)
+        # ولا تُعطَّل لأن الطالب في وضع القراءة.
+        self.assertIn("if (el.replay) { el.replay.disabled = loading; }", self.js)
+        self.assertIn("if (el.skip) { el.skip.disabled = loading; }", self.js)
+        self.assertIn("el.penToggle.disabled = loading;", self.js)
+        # والمعطّل يبدو معطّلًا: 0.45 بلا hover ولا تركيز.
+        block = self.css.split(".page-lesson .viewer-btn[disabled] {")[1].split("}")[0]
+        self.assertIn("opacity: 0.45;", block)
+        self.assertIn("pointer-events: none;", block)
+
+    def test_the_scroll_top_button_leaves_show_mode(self):
+        """زر الصعود يخصّ الدرس الطويل، ولا وجود له في وضع العرض.
+
+        قرار المالك: في وضع العرض صفحة واحدة على الشاشة، فلا شيء يُصعد
+        إليه. النموذج المرجعي يبقيه دائمًا، وهذا تباعد مقصود. الإخفاء
+        بالشفافية والانتقال لا بـdisplay، فلا يقفز عند الدخول والخروج.
+        """
+        self.assertIn('.page-lesson[data-viewer-stage="on"] .pg-top.is-visible {', self.css)
+        block = self.css.split('.page-lesson[data-viewer-stage="on"] .pg-top.is-visible {')[1].split('}')[0]
+        self.assertIn("visibility: hidden;", block)
+        self.assertIn("pointer-events: none;", block)
+        self.assertIn("transition: none;", block)
+        self.assertNotIn("display: none", block)
+        # ويبقى ظاهرًا في القراءة: القاعدة العامة لم تُمسّ.
+        visible = self.css.split('.page-lesson .pg-top.is-visible {')[1].split('}')[0]
+        self.assertIn("visibility: visible;", visible)
+        self.assertIn("pointer-events: auto;", visible)
+
+    def test_the_page_pill_shows_the_number_alone(self):
+        """الحبّة تعرض رقم الصفحة وحده، لا «1 من 49».
+
+        قرار المالك: العدد الكلي في سطر الحالة، وتكراره في الحبّة يجعلها
+        أعرض من الرقم الذي تعنيه. تباعد مقصود عن النموذج المرجعي، ويبقى
+        الرقم في شبكة الصفحات كما هو. والشبكة تعرض الأرقام وحدها أصلًا.
+        """
+        self.assertIn('data-viewer-jump-value>1</span>', self.html)
+        self.assertNotIn('data-viewer-jump-value>1 من 49', self.html)
+        self.assertIn("el.jumpValue.textContent = String(state.current);", self.js)
+        self.assertNotIn("' من ' + total", self.js)
 
     def test_progress_row_is_a_real_range_control(self):
         # تغيير عقد مقصود (B6): النموذج يجعل صفّ التقدّم مدىً حقيقيًا يُسحب
@@ -796,20 +909,20 @@ class TestOneGestureStart(SourceTestCase):
         self.assertEqual(1, self.js.count("var startRequested"))
         self.assertEqual(1, self.js.count("var pendingStart"))
 
-    def test_request_is_raised_only_by_the_entry_gesture(self):
-        """رفع الراية موضع واحد: enterInteractive. لا goTo ولا onJump ولا
-        onHistoryNav ولا onReplay يطلب بدءًا، فلا autoplay من أي مسار آخر."""
-        # موضع واحد يرفع الراية صراحةً: استئناف التشغيل. ودخول العرض يرفعها
-        # مشروطةً بتقليل الحركة (ADR-0008)، فيبقى الإيماء هو الشرط.
+    def test_request_is_raised_only_by_the_entry_gesture_and_the_advance(self):
+        """رفع الراية موضعان لا أكثر: enterInteractive عند الدخول، وadvancePage
+        عند نهاية المقطع. لا goTo ولا onJump ولا onHistoryNav ولا onReplay
+        يطلب بدءًا، فلا autoplay من أي مسار آخر."""
+        # استئناف التشغيل، ودخول العرض (مشروطةً بتقليل الحركة، ADR-0008).
         self.assertEqual(1, self.js.count("startRequested = true;"))
-        self.assertEqual(1, self.js.count("startRequested = !state.reduced;"))
-        # ولا واحدة منهما في advancePage: نهاية المقطع تقلب الصفحة ولا تبدأ
-        # صوتًا بلا إيماءة (ADR-0008/0009/0010 §5/0013).
+        self.assertEqual(1, self.js.count("startRequested = quiet ? false : !state.reduced;"))
+        # والتشغيل المتصل: ADR-0013 تعديل 1 — الصفحة التالية تبدأ وحدها كما في
+        # النموذج، والراية مشروطة هنا وحدها لأن النموذج يرفعها بلا شرط.
         advance = self.js.split("function advancePage() {")[1].split("\n  }")[0]
-        self.assertNotIn("startRequested = true;", advance)
-        gesture = self.js.split("function enterInteractive() {")[1].split("\n  }")[0]
+        self.assertIn("startRequested = !state.reduced;", advance)
+        gesture = self.js.split("function enterInteractive(quiet) {")[1].split("\n  }")[0]
         self.assertIn("setOpenPanel(null);", gesture)
-        self.assertIn("startRequested = !state.reduced;", gesture)
+        self.assertIn("startRequested = quiet ? false : !state.reduced;", gesture)
         self.assertIn("loadPage(state.current);", gesture)
         self.assertNotIn("startAnimation", gesture)
 
@@ -856,6 +969,54 @@ class TestOneGestureStart(SourceTestCase):
         body = self.js.split("function returnToFull(message) {")[1].split("\n  }")[0]
         self.assertIn("startRequested = false;", body)
         self.assertIn("pendingStart = null;", body)
+
+
+class TestContinuousPlayback(SourceTestCase):
+    """ADR-0013 تعديل 1 — نهاية المقطع في صفحة لها خليفة بمقطع تبدأ الصفحة
+    التالية صوتها وحدها، والمسار منسوخ من النموذج المرجعي لا معاد بناؤه."""
+
+    def setUp(self):
+        self.advance = self.js.split("function advancePage() {")[1].split("\n  }")[0]
+
+    def test_advance_raises_the_request_before_go_to(self):
+        # النموذج: startRequested = true; ثم goTo(n). غياب السطر هو العيب
+        # المُبلَّغ عنه في b58bc91: الصفحة تُقلب وتقف بلا صوت.
+        self.assertIn("startRequested = !state.reduced;", self.advance)
+        self.assertLess(
+            self.advance.index("startRequested = !state.reduced;"),
+            self.advance.index("goTo(n);"),
+        )
+
+    def test_advance_guards_precede_the_request(self):
+        # لا راية بعد آخر صفحة ولا على صفحة بلا مقطع: الحارسان يسبقان الرفع.
+        request = self.advance.index("startRequested = !state.reduced;")
+        self.assertLess(
+            self.advance.index("if (n > state.pages.length) { return; }"), request
+        )
+        self.assertLess(
+            self.advance.index("if (!hasNarration(n, narration.lang)) { return; }"),
+            request,
+        )
+
+    def test_advance_still_requires_the_interactive_mode(self):
+        self.assertIn(
+            "if (state.mode !== 'interactive' || !NARRATION_MODE) { return; }",
+            self.advance,
+        )
+
+    def test_schedule_advance_waits_for_the_end_and_a_narrated_successor(self):
+        body = self.js.split("function scheduleAdvance() {")[1].split("\n  }")[0]
+        self.assertIn(
+            "if (!autoAdvance || state.current >= state.pages.length) { return; }", body
+        )
+        self.assertIn("if (!hasNarration(state.current + 1, narration.lang)) { return; }", body)
+        self.assertIn("}, 500);", body)
+
+    def test_reduced_motion_keeps_the_single_page_stop(self):
+        # تباعد مقصود عن النموذج: النموذج يرفع الراية بلا شرط، ونحن نحمي
+        # ADR-0008. يُعلن في PR ولا يُخفى.
+        self.assertIn("startRequested = !state.reduced;", self.advance)
+        self.assertNotIn("startRequested = true;", self.advance)
 
 
 class TestIdleCountSuspendedWhileRunning(SourceTestCase):

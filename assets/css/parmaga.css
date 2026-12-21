@@ -1723,6 +1723,20 @@ summary:focus-visible {
   transform: translateY(0);
 }
 
+/* قرار المالك: زر الصعود يخصّ صفحة الدرس الطويلة لا صفحة واحدة على الشاشة.
+   في وضع العرض لا شيء يُصعد إليه، فيختفي الزر — بالشفافية والانتقال نفسهما
+   لا بـdisplay، فلا يقفز عند الدخول والخروج. والنموذج المرجعي يبقيه دائمًا،
+   وهذا تباعد مقصود. */
+.page-lesson[data-viewer-stage="on"] .pg-top.is-visible {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px);
+  /* الدخول قطع لا انتقال: لا يبقى الزر نصف ظاهر فوق صفحة واحدة. والعودة
+     إلى القراءة تبقى متدرّجة بقاعدة الزر العامة. */
+  transition: none;
+}
+
 .page-lesson .pg-top__ring {
   position: absolute;
   /* SVG عنصر مستبدل: المقاس المكتوب في وسمه يغلب inset، فيبقى المربع
@@ -1816,6 +1830,23 @@ summary:focus-visible {
     border-block-end: var(--pg-border-width) solid var(--pg-rule);
     box-shadow: 0 6px 12px rgb(60 40 20 / 8%);
     transition: transform .2s ease-out;
+  }
+
+  /* الشريط العلوي زجاج كالشريط السفلي: القيم نفسها (blur 22px، saturate 1.4،
+     حلقة الخشب، الظل) مُكيَّفة لارتفاع الشريط وحافته السفلية وحدها. السطحان
+     يُقرآن عائلة واحدة لا ورقتين مختلفتين. */
+  .page-lesson .lesson-switch {
+    background: rgba(253, 251, 242, .66) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    backdrop-filter: blur(22px) saturate(1.4);
+    border-block-end: 1.5px solid rgba(122, 78, 40, .45) !important;
+    border-end-start-radius: 16px;
+    border-end-end-radius: 16px;
+    box-shadow: 0 6px 24px rgba(122, 78, 40, .14) !important;
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .page-lesson .lesson-switch { background: rgba(253, 251, 242, .95) !important; }
   }
 
   /* كل ما يمرّر صفحة إلى الأعلى يترك حدّها العلوي تحت الشريط لا خلفه: تحميل
@@ -1953,10 +1984,12 @@ summary:focus-visible {
 .lesson-picker-list {
   display: grid;
   gap: var(--pg-space-1);
-  max-block-size: 58vh;
+  /* لا سقف للقائمة ولا تمرير داخلها: سقف 58vh كان يقصّ الدروس البعيدة بلا
+     دليل تمرير. اللوحة وحدها هي الحاوية التي تُمرَّر، وسقفها يحترم الشريط. */
+  max-block-size: none;
   margin: var(--pg-space-0);
   padding: var(--pg-space-0);
-  overflow-y: auto;
+  overflow-y: visible;
   list-style: none;
 }
 
@@ -2004,7 +2037,7 @@ summary:focus-visible {
    (ADR-0011)، والكتلة كلها داخل @media screen فلا تُطبع. */
 @media screen {
 /* ===== شريط التشغيل الجديد: شريط واحد دائم في الأسفل + ورقة «المزيد» ===== */
-.page-lesson { padding-bottom: calc(var(--viewer-bar-h, 132px) + env(safe-area-inset-bottom, 0px)); }
+.page-lesson { padding-bottom: calc(var(--viewer-bar-h, 106px) + env(safe-area-inset-bottom, 0px)); }
 
 .page-lesson .lesson-viewer-controls {
   position: fixed !important;
@@ -2174,15 +2207,27 @@ summary:focus-visible {
 
 .page-lesson .viewer-sheet {
   inline-size: min(420px, calc(100vw - 24px));
-  max-block-size: min(80vh, 560px);
+  /* السقف يحترم الشريط: المتاح هو النافذة ناقص ارتفاع الشريط المقيس وهامشه،
+     كما يحسبه حشو الصفحة نفسه. 80vh وحده كان يجعل اللوحة ترسم فوق الشريط
+     حين يكفي محتواها للنزول إليه (14 درسًا لا درسين). */
+  max-block-size: min(calc(100dvh - var(--viewer-bar-h, 106px) - 24px), 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 14px;
   border: 2px solid var(--pg-navy-700, #1b2a4a);
   border-radius: 14px;
   background: var(--pg-cream-50, #fdfbf5);
   color: var(--pg-navy-700, #1b2a4a);
-  margin: auto auto calc(env(safe-area-inset-bottom, 0px) + 12px);
+  margin: auto auto calc(var(--viewer-bar-h, 106px) + env(safe-area-inset-bottom, 0px) + 12px);
 }
 .page-lesson .viewer-sheet::backdrop { background: rgba(16, 24, 40, 0.45); }
+
+/* لوحة الدروس (14 درسًا بأسماء الوحدات) لا تتّسع في سقف 560px الذي كفى
+   النموذج المرجعي بدرسين: قائمة الدروس تأخذ المتاح كله فوق الشريط، ويبقى
+   التمرير الداخلي احتياطًا لا حاجة. */
+.page-lesson .viewer-sheet.lesson-picker {
+  max-block-size: calc(100dvh - var(--viewer-bar-h, 106px) - 24px);
+}
 .page-lesson .viewer-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-block-end: 10px; }
 .page-lesson .viewer-sheet-title { margin: 0; font-size: 17px; }
 .page-lesson .viewer-sheet-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-block-end: 10px; }
@@ -2587,6 +2632,15 @@ summary:focus-visible {
 /* زر الوضع مخفي حتى يُنقل وضع العرض كاملًا (B8): لا زر حيّ يعطب الصفحة. */
 .page-lesson .viewer-btn[hidden] { display: none !important; }
 
+/* الزر المعطّل يبدو معطّلًا. في النموذج المرجعي كان التعطيل تغيّر لون وحده،
+   فبدا الزر حيًّا على الهاتف؛ ومن نقر زرًا لا يفعل شيئًا ظنّ الموقع معطوبًا.
+   opacity 0.45 بلا hover ولا تركيز (pointer-events: none يمنع الحالتين). */
+.page-lesson .viewer-btn[disabled] {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
+}
+
 
 /* B8: وضع العرض والتكبير، منقولين من النموذج المرجعي. السمة الوحيدة هي
    data-viewer-stage على body، يضعها العارض وحده عند التركيب التفاعلي. */
@@ -2614,23 +2668,6 @@ summary:focus-visible {
 /* مساحة تمرير أسفل الصفحة في وضع العرض، فتستطيع آخر أسطر الصفحة أن تصعد
    فوق الشريط بدل أن يقف التمرير عند آخر المستند. */
 .page-lesson[data-viewer-stage="on"] .lesson-stage { margin-block-end: 55vh; }
-
-/* سطر البيانات فوق العنوان (PORT-LIST 6): الدرس، ثم المادة، ثم الصف.
-   13px/700 بالذهبي، كسطر رقم الدرس في اللوحة. */
-.lesson-eyebrow {
-  margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-2);
-  color: var(--pg-wood-700);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 18px;
-  text-wrap: balance;
-}
-
-/* السطر كاملًا ٣٠٩٫٧px على ٣٩٠؛ وعلى ٣٢٠ المتاح ٣٠٤ فقط، فينكسر
-   «الذكاء الاصطناعي» بين سطرين. خطوة ١٢px كما يفعل شريط الدرس تحت ٣٦٠. */
-@media screen and (max-width: 360px) {
-  .lesson-eyebrow { font-size: 12px; }
-}
 
 @media print {
   body {
