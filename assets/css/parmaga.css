@@ -1774,8 +1774,6 @@ summary:focus-visible {
   outline-offset: 2px;
 }
 
-.page-lesson[data-viewer-stage="on"] .pg-top { display: none; }
-
 @media (prefers-reduced-motion: reduce) {
   .page-lesson .pg-top,
   .page-lesson .pg-top__progress,
@@ -1787,6 +1785,193 @@ summary:focus-visible {
   .page-lesson .pg-top { background: rgb(253 251 242 / 94%); }
 }
 /* END scroll-top */
+
+/* BEGIN lesson-strip */
+/* ---------- التنقل بين الدروس ----------
+   شريط واحد أعلى الدرس: الدرس الحالي في وسطه، والسابق والتالي على طرفيه،
+   ويفتح الضغط على الوسط لوحة الدروس. الشريط يلتصق بأعلى الشاشة أثناء
+   القراءة، ويخرج منها في وضع العرض حيث الصفحة المركّبة وشريط الأدوات. */
+.page-lesson {
+  --pg-strip-pad: var(--pg-space-2);
+  --pg-strip-h: calc(var(--pg-touch-target) + (2 * var(--pg-strip-pad)) + var(--pg-border-width));
+}
+
+/* على 320x640 الشريط يبقى صفًا واحدًا بأزرار 44px. */
+@media screen and (max-width: 359px) {
+  .page-lesson { --pg-strip-pad: 0px; }
+}
+
+/* الشريط مخفي افتراضيًا ولا يظهر إلا على الشاشة: في الطباعة لا تنقّل. */
+.lesson-switch { display: none; }
+
+@media screen {
+  .lesson-switch {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 20;
+    display: flex;
+    align-items: stretch;
+    gap: var(--pg-space-1);
+    max-inline-size: 560px;
+    margin-inline: auto;
+    padding-block: var(--pg-strip-pad);
+    background: var(--pg-paper);
+    border-block-end: var(--pg-border-width) solid var(--pg-rule);
+    box-shadow: 0 6px 12px rgb(60 40 20 / 8%);
+  }
+
+  /* كل ما يمرّر صفحة إلى الأعلى يترك حدّها العلوي تحت الشريط لا خلفه: تحميل
+     #page-N والعودة إلى موضع محفوظ. */
+  .page-lesson:not([data-lesson-stage="on"]) .lesson-page {
+    scroll-margin-block-start: calc(var(--pg-strip-h) + 4px);
+  }
+}
+
+.lesson-switch-step,
+.lesson-switch-open {
+  min-block-size: var(--pg-touch-target);
+  border: var(--pg-border-width-strong, 2px) solid var(--pg-navy-700);
+  border-radius: var(--pg-radius-control);
+  background: var(--pg-paper-2);
+  color: var(--pg-navy-700);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lesson-switch-step {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--pg-touch-target);
+  font-size: 20px;
+  line-height: 1;
+  text-decoration: none;
+}
+
+/* ما بين السهمين: اسم الوحدة والدرس، ويُلمس لفتح قائمة الدروس. */
+.lesson-switch-open {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pg-space-1);
+  min-inline-size: 0;
+  padding-inline: var(--pg-space-2);
+  text-align: center;
+}
+
+.lesson-switch-code { font-weight: 700; white-space: nowrap; }
+
+.lesson-switch-caret { color: var(--pg-slate-600); font-size: 12px; line-height: 1; }
+
+@media screen and (max-width: 359px) {
+  .lesson-switch-code { font-size: 13px; }
+}
+
+/* الطرف الذي لا درس فيه يبقى في مكانه معتمًا: الصف لا يتغيّر عرضه بين درس
+   ودرس، فلا يقفز الوسط عند الانتقال. */
+.lesson-switch-step:not([href]) { opacity: 0.4; cursor: default; }
+
+.lesson-switch-step[href]:active,
+.lesson-switch-open:active {
+  background: var(--pg-navy-700);
+  color: var(--pg-paper);
+}
+
+.lesson-switch-open:active .lesson-switch-caret { color: var(--pg-paper); }
+
+.page-lesson[data-lesson-stage="on"] .lesson-switch { display: none; }
+
+/* لوحة الدروس: قائمة واحدة، الدرس الحالي معلَّم بحدّ وتظليل. */
+.page-lesson .viewer-sheet {
+  inline-size: min(520px, calc(100vw - 24px));
+  margin: auto;
+  padding: var(--pg-space-4);
+  border: var(--pg-border-width) solid var(--pg-rule);
+  border-radius: var(--pg-radius-control);
+  background: var(--pg-paper);
+  color: var(--pg-navy-900);
+  box-shadow: 0 18px 40px rgb(60 40 20 / 22%);
+}
+
+.page-lesson .viewer-sheet::backdrop { background: rgb(16 24 40 / 45%); }
+
+.page-lesson .viewer-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pg-space-2);
+  margin-block-end: var(--pg-space-2);
+}
+
+.page-lesson .viewer-sheet-title { margin: 0; font-size: 17px; }
+
+.page-lesson .viewer-sheet-close {
+  min-inline-size: var(--pg-touch-target);
+  min-block-size: var(--pg-touch-target);
+  border: var(--pg-border-width-strong, 2px) solid var(--pg-rule);
+  border-radius: var(--pg-radius-control);
+  background: #fff;
+  color: var(--pg-navy-900);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lesson-picker-note {
+  margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-3);
+  color: var(--pg-slate-600);
+  font-size: 13px;
+}
+
+.lesson-picker-list {
+  display: grid;
+  gap: var(--pg-space-1);
+  max-block-size: 58vh;
+  margin: var(--pg-space-0);
+  padding: var(--pg-space-0);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.lesson-picker-link {
+  display: grid;
+  gap: 2px;
+  min-block-size: var(--pg-touch-target);
+  padding: var(--pg-space-2) var(--pg-space-3);
+  border: var(--pg-border-width-strong, 2px) solid var(--pg-rule);
+  border-radius: var(--pg-radius-control);
+  background: #fff;
+  color: var(--pg-navy-900);
+  text-decoration: none;
+}
+
+/* رقم الدرس واسمه شيئان لا جملة واحدة: الرقم سطر مستقل 13/700 بالذهبي فوق
+   الاسم، والاسم سطر كامل الوزن تحته. */
+.lesson-picker-head { display: grid; gap: 2px; }
+
+.lesson-picker-code {
+  color: var(--pg-wood-700);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.lesson-picker-title { font-weight: 700; }
+
+/* عنوان الوحدة داخل القائمة: سطر فاصل رفيع، لا صف قابل للنقر. */
+.lesson-picker-unit {
+  padding: var(--pg-space-2) 2px 0;
+  color: var(--pg-slate-600);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lesson-picker-item[aria-current="page"] .lesson-picker-link {
+  border-color: var(--pg-navy-700);
+  background: var(--pg-paper-2);
+}
+/* END lesson-strip */
 
 @media print {
   body {
