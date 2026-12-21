@@ -115,7 +115,7 @@ class TestExplicitEntry(SourceTestCase):
     """المعايير 9 و10 و13 و14 — الدخول والتشغيل بفعل صريح."""
 
     def test_entry_guarded_by_full_phase(self):
-        self.assertIn("function enterInteractive() {", self.js)
+        self.assertIn("function enterInteractive(quiet) {", self.js)
         self.assertIn("if (state.phase !== 'FULL') { return; }", self.js)
 
     def test_entry_is_bound_to_user_gestures_only(self):
@@ -123,9 +123,10 @@ class TestExplicitEntry(SourceTestCase):
         # وضع القراءة، واختيار صفحة من الشبكة، ومسار واحد لأزرار لوحة «⋯»
         # (runOrEnter) التي تدخل العرض ثم تؤدي فعلها. لا مسار آلي بينها،
         # فالعقد هو الإيماءة لا العدد واحد.
-        self.assertIn("function enterInteractive() {", self.js)
-        self.assertEqual(4, self.js.count("enterInteractive();"))
-        self.assertIn("function runOrEnter(action) {", self.js)
+        self.assertIn("function enterInteractive(quiet) {", self.js)
+        self.assertEqual(3, self.js.count("enterInteractive();"))
+        self.assertEqual(1, self.js.count("enterInteractive(quiet);"))
+        self.assertIn("function runOrEnter(action, quiet) {", self.js)
         self.assertIn("data-viewer-mode", self.html)
 
     def test_loading_then_idle(self):
@@ -269,7 +270,7 @@ class TestUnifiedFloatingModel(SourceTestCase):
         تدريجيًا وسطر الحالة يقول إن الحركة بطلب. الحاجزان: الطلب لا يُرفع
         عند الدخول، والقلم لا يُبنى. والتشغيل يبقى فعل الطالب من زر التشغيل.
         """
-        self.assertIn("startRequested = !state.reduced;", self.js)
+        self.assertIn("startRequested = quiet ? false : !state.reduced;", self.js)
         self.assertIn("if (!root || !state.penVisible || state.reduced) { return null; }",
                       self.js)
 
@@ -475,6 +476,36 @@ class TestSpeedContract(SourceTestCase):
         self.assertNotIn("{{LESSON_EYEBROW}}", self.template)
         # والصف يبقى في العنوان والوصف.
         self.assertIn("ثانية بكالوريا | Parmaga", self.html)
+
+    def test_every_sheet_tile_enters_the_view_and_acts(self):
+        """لوحة «⋯» في وضع القراءة: لا زر يجيب نقرة بصمت.
+
+        في النموذج المرجعي كانت أربعة أزرار إمّا معطّلة بـdisabled فلا تطلق
+        نقرًا، وإمّا حيّة ولا تفعل شيئًا حتى يبدأ الشرح. الآن كل زر يحتاج
+        العرض التفاعلي يدخله ثم يفعل فعله، كما يفعل زر التشغيل.
+        """
+        self.assertIn("function runOrEnter(action, quiet) {", self.js)
+        for fn in ("onSkip", "onReplay", "onReplayLine"):
+            head = self.js.split("function %s() {" % fn)[1].split("\n")[1]
+            self.assertIn("runOrEnter(%s);" % fn, head, fn)
+        # القلم يدخل الوضع هادئًا: زر لا يقول إنه يشغّل لا يبدأ الشرح.
+        pen = self.js.split("function onPenToggle() {")[1].split("\n")[1]
+        self.assertIn("runOrEnter(onPenToggle, true);", pen)
+        # الطلب المعلّق يُنفَّذ بعد التركيب في الفرعين، ويُفرَّغ عند الفشل.
+        self.assertEqual(2, self.js.count("runPending();"))  # فرع البدء وفرع الجاهزية
+        self.assertGreaterEqual(self.js.count("pendingAction = null;"), 3)
+        fail = self.js.split("returnToFull('تعذّر تحميل العرض التفاعلي")[0][-240:]
+        self.assertIn("pendingAction = null;", fail)
+        plan = self.js.split("plan = buildPlan(root);")[1][:320]
+        self.assertIn("pendingAction = null;", plan)
+        # ولا تُعطَّل لأن الطالب في وضع القراءة.
+        self.assertIn("if (el.replay) { el.replay.disabled = loading; }", self.js)
+        self.assertIn("if (el.skip) { el.skip.disabled = loading; }", self.js)
+        self.assertIn("el.penToggle.disabled = loading;", self.js)
+        # والمعطّل يبدو معطّلًا: 0.45 بلا hover ولا تركيز.
+        block = self.css.split(".page-lesson .viewer-btn[disabled] {")[1].split("}")[0]
+        self.assertIn("opacity: 0.45;", block)
+        self.assertIn("pointer-events: none;", block)
 
     def test_the_scroll_top_button_leaves_show_mode(self):
         """زر الصعود يخصّ الدرس الطويل، ولا وجود له في وضع العرض.
@@ -884,14 +915,14 @@ class TestOneGestureStart(SourceTestCase):
         # موضع واحد يرفع الراية صراحةً: استئناف التشغيل. ودخول العرض يرفعها
         # مشروطةً بتقليل الحركة (ADR-0008)، فيبقى الإيماء هو الشرط.
         self.assertEqual(1, self.js.count("startRequested = true;"))
-        self.assertEqual(1, self.js.count("startRequested = !state.reduced;"))
+        self.assertEqual(1, self.js.count("startRequested = quiet ? false : !state.reduced;"))
         # ولا واحدة منهما في advancePage: نهاية المقطع تقلب الصفحة ولا تبدأ
         # صوتًا بلا إيماءة (ADR-0008/0009/0010 §5/0013).
         advance = self.js.split("function advancePage() {")[1].split("\n  }")[0]
         self.assertNotIn("startRequested = true;", advance)
-        gesture = self.js.split("function enterInteractive() {")[1].split("\n  }")[0]
+        gesture = self.js.split("function enterInteractive(quiet) {")[1].split("\n  }")[0]
         self.assertIn("setOpenPanel(null);", gesture)
-        self.assertIn("startRequested = !state.reduced;", gesture)
+        self.assertIn("startRequested = quiet ? false : !state.reduced;", gesture)
         self.assertIn("loadPage(state.current);", gesture)
         self.assertNotIn("startAnimation", gesture)
 

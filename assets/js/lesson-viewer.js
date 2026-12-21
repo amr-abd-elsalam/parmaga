@@ -3555,6 +3555,8 @@
         plan = buildPlan(root);
       } catch (err) {
         reportSoft(err);
+        /* فشل التركيب لا يترك فعلًا مسلَّحًا ينفجر في التركيب التالي. */
+        pendingAction = null;
         setStatus(statusLine(t('staticView')));
         updateButtons();
         return;
@@ -3581,11 +3583,13 @@
         }
         paintProgress();
         updateButtons();
+        runPending();
       }
     }).catch(function (err) {
       if (err && err.name === 'AbortError') { return; }
       if (isStale(gen)) { return; }
       reportSoft(err);
+      pendingAction = null;
       /* §12: أي فشل نهائي يعود بالوضع إلى FULL مع تنظيف كامل. */
       returnToFull('تعذّر تحميل العرض التفاعلي لهذه الصفحة. المحتوى الكامل معروض أدناه.');
     });
@@ -3772,10 +3776,10 @@
      INTERACTIVE_LOADING باقٍ ولا يُتجاوز فشل الشبكة أو التحليل. */
   /* لوحة «⋯» في وضع القراءة: كل زر يحتاج العرض التفاعلي يدخله ثم يؤدي فعله،
      كما يفعل زر التشغيل. لا زر يجيب نقرةً بصمت. */
-  function runOrEnter(action) {
+  function runOrEnter(action, quiet) {
     if (state.mode === 'interactive') { action(); return; }
     pendingAction = action;
-    enterInteractive();
+    enterInteractive(quiet);
   }
 
   function runPending() {
@@ -3784,12 +3788,14 @@
     if (action && state.mode === 'interactive') { action(); }
   }
 
-  function enterInteractive() {
+  function enterInteractive(quiet) {
     if (state.phase !== 'FULL') { return; }
     setOpenPanel(null);
     /* ADR-0008: تقليل الحركة يمنع البدء التلقائي عند دخول وضع العرض. الصفحة
-       تُعرض كاملة، والتشغيل فعل الطالب وحده من زر التشغيل. */
-    startRequested = !state.reduced;
+       تُعرض كاملة، والتشغيل فعل الطالب وحده من زر التشغيل.
+       وquiet: فعل لا يحتاج الحركة (القلم) يدخل الوضع بلا رفع راية البدء،
+       فلا يبدأ الشرح من زر لا يقول إنه يشغّل. */
+    startRequested = quiet ? false : !state.reduced;
     loadPage(state.current);
   }
 
@@ -4246,7 +4252,7 @@
   }
 
   function onPenToggle() {
-    if (state.mode !== 'interactive') { runOrEnter(onPenToggle); return; }
+    if (state.mode !== 'interactive') { runOrEnter(onPenToggle, true); return; }
     setPenVisibility(!state.penVisible);
   }
 
