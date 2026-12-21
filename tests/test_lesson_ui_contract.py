@@ -411,6 +411,37 @@ class TestSpeedContract(SourceTestCase):
         # اسم واحد لا اسمان: السمة القديمة `data-lesson-stage` لا تبقى في الشجرة.
         self.assertNotIn("data-lesson-stage", self.css + self.js + self.html)
 
+    def test_the_sheets_respect_the_bar_they_sit_above(self):
+        """سقف اللوحة وهامشها يحترمان الشريط، لا 80vh وحدها.
+
+        في النموذج المرجعي كان درسان فقط، فما بلغت اللوحة الشريط. مع 14
+        درسًا بلغته ورسمت فوقه 94px على 390. السقف الآن النافذة ناقص ارتفاع
+        الشريط المقيس وهامشه، والهامش نفسه ارتفاع الشريط + 12.
+        """
+        css = self.css
+        marker = "max-block-size: min(calc(100dvh - var(--viewer-bar-h, 106px) - 24px), 560px);"
+        self.assertIn(marker, css)
+        self.assertIn("margin: auto auto calc(var(--viewer-bar-h, 106px) + env(safe-area-inset-bottom, 0px) + 12px);", css)
+        self.assertIn("overflow-y: auto;", css)
+        # ولا سقف 58vh على قائمة الدروس: اللوحة وحدها هي الحاوية التي تُمرَّر.
+        self.assertNotIn("max-block-size: 58vh;", css)
+        listblock = css[css.index(".lesson-picker-list {"):]
+        listblock = listblock[:listblock.index("}")]
+        self.assertIn("max-block-size: none;", listblock)
+        self.assertIn("overflow-y: visible;", listblock)
+
+    def test_the_bar_height_is_measured_not_assumed(self):
+        """--viewer-bar-h يُضبط من الارتفاع المقيس لا من 132px افتراضي.
+
+        الفرق 26px كان يزيد المستند 134px ويترك فجوة 284px بعد آخر صفحة
+        حيث تكفي 168. المتغيّر يقرأه حشو الصفحة وسقف اللوحة وهامشها.
+        """
+        self.assertIn("function setBarHeight() {", self.js)
+        self.assertIn("document.documentElement.style.setProperty('--viewer-bar-h', h + 'px');", self.js)
+        self.assertIn("new window.ResizeObserver(setBarHeight).observe(el.controls);", self.js)
+        self.assertIn("var(--viewer-bar-h, 106px)", self.css)
+        self.assertNotIn("var(--viewer-bar-h, 132px)", self.css)
+
     def test_the_top_strip_is_the_same_glass_as_the_bottom_bar(self):
         """الشريط العلوي زجاج كالشريط السفلي، بالقيم نفسها لا بقيم جديدة.
 

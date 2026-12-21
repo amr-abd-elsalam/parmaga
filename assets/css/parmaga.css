@@ -1984,10 +1984,12 @@ summary:focus-visible {
 .lesson-picker-list {
   display: grid;
   gap: var(--pg-space-1);
-  max-block-size: 58vh;
+  /* لا سقف للقائمة ولا تمرير داخلها: سقف 58vh كان يقصّ الدروس البعيدة بلا
+     دليل تمرير. اللوحة وحدها هي الحاوية التي تُمرَّر، وسقفها يحترم الشريط. */
+  max-block-size: none;
   margin: var(--pg-space-0);
   padding: var(--pg-space-0);
-  overflow-y: auto;
+  overflow-y: visible;
   list-style: none;
 }
 
@@ -2035,7 +2037,7 @@ summary:focus-visible {
    (ADR-0011)، والكتلة كلها داخل @media screen فلا تُطبع. */
 @media screen {
 /* ===== شريط التشغيل الجديد: شريط واحد دائم في الأسفل + ورقة «المزيد» ===== */
-.page-lesson { padding-bottom: calc(var(--viewer-bar-h, 132px) + env(safe-area-inset-bottom, 0px)); }
+.page-lesson { padding-bottom: calc(var(--viewer-bar-h, 106px) + env(safe-area-inset-bottom, 0px)); }
 
 .page-lesson .lesson-viewer-controls {
   position: fixed !important;
@@ -2205,15 +2207,27 @@ summary:focus-visible {
 
 .page-lesson .viewer-sheet {
   inline-size: min(420px, calc(100vw - 24px));
-  max-block-size: min(80vh, 560px);
+  /* السقف يحترم الشريط: المتاح هو النافذة ناقص ارتفاع الشريط المقيس وهامشه،
+     كما يحسبه حشو الصفحة نفسه. 80vh وحده كان يجعل اللوحة ترسم فوق الشريط
+     حين يكفي محتواها للنزول إليه (14 درسًا لا درسين). */
+  max-block-size: min(calc(100dvh - var(--viewer-bar-h, 106px) - 24px), 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 14px;
   border: 2px solid var(--pg-navy-700, #1b2a4a);
   border-radius: 14px;
   background: var(--pg-cream-50, #fdfbf5);
   color: var(--pg-navy-700, #1b2a4a);
-  margin: auto auto calc(env(safe-area-inset-bottom, 0px) + 12px);
+  margin: auto auto calc(var(--viewer-bar-h, 106px) + env(safe-area-inset-bottom, 0px) + 12px);
 }
 .page-lesson .viewer-sheet::backdrop { background: rgba(16, 24, 40, 0.45); }
+
+/* لوحة الدروس (14 درسًا بأسماء الوحدات) لا تتّسع في سقف 560px الذي كفى
+   النموذج المرجعي بدرسين: قائمة الدروس تأخذ المتاح كله فوق الشريط، ويبقى
+   التمرير الداخلي احتياطًا لا حاجة. */
+.page-lesson .viewer-sheet.lesson-picker {
+  max-block-size: calc(100dvh - var(--viewer-bar-h, 106px) - 24px);
+}
 .page-lesson .viewer-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-block-end: 10px; }
 .page-lesson .viewer-sheet-title { margin: 0; font-size: 17px; }
 .page-lesson .viewer-sheet-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-block-end: 10px; }

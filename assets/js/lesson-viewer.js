@@ -2917,6 +2917,16 @@
       if (interactive) { document.body.setAttribute('data-viewer-stage', 'on'); }
       else { document.body.removeAttribute('data-viewer-stage'); }
     }
+    setBarHeight();
+  }
+
+  /* ارتفاع الشريط المقيس هو مصدر الرقم الواحد: حشو الصفحة ولوحة الدروس
+     وسقفها تقرأ المتغيّر نفسه. 132px افتراضيًا والشريط 106px كان يترك
+     134px زيادة في المستند ويسمح للوحة بالرسم فوق الشريط. */
+  function setBarHeight() {
+    if (!el.controls) { return; }
+    var h = Math.round(el.controls.getBoundingClientRect().height);
+    if (h > 0) { document.documentElement.style.setProperty('--viewer-bar-h', h + 'px'); }
   }
 
   /* ---------- طبقة التحكم: زرا disclosure ولوحتان ---------- */
@@ -4488,6 +4498,11 @@
       document.addEventListener('pointerdown', onDocumentPointerDown, true);
       window.addEventListener('popstate', onHistoryNav);
       window.addEventListener('hashchange', onHistoryNav);
+
+      /* الشريط يتغيّر ارتفاعه مع الخط والالتفاف: المتغيّر يُعاد ضبطه معه. */
+      if (window.ResizeObserver && el.controls) {
+        new window.ResizeObserver(setBarHeight).observe(el.controls);
+      }
 
       if (mq) {
         var onMq = function (evt) { applyReduced(evt.matches); };
