@@ -57,13 +57,8 @@
     var chrome = document.querySelector('[data-viewer-controls]') ||
       document.querySelector('.lesson-viewer-controls') || document.querySelector('.viewer-bar');
     if (!chrome) { return; }
-    var anchor = chrome;
-    var audio = document.querySelector('.lesson-audio');
-    if (audio && !audio.hidden) {
-      var audioTop = audio.getBoundingClientRect().top;
-      if (audioTop > 0 && audioTop < chrome.getBoundingClientRect().top) { anchor = audio; }
-    }
-    var offset = Math.max(0, Math.round(window.innerHeight - anchor.getBoundingClientRect().top + 20));
+    /* الشريط السفلي صار واحدًا: الحاوية الخارجية هي كل ما هو ثابت في الأسفل. */
+    var offset = Math.max(0, Math.round(window.innerHeight - chrome.getBoundingClientRect().top + 20));
     btn.style.insetBlockEnd = offset + 'px';
   }
 
@@ -103,8 +98,6 @@
      فيُعاد القياس مع كل تغيّر في صندوقه لا عند ظهوره وحده. */
   if (window.ResizeObserver) {
     var observer = new window.ResizeObserver(place);
-    var audioBar = document.querySelector('.lesson-audio');
-    if (audioBar) { observer.observe(audioBar); }
     /* شريط الأدوات نفسه يتغيّر ارتفاعه مع الخط والمحتوى، والزر يقف عليه. */
     var chromeBar = document.querySelector('[data-viewer-controls]') ||
       document.querySelector('.lesson-viewer-controls') || document.querySelector('.viewer-bar');
