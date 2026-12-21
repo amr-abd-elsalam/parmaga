@@ -2964,6 +2964,15 @@
          التشغيل يقرأ من عنصر الصوت نفسه. وبلا شرح يبقى زر الحركة كما كان. */
       /* عنصر الصوت يُنشأ بعد جلب الفهرس، فيُقرأ عند كل استخدام لا مرة واحدة. */
       function currentAudio() { return document.querySelector('[data-lesson-audio-el]'); }
+      /* ارتفاع الشريط يُقاس ويُعلن متغيّرًا على الجذر: الورقة والمساحة أسفل
+         الصفحة يقرآنه، فلا يغطي الشريط ورقتَه ولا آخر سطر في الصفحة. */
+      function publishBarHeight() {
+        var box = controls.getBoundingClientRect();
+        var h = Math.round(box.height);
+        if (h > 0) {
+          document.documentElement.style.setProperty('--viewer-bar-h', h + 'px');
+        }
+      }
       function clockText(seconds) {
         if (!isFinite(seconds) || seconds < 0) { seconds = 0; }
         var total = Math.round(seconds);
@@ -3056,6 +3065,15 @@
 
       state.ready = true;
       controls.hidden = false;
+      /* ارتفاع الشريط الحقيقي هو المرجع الوحيد لموضع الورقة وللمساحة أسفل
+         الصفحة: يتغيّر بتغيّر سطر الحالة، فيُعلن متغيّرًا لا رقمًا ثابتًا. */
+      publishBarHeight();
+      window.addEventListener('resize', publishBarHeight);
+      if (window.ResizeObserver) {
+        try {
+          new window.ResizeObserver(publishBarHeight).observe(controls);
+        } catch (err) { reportSoft(err); }
+      }
       state.current = start;
       state.alignOnFirstMount = false;
       setPhase('FULL');

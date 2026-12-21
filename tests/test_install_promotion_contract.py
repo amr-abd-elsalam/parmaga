@@ -60,9 +60,9 @@ PRINT_BLOCK_LINES = 98
 PRINT_BLOCK_SHA1 = 'f8bf32aa9b06dd8d72704d6abab9a37a987a14c3'
 # مرساة بايتات العارض. تغيّرت مع نقل الشريط السفلي من النموذج (PR مستقل):
 
-# كانت 880510aca9a1cb12c7d468a5cf23462627e7ea822d796e79d851ba819e026278، وصارت f19251a26d1926f764f7ed20dc6a990dd03f5b58d515355968243630186b9f33. البصمة موجودة لتُحدَّث بوعي لا لتمنع التغيير.
+# كانت 880510aca9a1cb12c7d468a5cf23462627e7ea822d796e79d851ba819e026278، وصارت 64a53eb18b3de703e163a4007b0f4b06a4153d26cb30e2194d19c06c5a283b4a. البصمة موجودة لتُحدَّث بوعي لا لتمنع التغيير.
 
-VIEWER_SHA256 = 'f19251a26d1926f764f7ed20dc6a990dd03f5b58d515355968243630186b9f33'
+VIEWER_SHA256 = '64a53eb18b3de703e163a4007b0f4b06a4153d26cb30e2194d19c06c5a283b4a'
 MANIFEST_SHA256 = 'bc2cb4f45f39e848fc215ef6e7f0d450aede55f9e9b4454c94e96e41d35e915c'
 
 SECTION_BEGIN = 'BEGIN pwa-install'

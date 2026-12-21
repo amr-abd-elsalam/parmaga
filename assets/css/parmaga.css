@@ -2091,7 +2091,9 @@ summary:focus-visible {
 
 /* شريط الدرس السفلي: صفّ تشغيل فوق صفّ أدوات، بعرض الشاشة، كما في النموذج. */
 @media screen {
-  .page-lesson { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+  /* المساحة أسفل الصفحة تُقاس على ارتفاع الشريط الحقيقي، لا على رقم ثابت:
+     سطر الحالة قد يمتد سطرين فيطول الشريط، فلا يبقى آخر سطر تحته. */
+  .page-lesson { padding-bottom: calc(var(--viewer-bar-h, 104px) + 12px); }
 
   /* سطح ورقي واحد يمتد من الحافة إلى الحافة ويحمل الصفّين معًا. */
   .page-lesson .lesson-viewer-controls:not([hidden]) {
@@ -2330,11 +2332,12 @@ summary:focus-visible {
   }
 
   /* الورقة تطفو فوق الشريط ولا تكبّر صندوقه: الصفّان يبقيان في مكانهما. */
+  /* الورقة تطفو فوق الشريط كله لا فوق رقم مفترض: موضعها من ارتفاعه المقيس. */
   .page-lesson .lesson-viewer-controls .viewer-sheet:not([hidden]) {
     position: fixed;
     inset-inline: 12px;
-    inset-block-end: calc(96px + env(safe-area-inset-bottom, 0px));
-    max-block-size: calc(100vh - 160px);
+    inset-block-end: calc(var(--viewer-bar-h, 96px) + 10px);
+    max-block-size: calc(100vh - var(--viewer-bar-h, 96px) - 24px);
     overflow: auto;
   }
 
