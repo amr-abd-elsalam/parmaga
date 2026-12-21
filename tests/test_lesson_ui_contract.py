@@ -576,7 +576,10 @@ class TestSpeedContract(SourceTestCase):
         )
         full = self.js.split("function onFullLesson() {")[1].split("\n  }")[0]
         self.assertIn("returnToFull(null);", full)
-        self.assertIn("restoreTo(1);", full)
+        # goTo(1) في فرع FULL يضبط الموضع والحبّة وسطر الحالة ويجهّز المقطع،
+        # فلا يبقى العارض على صفحة والقراءة على أخرى.
+        self.assertIn("goTo(1, false);", full)
+        self.assertNotIn("followLock", full)
 
     def test_progress_row_is_a_real_range_control(self):
         # تغيير عقد مقصود (B6): النموذج يجعل صفّ التقدّم مدىً حقيقيًا يُسحب

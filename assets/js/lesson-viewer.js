@@ -3862,11 +3862,12 @@
 
   /* باب ثابت في شيت الصفحات: الدرس كله من أوله. زر الوضع نفسه يبدّل
      الاتجاه ويقول ما سيفعله من الموضع الحالي. */
+  /* الخروج إلى القراءة أولًا، ثم goTo(1) في فرع FULL: يضبط الموضع
+     والرقم والحبّة وسطر الحالة ويجهّز مقطع الصفحة الأولى، فتتفق كلها
+     على صفحة واحدة. */
   function onFullLesson() {
-    returnToFull(null);
-    followLock = true;
-    restoreTo(1);
-    window.setTimeout(function () { followLock = false; }, 250);
+    if (state.phase !== 'FULL') { returnToFull(null); }
+    goTo(1, false);
   }
 
   function onToggleMode() {

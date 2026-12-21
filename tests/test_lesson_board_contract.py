@@ -45,9 +45,9 @@ PRINT_BLOCK_SHA1 = "f8bf32aa9b06dd8d72704d6abab9a37a987a14c3"
 VIEWER_SHA256 = (
     # مرساة بايتات العارض. تغيّرت مع نقل الشريط السفلي من النموذج:
 
-    # كانت cd929a928d6d462ec635f5fde66a39549ce2fd60c1b333ab63ad3d7ea287aaf8، وصارت 8d61d8fb635c41e617a93b6ac378e12dbdac074577f21ffc502e0c51ddc52c2d.
+    # كانت cd929a928d6d462ec635f5fde66a39549ce2fd60c1b333ab63ad3d7ea287aaf8، وصارت ef62e79c888dd42a80494f946b04c0de05d2e89c68272310e91bdd2ee48c0bf1.
 
-    "8d61d8fb635c41e617a93b6ac378e12dbdac074577f21ffc502e0c51ddc52c2d"
+    "ef62e79c888dd42a80494f946b04c0de05d2e89c68272310e91bdd2ee48c0bf1"
 )
 
 COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\r\n]*", re.DOTALL)
@@ -424,7 +424,7 @@ class TestStyles(unittest.TestCase):
         self.assertNotIn("aria-modal", js)
         # Escape يعمل على حوار غير نمطي عبر مستمع صريح.
         self.assertIn("function onBoardKeydown(event) {", js)
-        self.assertIn("document.addEventListener('keydown', onBoardKeydown);", js)
+        self.assertIn("document.addEventListener('keydown', onBoardKeydown, true);", js)
         # الإغلاق يعيد الصفحة حيّة.
         close_body = js.split("function onDialogClose() {")[1].split("\n  }")[0]
         self.assertIn("setPageInert(false);", close_body)
