@@ -109,6 +109,30 @@ class LessonGeometryTests(unittest.TestCase):
             "button %r is only %dpx above the bar %r" % (state["button"], gap, state["chrome"]),
         )
 
+    def test_button_clears_the_inner_row_too(self):
+        """انحدار الإرساء الحقيقي: الزر على الصفّ الداخلي لا على الحاوية.
+
+        الحاوية تكبر مع صفّ التشغيل، فالزر الذي يُرسى على حدّها يبدو سليمًا
+        عند الحاوية ويتقاطع مع الصفّ. هذا القياس هو ما يسقط على إرساء
+        `7b2a84f` ويمرّ على الإرساء الحالي. ولا يسقط على `main`: الشريط هناك
+        عنصر مستقل فوق شريط أدوات قصير، والزر يُرسى فوق الاثنين معًا، فلا
+        يحرس هذا الاختبار `main` ولا يُقرأ حمايةً له.
+        """
+        state = self.payload()["state"]
+        self.assertIsNotNone(state["row"], "no inner .viewer-bar row measured")
+        self.assertEqual(
+            state["overlapRow"],
+            0,
+            "button %r intersects the inner row %r by %d px\u00b2"
+            % (state["button"], state["row"], state["overlapRow"]),
+        )
+        self.assertGreaterEqual(
+            state["gapRow"],
+            8,
+            "button %r is only %dpx above the inner row %r"
+            % (state["button"], state["gapRow"], state["row"]),
+        )
+
     def test_button_stays_inside_the_viewport(self):
         state = self.payload()["state"]
         self.assertGreaterEqual(state["button"]["y"], 0, "button above the viewport: %r" % state["button"])

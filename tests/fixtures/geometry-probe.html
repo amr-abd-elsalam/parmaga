@@ -31,6 +31,9 @@
     var btn = doc.querySelector('.pg-top');
     var bar = doc.querySelector('.lesson-audio');
     var chrome = doc.querySelector('[data-viewer-controls]') || doc.querySelector('.lesson-viewer-controls');
+    /* الصفّ الداخلي: الشريط نفسه لا حاويته. الزر كان يُرسى على حدّه، وهذا هو
+       الانحدار الذي يحرسه الاختبار، لا الحاوية التي تكبر معه. */
+    var row = doc.querySelector('.viewer-bar');
     if (!btn || !chrome) { return null; }
     var barVisible = bar && !bar.hidden && bar.getBoundingClientRect().height > 0;
     var state = {
@@ -38,10 +41,14 @@
       button: rectOf(btn),
       bar: barVisible ? rectOf(bar) : null,
       barVisible: !!barVisible,
-      chrome: rectOf(chrome)
+      chrome: rectOf(chrome),
+      row: row ? rectOf(row) : null
     };
     state.overlapBar = barVisible ? overlap(state.button, state.bar) : 0;
     state.overlapChrome = overlap(state.button, state.chrome);
+    state.overlapRow = row ? overlap(state.button, state.row) : 0;
+    state.gapChrome = state.chrome.y - (state.button.y + state.button.h);
+    state.gapRow = row ? (state.row.y - (state.button.y + state.button.h)) : null;
     return state;
   }
   function done(payload) { out.textContent = 'GEOMETRY ' + JSON.stringify(payload); }

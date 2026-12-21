@@ -2970,6 +2970,12 @@
       el.penToggle.addEventListener('click', onPenToggle);
       el.fabNav.addEventListener('click', function () { onDisclosureClick('nav'); });
       el.fabMotion.addEventListener('click', function () { onDisclosureClick('motion'); });
+      /* البورد مشروط: زرّه داخل الورقة، والورقة تُغلق قبل أن يُفتح، فلا تطفو
+         لوحة «المزيد» فوق لوح البورد. */
+      var boardTrigger = controls.querySelector('[data-board-open]');
+      if (boardTrigger) {
+        boardTrigger.addEventListener('click', function () { setOpenPanel(null); });
+      }
       /* الشريط يقود محرّك الشرح المسجّل إن وُجد: زر واحد للتشغيل، وصفّ
          التشغيل يقرأ من عنصر الصوت نفسه. وبلا شرح يبقى زر الحركة كما كان. */
       /* عنصر الصوت يُنشأ بعد جلب الفهرس، فيُقرأ عند كل استخدام لا مرة واحدة. */
