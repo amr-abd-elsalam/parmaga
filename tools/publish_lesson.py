@@ -430,6 +430,14 @@ def published_lesson_catalog(root):
     return catalog
 
 
+def lesson_ordinal_for(path, root):
+    """«الدرس الثاني» لمسار درس، من ترتيبه داخل وحدته في المنشور."""
+    for entry in published_lesson_catalog(root):
+        if entry["href"] == path:
+            return "الدرس " + arabic_ordinal(entry["lesson_number"])
+    return ""
+
+
 def build_lesson_strip(path, root):
     """الشريط أعلى الدرس: وحدة ودرس في الوسط، سهم لكل اتجاه، وقائمة الدروس.
 
@@ -552,11 +560,22 @@ def build_html(config, manifest):
     path = "/" + lesson_html_relpath_for(config).replace(os.sep, "/").removesuffix("index.html")
     tmpl = tmpl.replace("{{LESSON_NAV}}", build_lesson_nav(path, published_lesson_paths(REPO_ROOT)))
     tmpl = tmpl.replace("{{LESSON_STRIP}}", build_lesson_strip(path, REPO_ROOT))
+    # سطر الترويسة يقول «الدرس الثاني» كما يقول الشريط، لا «2-1»: الرمز للروابط
+    # وحدها. ولو لم يكن الدرس في ترتيب المنشور يبقى الرمز كما هو.
+    ordinal = lesson_ordinal_for(path, REPO_ROOT) or ("الدرس " + config["displayNumber"])
+    tmpl = tmpl.replace("{{LESSON_ORDINAL_AR}}", html_escape(ordinal, quote=True))
     tmpl = tmpl.replace("{{LESSON_ID}}", html_escape(path, quote=True))
+    # مقاطع الشرح تُقرأ بمسار مطلق: صفحة الدرس تعيش تحت /courses/...، فالمسار
+    # النسبي إليها لا يصل إلى /audio. ولا يُعلن المسار إلا إذا كان للدرس شرح
+    # مسجل فعلًا (مجلد ومَنِفست)، فلا تطلب الصفحة ملفًا غير موجود ولا يظهر شريط
+    # فارغ على درس بلا شرح.
+    audio_dir = Path(REPO_ROOT) / "audio" / path.strip("/")
+    audio_base = ("/audio" + path) if (audio_dir / "manifest.json").is_file() else ""
+    tmpl = tmpl.replace("{{AUDIO_BASE}}", html_escape(audio_base, quote=True))
     meta_description = (
-        "الدرس %s من مادة البرمجة والذكاء الاصطناعي للبكالوريا: %s، "
+        "%s من مادة البرمجة والذكاء الاصطناعي للبكالوريا: %s، "
         "في %d صفحة مع النص الكامل بالعربية والإنجليزية."
-        % (config["displayNumber"], config["displayTitleAr"], config["declaredPageCount"])
+        % (ordinal, config["displayTitleAr"], config["declaredPageCount"])
     )
     permanent_url = "https://parmaga.com/courses/%s/%s/%s/%s/" % (
         config["course"], config["term"], config["chapter"], config["lesson"])

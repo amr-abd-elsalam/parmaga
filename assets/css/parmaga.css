@@ -792,7 +792,12 @@ summary:focus-visible {
 
 .lesson-eyebrow {
   margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-2);
-  color: var(--pg-slate-600);
+  /* سطر بيانات فوق العنوان لا فقرة: 13/700 بالذهبي، مثل سطر رقم الدرس في
+     الشريط واللوحة، وسطر واحد على 390 وعلى 320 (12px تحت 360). */
+  color: var(--pg-wood-700);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
 }
 
 .page-lesson main h1 {
@@ -1801,6 +1806,12 @@ summary:focus-visible {
   .page-lesson { --pg-strip-pad: 0px; }
 }
 
+/* السطر كاملًا 316٫7px على 390؛ وعلى 320 المتاح 304 فقط، فينكسر
+   «الذكاء الاصطناعي» بين سطرين. خطوة 12px تُبقيه سطرًا واحدًا. */
+@media screen and (max-width: 359px) {
+  .lesson-eyebrow { font-size: 12px; }
+}
+
 /* الشريط مخفي افتراضيًا ولا يظهر إلا على الشاشة: في الطباعة لا تنقّل. */
 .lesson-switch { display: none; }
 
@@ -1972,6 +1983,113 @@ summary:focus-visible {
   background: var(--pg-paper-2);
 }
 /* END lesson-strip */
+
+/* BEGIN lesson-audio */
+/* شريط الشرح المسجل: يقف فوق شريط الأدوات تمامًا، ويظهر فقط حين يوجد شرح
+   مسجل للدرس. لا سحب ولا مؤشر: الموضع يُعرض ولا يُسحب، فالصفحة تُقرأ ولا
+   تُمسح. أهداف اللمس 44px، والأزمنة بخط ثابت العرض فلا ترتجف. */
+.lesson-audio {
+  position: fixed;
+  inset-inline: 12px;
+  inset-block-end: 84px;
+  z-index: 35;
+  max-inline-size: 520px;
+  margin-inline: auto;
+  padding: 8px 12px;
+  border: 1px solid rgb(122 78 40 / 22%);
+  border-radius: var(--pg-radius-control);
+  background: rgb(253 251 242 / 94%);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: 0 6px 18px rgb(60 40 20 / 16%);
+  color: var(--pg-navy-900);
+}
+
+.lesson-audio[hidden] { display: none; }
+
+.lesson-audio-row {
+  display: flex;
+  align-items: center;
+  gap: var(--pg-space-2);
+}
+
+.lesson-audio-play {
+  flex: 0 0 auto;
+  inline-size: var(--pg-touch-target);
+  block-size: var(--pg-touch-target);
+  border: var(--pg-border-width-strong, 2px) solid var(--pg-navy-700);
+  border-radius: 50%;
+  background: var(--pg-navy-700);
+  color: var(--pg-paper);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lesson-audio-play:active { background: var(--pg-navy-900); }
+
+.lesson-audio-track {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.lesson-audio-progress {
+  block-size: 6px;
+  border-radius: 999px;
+  background: var(--pg-rule);
+  overflow: hidden;
+}
+
+.lesson-audio-fill {
+  display: block;
+  block-size: 100%;
+  inline-size: 0;
+  background: var(--pg-wood-700);
+  border-radius: 999px;
+}
+
+.lesson-audio-times {
+  color: var(--pg-slate-600);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-audio-langs {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 4px;
+}
+
+.lesson-audio-lang {
+  min-inline-size: var(--pg-touch-target);
+  min-block-size: var(--pg-touch-target);
+  border: var(--pg-border-width-strong, 2px) solid var(--pg-rule);
+  border-radius: var(--pg-radius-control);
+  background: #fff;
+  color: var(--pg-navy-900);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lesson-audio-lang[aria-pressed="true"] {
+  border-color: var(--pg-navy-700);
+  background: var(--pg-navy-700);
+  color: var(--pg-paper);
+}
+
+.lesson-audio-status {
+  margin: 0 0 6px;
+  color: var(--pg-slate-600);
+  font-size: 13px;
+}
+
+.lesson-audio-status[hidden] { display: none; }
+/* END lesson-audio */
 
 @media print {
   body {
