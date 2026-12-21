@@ -2440,9 +2440,13 @@
     if (el.track) { el.track.setAttribute('aria-valuetext', state.current + ' / ' + state.pages.length); }
     var canAnimate = interactive && state.mounted && !!activePlan && !loading;
     /* ADR-0012 §10: التعطيل عند طرفي القائمة المغلقة بحالة معلنة. */
-    if (el.slower) { el.slower.disabled = state.speedIndex <= 0; }
-    if (el.faster) { el.faster.disabled = state.speedIndex >= SPEEDS.length - 1; }
-    if (el.speed) { el.speed.textContent = SPEEDS[state.speedIndex] + '×'; }
+    /* السرعة من الحبّات المعلنة: المعدّل الحالي هو الزر المضغوط وحده. */
+    if (el.rates && el.rates.length) {
+      for (var ri = 0; ri < el.rates.length; ri += 1) {
+        var shown = parseFloat(el.rates[ri].getAttribute('data-viewer-rate'));
+        el.rates[ri].setAttribute('aria-pressed', shown === state.speed ? 'true' : 'false');
+      }
+    }
     if (el.play) {
       /* اسم الفعل التالي لا وصف الحالة الحالية. */
       el.play.textContent = state.paused
@@ -2796,11 +2800,17 @@
 
   /* ADR-0012 §10: خطوة واحدة بين عناصر القائمة المغلقة، ولا تجاوز للطرفين.
      وتغيير السرعة لا يعيد الحركة من أولها ولا يبدأها إن كانت متوقفة. */
-  function stepSpeed(dir) {
-    var next = state.speedIndex + dir;
-    if (next < 0 || next >= SPEEDS.length) { return; }
-    state.speedIndex = next;
-    state.speed = SPEEDS[next];
+  function setRate(value) {
+    var v = parseFloat(value);
+    if (!(v > 0)) { return; }
+    var idx = SPEEDS.indexOf(v);
+    state.speedIndex = idx >= 0 ? idx : SPEEDS.length - 1;
+    state.speed = v;
+    /* السرعة تحرّك الشرح المسجّل نفسه، لا محاكاة الحركة وحدها. */
+    var audioEl = document.querySelector('[data-lesson-audio-el]');
+    if (audioEl) {
+      try { audioEl.playbackRate = v; } catch (err) { reportSoft(err); }
+    }
     updateButtons();
   }
 
@@ -2879,9 +2889,7 @@
       el.mode = controls.querySelector('[data-viewer-mode]');
       el.replay = controls.querySelector('[data-viewer-replay]');
       el.skip = controls.querySelector('[data-viewer-skip]');
-      el.slower = controls.querySelector('[data-viewer-slower]');
-      el.faster = controls.querySelector('[data-viewer-faster]');
-      el.speed = controls.querySelector('[data-viewer-speed]');
+      el.rates = controls.querySelectorAll('[data-viewer-rate]');
       el.penToggle = controls.querySelector('[data-viewer-pen]');
       el.panelNav = controls.querySelector('[data-viewer-panel="nav"]');
       el.panelMotion = controls.querySelector('[data-viewer-panel="motion"]');
@@ -2898,8 +2906,8 @@
       el.closeBtns = controls.querySelectorAll('[data-viewer-close]');
 
       if (!el.status || !el.prev || !el.next || !el.jump || !el.play ||
-          !el.mode || !el.replay || !el.skip || !el.slower || !el.faster ||
-          !el.speed || !el.penToggle ||
+          !el.mode || !el.replay || !el.skip ||
+          !el.rates || !el.rates.length || !el.penToggle ||
           !el.panelNav || !el.panelMotion ||
           !el.fabNav || !el.fabMotion) {
         return;
@@ -2944,8 +2952,11 @@
       el.mode.addEventListener('click', onToggleMode);
       el.replay.addEventListener('click', onReplay);
       el.skip.addEventListener('click', onSkip);
-      el.slower.addEventListener('click', function () { stepSpeed(-1); });
-      el.faster.addEventListener('click', function () { stepSpeed(1); });
+      for (var ri2 = 0; ri2 < el.rates.length; ri2 += 1) {
+        el.rates[ri2].addEventListener('click', function (evt) {
+          setRate(evt.currentTarget.getAttribute('data-viewer-rate'));
+        });
+      }
       el.penToggle.addEventListener('click', onPenToggle);
       el.fabNav.addEventListener('click', function () { onDisclosureClick('nav'); });
       el.fabMotion.addEventListener('click', function () { onDisclosureClick('motion'); });
@@ -2963,6 +2974,10 @@
       function syncAudio() {
         var audioEl = currentAudio();
         if (!audioEl) { return; }
+        /* المقطع الجديد يعود إلى 1 عند تغيير src، فتُعاد السرعة المختارة. */
+        if (Math.abs((audioEl.playbackRate || 1) - state.speed) > 0.001) {
+          try { audioEl.playbackRate = state.speed; } catch (err) { reportSoft(err); }
+        }
         var duration = isFinite(audioEl.duration) ? audioEl.duration : 0;
         var now = audioEl.currentTime || 0;
         var pct = duration > 0 ? Math.min(Math.max(now / duration, 0), 1) : 0;

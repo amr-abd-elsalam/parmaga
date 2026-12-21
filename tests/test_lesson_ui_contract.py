@@ -285,14 +285,24 @@ class TestSpeedContract(SourceTestCase):
             self.js, ["SPEED_MIN", "SPEED_MAX", "SPEED_STEP", "changeSpeed"], "السرعة"
         )
 
-    def test_step_is_one_element_and_bounded(self):
-        self.assertIn("function stepSpeed(dir) {", self.js)
-        self.assertIn("if (next < 0 || next >= SPEEDS.length) { return; }", self.js)
+    def test_speed_is_chosen_from_five_declared_pills(self):
+        """الحبّات الخمس المعلنة كما في النموذج، لا خطوة إبطاء/تسريع.
 
-    def test_ends_are_disabled_declaratively(self):
-        self.assertIn("el.slower.disabled = state.speedIndex <= 0;", self.js)
+        تغيير عقد مقصود: لوحة «المزيد» تعرض 0.75× و1× و1.5× و2× و2.5× كما في
+        النموذج، فاختيار السرعة صار بالضغط على حبّة معلنة بدل خطوة بين طرفي
+        سلّم قديم. والسلّم نفسه (SPEEDS) باقٍ لمحرّك الحركة.
+        """
+        for rate in ("0.75", "1", "1.5", "2", "2.5"):
+            self.assertIn('data-viewer-rate="%s"' % rate, self.html)
         self.assertIn(
-            "el.faster.disabled = state.speedIndex >= SPEEDS.length - 1;", self.js
+            "el.rates = controls.querySelectorAll('[data-viewer-rate]');", self.js
+        )
+        self.assertIn("function setRate(value) {", self.js)
+
+    def test_exactly_one_pill_is_pressed(self):
+        self.assertIn(
+            "el.rates[ri].setAttribute('aria-pressed', shown === state.speed ? 'true' : 'false');",
+            self.js,
         )
 
     def test_no_slider_scrubber_or_timeline(self):
@@ -343,6 +353,14 @@ class TestPenContract(SourceTestCase):
             )
             self.assertEqual(css.count(cairo_face), 1, f"Cairo {weight} @font-face")
             css = css.replace(cairo_face, "\n", 1)
+        # الأيقونات أقنعة SVG مضمّنة في CSS نفسه: بايتات محلية في الملف، لا
+        # طلب شبكة ولا خط أيقونات. تُزال أولًا ثم يُفحص الباقي، لأن مسار
+        # xmlns في الـdata URI يحمل "http://www.w3.org" وهو ليس جلبًا خارجيًا.
+        inline_masks = re.findall(r'url\("data:image/svg\+xml,[^"]*"\)', css)
+        self.assertEqual(
+            len(inline_masks), 5, "أيقونات البلاطات الخمس المضمّنة"
+        )
+        css = re.sub(r'url\("data:image/svg\+xml,[^"]*"\)', " ", css)
         self.assert_absent(
             css,
             ["cdn", "https://", "http://", "url(", "@import", "font-face"],

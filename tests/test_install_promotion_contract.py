@@ -58,9 +58,11 @@ HTML_PAGES = (INDEX_PATH, NOT_FOUND_PATH, LESSON_PATH)
 
 PRINT_BLOCK_LINES = 98
 PRINT_BLOCK_SHA1 = 'f8bf32aa9b06dd8d72704d6abab9a37a987a14c3'
-# مرساة بايتات العارض. تغيّرت مع نقل الشريط السفلي من النموذج (PR مستقل):
-# كانت 880510aca9a1cb12c7d468a5cf23462627e7ea822d796e79d851ba819e026278، وصارت 15c2f47e06b32e6c3b80784b9ef5eb4d650370092de753937fdb50aaf8d44b09. البصمة موجودة لتُحدَّث بوعي لا لتمنع التغيير.
-VIEWER_SHA256 = '15c2f47e06b32e6c3b80784b9ef5eb4d650370092de753937fdb50aaf8d44b09'
+# مرساة بايتات العارض. تغيّرت مع نقل الشريط السفلي من النموذج (PR مستقل):
+
+# كانت 880510aca9a1cb12c7d468a5cf23462627e7ea822d796e79d851ba819e026278، وصارت f19251a26d1926f764f7ed20dc6a990dd03f5b58d515355968243630186b9f33. البصمة موجودة لتُحدَّث بوعي لا لتمنع التغيير.
+
+VIEWER_SHA256 = 'f19251a26d1926f764f7ed20dc6a990dd03f5b58d515355968243630186b9f33'
 MANIFEST_SHA256 = 'bc2cb4f45f39e848fc215ef6e7f0d450aede55f9e9b4454c94e96e41d35e915c'
 
 SECTION_BEGIN = 'BEGIN pwa-install'

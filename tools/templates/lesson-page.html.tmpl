@@ -76,14 +76,27 @@
 </div>
 <div class="viewer-sheet" id="viewer-panel-motion" data-viewer-panel="motion" hidden role="dialog" aria-label="المزيد">
 <div class="viewer-sheet-head"><h2 class="viewer-sheet-title">أدوات العرض</h2><button type="button" class="viewer-sheet-close" data-viewer-close aria-label="إغلاق">✕</button></div>
+<div class="viewer-sheet-group">
+<p class="viewer-sheet-label" id="viewer-rate-label">السرعة</p>
+<div class="viewer-speeds" role="group" aria-labelledby="viewer-rate-label">
+<button type="button" class="viewer-rate" data-viewer-rate="0.75" aria-pressed="false">0.75×</button>
+<button type="button" class="viewer-rate" data-viewer-rate="1" aria-pressed="true">1×</button>
+<button type="button" class="viewer-rate" data-viewer-rate="1.5" aria-pressed="false">1.5×</button>
+<button type="button" class="viewer-rate" data-viewer-rate="2" aria-pressed="false">2×</button>
+<button type="button" class="viewer-rate" data-viewer-rate="2.5" aria-pressed="false">2.5×</button>
+</div>
+</div>
+<div class="viewer-sheet-group is-grid" role="group" aria-label="التشغيل">
 <button type="button" class="viewer-btn viewer-tile" data-viewer-play>تشغيل العرض</button>
 <button type="button" class="viewer-btn viewer-tile" data-viewer-replay>إعادة التشغيل</button>
-<button type="button" class="viewer-btn viewer-tile viewer-tile-wide" data-viewer-skip><span class="viewer-tile-icon" aria-hidden="true">&#9974;</span><span>إظهار الصفحة كاملة</span></button>
-<button type="button" class="viewer-btn" data-viewer-slower>إبطاء</button>
-<span class="viewer-speed">السرعة <span data-viewer-speed>1×</span></span>
-<button type="button" class="viewer-btn" data-viewer-faster>تسريع</button>
+</div>
+<div class="viewer-sheet-group is-grid" role="group" aria-label="الصفحة">
+<button type="button" class="viewer-btn viewer-tile viewer-tile-wide" data-viewer-skip>إظهار الصفحة كاملة</button>
+</div>
+<div class="viewer-sheet-group is-grid" role="group" aria-label="أدوات الرسم">
 <button type="button" class="viewer-btn viewer-tile" data-viewer-pen>إخفاء القلم</button>
-<button type="button" class="viewer-btn viewer-tile" data-board-open aria-haspopup="dialog"><span class="viewer-tile-icon" aria-hidden="true">&#9635;</span><span>بورد</span></button>
+<button type="button" class="viewer-btn viewer-tile" data-board-open aria-haspopup="dialog">بورد</button>
+</div>
 </div>
 </div>
 

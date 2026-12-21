@@ -43,9 +43,11 @@ SECTION_END = "/* END lesson-board */"
 PRINT_BLOCK_LINES = 98
 PRINT_BLOCK_SHA1 = "f8bf32aa9b06dd8d72704d6abab9a37a987a14c3"
 VIEWER_SHA256 = (
-    # مرساة بايتات العارض. تغيّرت مع نقل الشريط السفلي من النموذج:
-    # كانت 880510aca9a1cb12c7d468a5cf23462627e7ea822d796e79d851ba819e026278، وصارت 15c2f47e06b32e6c3b80784b9ef5eb4d650370092de753937fdb50aaf8d44b09.
-    "15c2f47e06b32e6c3b80784b9ef5eb4d650370092de753937fdb50aaf8d44b09"
+    # مرساة بايتات العارض. تغيّرت مع نقل الشريط السفلي من النموذج:
+
+    # كانت 880510aca9a1cb12c7d468a5cf23462627e7ea822d796e79d851ba819e026278، وصارت f19251a26d1926f764f7ed20dc6a990dd03f5b58d515355968243630186b9f33.
+
+    "f19251a26d1926f764f7ed20dc6a990dd03f5b58d515355968243630186b9f33"
 )
 
 COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\r\n]*", re.DOTALL)
