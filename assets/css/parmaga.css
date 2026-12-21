@@ -792,7 +792,12 @@ summary:focus-visible {
 
 .lesson-eyebrow {
   margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-2);
-  color: var(--pg-slate-600);
+  /* سطر بيانات فوق العنوان لا فقرة: 13/700 بالذهبي، مثل سطر رقم الدرس في
+     الشريط واللوحة، وسطر واحد على 390 وعلى 320 (12px تحت 360). */
+  color: var(--pg-wood-700);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
 }
 
 .page-lesson main h1 {
@@ -1683,6 +1688,408 @@ summary:focus-visible {
 /* ==========================================================================
    Layer 5 — Print
    ========================================================================== */
+
+/* BEGIN scroll-top */
+/* زر الصعود إلى أعلى الصفحة: قرص 52px، حلقة تقدّم تُقاس بموضع التمرير
+   (نصف قطر 23 وسماكة 3)، سهم chevron في الوسط، يظهر بعد 400px، ونقرته
+   تعود إلى الأعلى بسلاسة. visibility مع الشفافية، فلا يبقى زر غير مرئي
+   في ترتيب التركيز. ويختفي في وضع العرض والطباعة، حيث لا تمرير.
+   الحلقة #A97A50 والسهم #8F6238: تباين 3.8:1 و5.3:1 على الورقة، فوق حدّ
+   3:1 المطلوب للرسم، وتبقى خشبية لا رمادية. */
+.page-lesson {
+  --pg-top-accent: #a97a50;
+  --pg-top-icon: #8f6238;
+}
+
+.page-lesson .pg-top {
+  position: fixed;
+  inset-block-end: 138px;
+  inset-inline-start: 16px;
+  z-index: 25;
+  inline-size: 52px;
+  block-size: 52px;
+  padding: 0;
+  /* قرص ورقي زجاجي: الزر يطفو فوق الورقة البيضاء وفوق الإطار البني معًا،
+     فبلا سطح فاتح تحته يصبح تباين السهم فوق البني 1.4:1. */
+  border: 1px solid rgb(122 78 40 / 22%);
+  border-radius: 50%;
+  background: rgb(253 251 242 / 82%);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: 0 4px 14px rgb(122 78 40 / 16%);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.3s, transform 0.3s, visibility 0.3s;
+}
+
+.page-lesson .pg-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.page-lesson .pg-top__ring {
+  position: absolute;
+  /* SVG عنصر مستبدل: المقاس المكتوب في وسمه يغلب inset، فيبقى المربع
+     صريحًا هنا (48px داخل 50px) فتبقى الحلقة متحدة المركز. */
+  inset: 1px;
+  inline-size: calc(100% - 2px);
+  block-size: calc(100% - 2px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.page-lesson .pg-top__track {
+  fill: none;
+  stroke: var(--pg-top-track, #d1d5db);
+  opacity: 0.3;
+  stroke-width: 3;
+}
+
+.page-lesson .pg-top__progress {
+  fill: none;
+  stroke: var(--pg-top-accent, var(--pg-wood-700));
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.15s ease-out;
+}
+
+.page-lesson .pg-top__icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pg-top-icon, #4b5563);
+  text-shadow: 0 1px 2px rgb(255 255 255 / 55%);
+  transition: text-shadow 0.3s, color 0.3s;
+}
+
+.page-lesson .pg-top:hover .pg-top__icon {
+  color: var(--pg-wood-700);
+  text-shadow: 0 0 14px rgb(169 122 80 / 45%);
+}
+
+.page-lesson .pg-top:focus-visible {
+  outline: var(--pg-border-width-strong, 2px) solid var(--pg-navy-700);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-lesson .pg-top,
+  .page-lesson .pg-top__progress,
+  .page-lesson .pg-top__icon { transition: none; }
+  .page-lesson .pg-top__icon { text-shadow: none; }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  .page-lesson .pg-top { background: rgb(253 251 242 / 94%); }
+}
+/* END scroll-top */
+
+/* BEGIN lesson-strip */
+/* ---------- التنقل بين الدروس ----------
+   شريط واحد أعلى الدرس: الدرس الحالي في وسطه، والسابق والتالي على طرفيه،
+   ويفتح الضغط على الوسط لوحة الدروس. الشريط يلتصق بأعلى الشاشة أثناء
+   القراءة، ويخرج منها في وضع العرض حيث الصفحة المركّبة وشريط الأدوات. */
+.page-lesson {
+  --pg-strip-pad: var(--pg-space-2);
+  --pg-strip-h: calc(var(--pg-touch-target) + (2 * var(--pg-strip-pad)) + var(--pg-border-width));
+}
+
+/* على 320x640 الشريط يبقى صفًا واحدًا بأزرار 44px. */
+@media screen and (max-width: 359px) {
+  .page-lesson { --pg-strip-pad: 0px; }
+}
+
+/* السطر كاملًا 316٫7px على 390؛ وعلى 320 المتاح 304 فقط، فينكسر
+   «الذكاء الاصطناعي» بين سطرين. خطوة 12px تُبقيه سطرًا واحدًا. */
+@media screen and (max-width: 359px) {
+  .lesson-eyebrow { font-size: 12px; }
+}
+
+/* الشريط مخفي افتراضيًا ولا يظهر إلا على الشاشة: في الطباعة لا تنقّل. */
+.lesson-switch { display: none; }
+
+@media screen {
+  .lesson-switch {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 20;
+    display: flex;
+    align-items: stretch;
+    gap: var(--pg-space-1);
+    max-inline-size: 560px;
+    margin-inline: auto;
+    padding-block: var(--pg-strip-pad);
+    background: var(--pg-paper);
+    border-block-end: var(--pg-border-width) solid var(--pg-rule);
+    box-shadow: 0 6px 12px rgb(60 40 20 / 8%);
+  }
+
+  /* كل ما يمرّر صفحة إلى الأعلى يترك حدّها العلوي تحت الشريط لا خلفه: تحميل
+     #page-N والعودة إلى موضع محفوظ. */
+  .page-lesson:not([data-lesson-stage="on"]) .lesson-page {
+    scroll-margin-block-start: calc(var(--pg-strip-h) + 4px);
+  }
+}
+
+.lesson-switch-step,
+.lesson-switch-open {
+  min-block-size: var(--pg-touch-target);
+  border: var(--pg-border-width-strong, 2px) solid var(--pg-navy-700);
+  border-radius: var(--pg-radius-control);
+  background: var(--pg-paper-2);
+  color: var(--pg-navy-700);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lesson-switch-step {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--pg-touch-target);
+  font-size: 20px;
+  line-height: 1;
+  text-decoration: none;
+}
+
+/* ما بين السهمين: اسم الوحدة والدرس، ويُلمس لفتح قائمة الدروس. */
+.lesson-switch-open {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pg-space-1);
+  min-inline-size: 0;
+  padding-inline: var(--pg-space-2);
+  text-align: center;
+}
+
+.lesson-switch-code { font-weight: 700; white-space: nowrap; }
+
+.lesson-switch-caret { color: var(--pg-slate-600); font-size: 12px; line-height: 1; }
+
+@media screen and (max-width: 359px) {
+  .lesson-switch-code { font-size: 13px; }
+}
+
+/* الطرف الذي لا درس فيه يبقى في مكانه معتمًا: الصف لا يتغيّر عرضه بين درس
+   ودرس، فلا يقفز الوسط عند الانتقال. */
+.lesson-switch-step:not([href]) { opacity: 0.4; cursor: default; }
+
+.lesson-switch-step[href]:active,
+.lesson-switch-open:active {
+  background: var(--pg-navy-700);
+  color: var(--pg-paper);
+}
+
+.lesson-switch-open:active .lesson-switch-caret { color: var(--pg-paper); }
+
+.page-lesson[data-lesson-stage="on"] .lesson-switch { display: none; }
+
+/* لوحة الدروس: قائمة واحدة، الدرس الحالي معلَّم بحدّ وتظليل. */
+.page-lesson .viewer-sheet {
+  inline-size: min(520px, calc(100vw - 24px));
+  margin: auto;
+  padding: var(--pg-space-4);
+  border: var(--pg-border-width) solid var(--pg-rule);
+  border-radius: var(--pg-radius-control);
+  background: var(--pg-paper);
+  color: var(--pg-navy-900);
+  box-shadow: 0 18px 40px rgb(60 40 20 / 22%);
+}
+
+.page-lesson .viewer-sheet::backdrop { background: rgb(16 24 40 / 45%); }
+
+.page-lesson .viewer-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pg-space-2);
+  margin-block-end: var(--pg-space-2);
+}
+
+.page-lesson .viewer-sheet-title { margin: 0; font-size: 17px; }
+
+.page-lesson .viewer-sheet-close {
+  min-inline-size: var(--pg-touch-target);
+  min-block-size: var(--pg-touch-target);
+  border: var(--pg-border-width-strong, 2px) solid var(--pg-rule);
+  border-radius: var(--pg-radius-control);
+  background: #fff;
+  color: var(--pg-navy-900);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lesson-picker-note {
+  margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-3);
+  color: var(--pg-slate-600);
+  font-size: 13px;
+}
+
+.lesson-picker-list {
+  display: grid;
+  gap: var(--pg-space-1);
+  max-block-size: 58vh;
+  margin: var(--pg-space-0);
+  padding: var(--pg-space-0);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.lesson-picker-link {
+  display: grid;
+  gap: 2px;
+  min-block-size: var(--pg-touch-target);
+  padding: var(--pg-space-2) var(--pg-space-3);
+  border: var(--pg-border-width-strong, 2px) solid var(--pg-rule);
+  border-radius: var(--pg-radius-control);
+  background: #fff;
+  color: var(--pg-navy-900);
+  text-decoration: none;
+}
+
+/* رقم الدرس واسمه شيئان لا جملة واحدة: الرقم سطر مستقل 13/700 بالذهبي فوق
+   الاسم، والاسم سطر كامل الوزن تحته. */
+.lesson-picker-head { display: grid; gap: 2px; }
+
+.lesson-picker-code {
+  color: var(--pg-wood-700);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.lesson-picker-title { font-weight: 700; }
+
+/* عنوان الوحدة داخل القائمة: سطر فاصل رفيع، لا صف قابل للنقر. */
+.lesson-picker-unit {
+  padding: var(--pg-space-2) 2px 0;
+  color: var(--pg-slate-600);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lesson-picker-item[aria-current="page"] .lesson-picker-link {
+  border-color: var(--pg-navy-700);
+  background: var(--pg-paper-2);
+}
+/* END lesson-strip */
+
+/* BEGIN lesson-audio */
+/* شريط الشرح المسجل: يقف فوق شريط الأدوات تمامًا، ويظهر فقط حين يوجد شرح
+   مسجل للدرس. لا سحب ولا مؤشر: الموضع يُعرض ولا يُسحب، فالصفحة تُقرأ ولا
+   تُمسح. أهداف اللمس 44px، والأزمنة بخط ثابت العرض فلا ترتجف. */
+.lesson-audio {
+  position: fixed;
+  inset-inline: 12px;
+  inset-block-end: 84px;
+  z-index: 35;
+  max-inline-size: 520px;
+  margin-inline: auto;
+  padding: 8px 12px;
+  border: 1px solid rgb(122 78 40 / 22%);
+  border-radius: var(--pg-radius-control);
+  background: rgb(253 251 242 / 94%);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: 0 6px 18px rgb(60 40 20 / 16%);
+  color: var(--pg-navy-900);
+}
+
+.lesson-audio[hidden] { display: none; }
+
+.lesson-audio-row {
+  display: flex;
+  align-items: center;
+  gap: var(--pg-space-2);
+}
+
+.lesson-audio-play {
+  flex: 0 0 auto;
+  inline-size: var(--pg-touch-target);
+  block-size: var(--pg-touch-target);
+  border: var(--pg-border-width-strong, 2px) solid var(--pg-navy-700);
+  border-radius: 50%;
+  background: var(--pg-navy-700);
+  color: var(--pg-paper);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lesson-audio-play:active { background: var(--pg-navy-900); }
+
+.lesson-audio-track {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.lesson-audio-progress {
+  block-size: 6px;
+  border-radius: 999px;
+  background: var(--pg-rule);
+  overflow: hidden;
+}
+
+.lesson-audio-fill {
+  display: block;
+  block-size: 100%;
+  inline-size: 0;
+  background: var(--pg-wood-700);
+  border-radius: 999px;
+}
+
+.lesson-audio-times {
+  color: var(--pg-slate-600);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-audio-langs {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 4px;
+}
+
+.lesson-audio-lang {
+  min-inline-size: var(--pg-touch-target);
+  min-block-size: var(--pg-touch-target);
+  border: var(--pg-border-width-strong, 2px) solid var(--pg-rule);
+  border-radius: var(--pg-radius-control);
+  background: #fff;
+  color: var(--pg-navy-900);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lesson-audio-lang[aria-pressed="true"] {
+  border-color: var(--pg-navy-700);
+  background: var(--pg-navy-700);
+  color: var(--pg-paper);
+}
+
+.lesson-audio-status {
+  margin: 0 0 6px;
+  color: var(--pg-slate-600);
+  font-size: 13px;
+}
+
+.lesson-audio-status[hidden] { display: none; }
+/* END lesson-audio */
 
 @media print {
   body {

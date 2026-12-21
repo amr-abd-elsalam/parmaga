@@ -308,6 +308,231 @@ def published_lesson_paths(root):
     return tuple(parser.hrefs)
 
 
+ARABIC_LESSON_ORDINALS = (
+    "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع",
+)
+ARABIC_LESSON_LINK = (
+    "الحادي", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع",
+)
+ARABIC_LESSON_TENS = {
+    20: "العشرون", 30: "الثلاثون", 40: "الأربعون", 50: "الخمسون",
+    60: "الستون", 70: "السبعون", 80: "الثمانون", 90: "التسعون",
+}
+def arabic_ordinal(number):
+    """الترتيب مكتوبًا: 1 ← الأول، 10 ← العاشر، 11 ← الحادي عشر، 21 ← الحادي والعشرون."""
+    number = int(number)
+    if number < 1:
+        raise ValueError("ordinal out of range: %r" % (number,))
+    if number <= 9:
+        return ARABIC_LESSON_ORDINALS[number - 1]
+    if number == 10:
+        return "العاشر"
+    if number < 20:
+        return ARABIC_LESSON_LINK[number - 11] + " عشر"
+    tens = (number // 10) * 10
+    unit = number % 10
+    if tens not in ARABIC_LESSON_TENS:
+        raise ValueError("ordinal out of range: %r" % (number,))
+    return (ARABIC_LESSON_LINK[unit - 1] + " و" + ARABIC_LESSON_TENS[tens]) if unit else ARABIC_LESSON_TENS[tens]
+
+
+class _HubLessonCards(HTMLParser):
+    """عناوين الدروس ووحداتها كما كُتبت في الرئيسة: مصدر واحد للشريط.
+
+    الترتيب والتحقق من `published_lesson_paths`، وهذه الفئة تقرأ ما يخصّ
+    القارئ وحده: اسم الوحدة، واسم الترم، وعنوان الدرس المخفي في البطاقة.
+    """
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.cards = {}
+        self._term = ""
+        self._unit = ""
+        self._h3 = None
+        self._unit_text = None
+        self._title_text = None
+        self._href = None
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        classes = (attributes.get("class") or "").split()
+        if tag == "h3":
+            self._h3 = []
+        elif tag == "span" and "home-unit-label" in classes:
+            self._unit_text = []
+        elif tag == "span" and "home-lesson-sr-title" in classes:
+            self._title_text = []
+        elif tag == "a" and (attributes.get("href") or "").startswith("/courses/"):
+            self._href = attributes["href"]
+
+    def handle_endtag(self, tag):
+        if tag == "h3" and self._h3 is not None:
+            text = "".join(self._h3).strip()
+            if text:
+                self._term = text
+            self._h3 = None
+        elif tag == "span" and self._unit_text is not None:
+            self._unit = "".join(self._unit_text).strip().rstrip(":").strip()
+            self._unit_text = None
+        elif tag == "span" and self._title_text is not None:
+            title = "".join(self._title_text).strip()
+            if title.endswith("."):
+                title = title[:-1].strip()
+            if self._href and title:
+                self.cards.setdefault(self._href, {
+                    "term": self._term,
+                    "unit": self._unit,
+                    "title": title,
+                })
+            self._title_text = None
+        elif tag == "a":
+            self._href = None
+
+    def handle_data(self, data):
+        if self._h3 is not None:
+            self._h3.append(data)
+        if self._unit_text is not None:
+            self._unit_text.append(data)
+        if self._title_text is not None:
+            self._title_text.append(data)
+
+
+def published_lesson_catalog(root):
+    """كل درس منشور بترتيبه: عنوانه القانوني، وعنوانه، وترمه ووحدته.
+
+    الترتيب من `published_lesson_paths` (وهي تتحقق من الصلاحية والترتيب)،
+    والأسماء من بطاقات الرئيسة نفسها، فلا يُخترع عنوان ولا وحدة، ولا يعتمد
+    الشريط على قراءة الإعدادات.
+    """
+    root = Path(root).resolve()
+    published = published_lesson_paths(root)
+    parser = _HubLessonCards()
+    parser.feed(read_text(root / "index.html"))
+    parser.close()
+    catalog = []
+    units = []
+    for href in published:
+        card = parser.cards.get(href)
+        if card is None:
+            # بطاقة بلا عنوان: لا يُدّعى باسم في الشريط.
+            continue
+        unit_key = (card["term"], card["unit"])
+        if unit_key not in units:
+            units.append(unit_key)
+        catalog.append({
+            "href": href,
+            "term": card["term"],
+            "unit": card["unit"],
+            "unit_number": units.index(unit_key) + 1,
+            "lesson_number": sum(1 for entry in catalog if (entry["term"], entry["unit"]) == unit_key) + 1,
+            "title": card["title"],
+        })
+    return catalog
+
+
+def lesson_ordinal_for(path, root):
+    """«الدرس الثاني» لمسار درس، من ترتيبه داخل وحدته في المنشور."""
+    for entry in published_lesson_catalog(root):
+        if entry["href"] == path:
+            return "الدرس " + arabic_ordinal(entry["lesson_number"])
+    return ""
+
+
+def build_lesson_strip(path, root):
+    """الشريط أعلى الدرس: وحدة ودرس في الوسط، سهم لكل اتجاه، وقائمة الدروس.
+
+    الروابط كلها <a href> حقيقية تعمل بلا JavaScript؛ الملف المضاف يفتح اللوحة
+    وحدها. لا أرقام في الواجهة: الترتيب مكتوب كلمات.
+    """
+    catalog = published_lesson_catalog(root)
+    index = next((i for i, entry in enumerate(catalog) if entry["href"] == path), None)
+    # درس غير منشور بعد (توليد لمعاينة أو اختبار): الشريط يُبنى بلا سهمين وبلا
+    # ادّعاء وحدة أو ترم، فلا يظهر شيء غير صحيح على صفحة.
+    current = catalog[index] if index is not None else None
+
+    def step(entry, relation, arrow):
+        if entry is None:
+            return (
+                '<span class="lesson-switch-step" aria-hidden="true" data-lesson-%s>'
+                '<span dir="ltr">%s</span></span>' % (relation, arrow)
+            )
+        return (
+            '<a class="lesson-switch-step" rel="%s" data-lesson-%s href="%s" '
+            'aria-label="%s"><span aria-hidden="true" dir="ltr">%s</span></a>'
+            % (
+                relation,
+                relation,
+                html_escape(entry["href"], quote=True),
+                "الدرس السابق" if relation == "prev" else "الدرس التالي",
+                arrow,
+            )
+        )
+
+    if current is None:
+        here_label = "الدروس"
+        note = None
+    else:
+        here_label = current["unit"] + " ـ " + "الدرس " + arabic_ordinal(current["lesson_number"])
+        note = current["term"]
+
+    rows = []
+    last_unit = None
+    for entry in catalog:
+        is_current = current is not None and entry["href"] == current["href"]
+        # عنوان الوحدة قبل أول درس فيها: بأربع وحدات لا يكفي «الدرس الأول» وحده،
+        # فالسطر يقول أي وحدة ثم أي درس داخلها.
+        if entry["unit"] != last_unit:
+            last_unit = entry["unit"]
+            rows.append(
+                '<li class="lesson-picker-unit" role="presentation">%s</li>'
+                % html_escape(entry["unit"])
+            )
+        rows.append(
+            '<li class="lesson-picker-item" data-lesson-id="%s"%s>'
+            '<a class="lesson-picker-link" href="%s">'
+            '<span class="lesson-picker-head">'
+            '<span class="lesson-picker-code">الدرس %s</span>'
+            '<span class="lesson-picker-title">%s</span>'
+            "</span></a></li>"
+            % (
+                html_escape(entry["href"], quote=True),
+                ' aria-current="page"' if is_current else "",
+                html_escape(entry["href"], quote=True),
+                arabic_ordinal(entry["lesson_number"]),
+                html_escape(entry["title"]),
+            )
+        )
+
+    parts = [
+        '<nav class="lesson-switch" data-lesson-switch aria-label="التنقل بين الدروس">',
+        step(catalog[index - 1] if index else None, "prev", "&#8594;"),
+        '<button type="button" class="lesson-switch-open" data-lesson-picker '
+        'aria-haspopup="dialog" aria-expanded="false" aria-controls="lesson-picker" '
+        'aria-label="الدروس">',
+        '<span class="lesson-switch-code" data-lesson-here>%s</span>' % html_escape(here_label),
+        '<span class="lesson-switch-caret" aria-hidden="true">&#9662;</span>',
+        "</button>",
+        step(catalog[index + 1] if index is not None and index + 1 < len(catalog) else None, "next", "&#8592;"),
+        "</nav>",
+        '<dialog class="viewer-sheet lesson-picker" id="lesson-picker" '
+        'data-lesson-picker-dialog aria-label="الدروس">',
+        '<div class="viewer-sheet-head">',
+        '<h2 class="viewer-sheet-title">الدروس</h2>',
+        '<button type="button" class="viewer-sheet-close" data-lesson-picker-close '
+        'aria-label="إغلاق">&#10005;</button>',
+        "</div>",
+    ]
+    if note is not None:
+        parts.append('<p class="lesson-picker-note">%s</p>' % note)
+    parts.extend([
+        '<ol class="lesson-picker-list" data-lesson-list role="list">',
+        "\n".join(rows),
+        "</ol>",
+        "</dialog>",
+    ])
+    return "\n".join(parts)
+
+
 def build_lesson_nav(path, published):
     def neighbor(href, relation, label, arrow):
         icon = '<span aria-hidden="true" dir="ltr">%s</span>' % arrow
@@ -334,10 +559,23 @@ def build_html(config, manifest):
     tmpl = tmpl.replace("\r\n", "\n")
     path = "/" + lesson_html_relpath_for(config).replace(os.sep, "/").removesuffix("index.html")
     tmpl = tmpl.replace("{{LESSON_NAV}}", build_lesson_nav(path, published_lesson_paths(REPO_ROOT)))
+    tmpl = tmpl.replace("{{LESSON_STRIP}}", build_lesson_strip(path, REPO_ROOT))
+    # سطر الترويسة يقول «الدرس الثاني» كما يقول الشريط، لا «2-1»: الرمز للروابط
+    # وحدها. ولو لم يكن الدرس في ترتيب المنشور يبقى الرمز كما هو.
+    ordinal = lesson_ordinal_for(path, REPO_ROOT) or ("الدرس " + config["displayNumber"])
+    tmpl = tmpl.replace("{{LESSON_ORDINAL_AR}}", html_escape(ordinal, quote=True))
+    tmpl = tmpl.replace("{{LESSON_ID}}", html_escape(path, quote=True))
+    # مقاطع الشرح تُقرأ بمسار مطلق: صفحة الدرس تعيش تحت /courses/...، فالمسار
+    # النسبي إليها لا يصل إلى /audio. ولا يُعلن المسار إلا إذا كان للدرس شرح
+    # مسجل فعلًا (مجلد ومَنِفست)، فلا تطلب الصفحة ملفًا غير موجود ولا يظهر شريط
+    # فارغ على درس بلا شرح.
+    audio_dir = Path(REPO_ROOT) / "audio" / path.strip("/")
+    audio_base = ("/audio" + path) if (audio_dir / "manifest.json").is_file() else ""
+    tmpl = tmpl.replace("{{AUDIO_BASE}}", html_escape(audio_base, quote=True))
     meta_description = (
-        "الدرس %s من مادة البرمجة والذكاء الاصطناعي للبكالوريا: %s، "
+        "%s من مادة البرمجة والذكاء الاصطناعي للبكالوريا: %s، "
         "في %d صفحة مع النص الكامل بالعربية والإنجليزية."
-        % (config["displayNumber"], config["displayTitleAr"], config["declaredPageCount"])
+        % (ordinal, config["displayTitleAr"], config["declaredPageCount"])
     )
     permanent_url = "https://parmaga.com/courses/%s/%s/%s/%s/" % (
         config["course"], config["term"], config["chapter"], config["lesson"])
