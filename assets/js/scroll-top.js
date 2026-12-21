@@ -52,15 +52,13 @@
      وإلا شريط الأدوات. قياس الحدّ العلوي لا جمع ارتفاع محفوظ، فيبقى صحيحًا
      مهما تغيّر ارتفاع الشريطين أو التفّ سطر اللغات. */
   function place() {
-    var chrome = document.querySelector('.viewer-bar') || document.querySelector('.lesson-viewer-controls');
+    /* الحاوية الخارجية أولًا: الشريط الداخلي أقصر منها، والزر يجب أن يعلو
+       كل ما هو ثابت في الأسفل لا صفًّا واحدًا منه. */
+    var chrome = document.querySelector('[data-viewer-controls]') ||
+      document.querySelector('.lesson-viewer-controls') || document.querySelector('.viewer-bar');
     if (!chrome) { return; }
-    var anchor = chrome;
-    var audio = document.querySelector('.lesson-audio');
-    if (audio && !audio.hidden) {
-      var audioTop = audio.getBoundingClientRect().top;
-      if (audioTop > 0 && audioTop < chrome.getBoundingClientRect().top) { anchor = audio; }
-    }
-    var offset = Math.max(0, Math.round(window.innerHeight - anchor.getBoundingClientRect().top + 12));
+    /* الشريط السفلي صار واحدًا: الحاوية الخارجية هي كل ما هو ثابت في الأسفل. */
+    var offset = Math.max(0, Math.round(window.innerHeight - chrome.getBoundingClientRect().top + 20));
     btn.style.insetBlockEnd = offset + 'px';
   }
 
@@ -99,8 +97,11 @@
   /* ارتفاع الشريط يتغيّر بعد ظهوره (التفاف سطر اللغات، ثم تحميل الخط)،
      فيُعاد القياس مع كل تغيّر في صندوقه لا عند ظهوره وحده. */
   if (window.ResizeObserver) {
-    var audioBar = document.querySelector('.lesson-audio');
-    if (audioBar) { new window.ResizeObserver(place).observe(audioBar); }
+    var observer = new window.ResizeObserver(place);
+    /* شريط الأدوات نفسه يتغيّر ارتفاعه مع الخط والمحتوى، والزر يقف عليه. */
+    var chromeBar = document.querySelector('[data-viewer-controls]') ||
+      document.querySelector('.lesson-viewer-controls') || document.querySelector('.viewer-bar');
+    if (chromeBar) { observer.observe(chromeBar); }
   }
   /* الخط يُحمَّل بعد أول رسم فيتغيّر ارتفاع الشريط معه؛ نافذة الخطوط تعلن
      انتهاء ذلك، فتُعاد الإزاحة مرة أخيرة بعده. */

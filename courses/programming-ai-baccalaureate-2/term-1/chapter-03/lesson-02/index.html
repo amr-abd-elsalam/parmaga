@@ -22,13 +22,12 @@
 <meta property="og:image" content="https://parmaga.com/assets/images/og-cover.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<link rel="stylesheet" href="/assets/css/parmaga.css?v=1b68145f">
+<link rel="stylesheet" href="/assets/css/parmaga.css?v=2a26c1d9">
 <script src="/assets/js/lesson-viewer.js" defer></script>
 <script src="/assets/js/pwa-install.js" defer></script>
 <script src="/assets/js/lesson-board.js" defer></script>
 <script src="/assets/js/scroll-top.js" defer></script>
 <script src="/assets/js/lesson-nav.js" defer></script>
-<script src="/assets/js/lesson-audio.js" defer></script>
 </head>
 <body class="page-lesson" data-lesson-id="/courses/programming-ai-baccalaureate-2/term-1/chapter-03/lesson-02/">
 <main>
@@ -70,34 +69,72 @@
 </dialog>
 
 <header class="lesson-head">
+<p class="lesson-eyebrow">الدرس الثاني — البرمجة والذكاء الاصطناعي — ثانية بكالوريا</p>
 <h1>طرق الاتصال في تطبيقات الوب</h1>
 <p class="lesson-lede">درس من 40 صفحة. الصفحات معروضة كاملة أدناه بالترتيب، ولكل صفحة نصها الكامل بالعربية والإنجليزية.</p>
 </header>
 
-<div class="lesson-viewer-controls" data-viewer-controls hidden>
-<p class="viewer-status" data-viewer-status role="status">جارٍ التحضير…</p>
-<div class="viewer-panel" id="viewer-panel-nav" data-viewer-panel="nav" hidden>
-<button type="button" class="viewer-btn" data-viewer-prev>الصفحة السابقة</button>
-<span class="viewer-jump">
-<label class="viewer-jump-label" for="viewer-page-select">الصفحة</label>
-<select id="viewer-page-select" class="viewer-select" data-viewer-jump></select>
+<div class="lesson-viewer-controls" data-viewer-controls data-audio-base="" hidden>
+<p class="viewer-status viewer-sr" data-viewer-status role="status" aria-live="polite">جارٍ التحضير…</p>
+<p class="viewer-audio-note" data-viewer-audio-note hidden role="status"></p>
+
+<div class="viewer-bar" role="toolbar" data-a11y="toolbar" aria-label="أدوات عرض الدرس" aria-orientation="horizontal">
+<span class="viewer-centre">
+<button type="button" class="viewer-primary" data-viewer-play aria-label="تشغيل العرض"><span class="viewer-icon" aria-hidden="true">▶</span></button>
 </span>
-<button type="button" class="viewer-btn" data-viewer-next>الصفحة التالية</button>
+<span class="viewer-group viewer-nav-start" role="group" data-a11y="groupLangNav" aria-label="لغة الشرح والتنقل">
+<span class="viewer-lang" role="group" data-a11y="groupLangAudio" aria-label="لغة الشرح الصوتي">
+<button type="button" class="viewer-bar-btn viewer-lang-btn" data-viewer-lang="ar" aria-pressed="true" aria-label="العربية">ع</button>
+<button type="button" class="viewer-bar-btn viewer-lang-btn" data-viewer-lang="en" aria-pressed="false" aria-label="الإنجليزية">EN</button>
+</span>
+<span class="viewer-divider" aria-hidden="true"></span>
+<button type="button" class="viewer-bar-btn" data-viewer-next aria-label="الصفحة التالية"><span aria-hidden="true">&#8594;</span></button>
+</span>
+<span class="viewer-group viewer-nav-end" role="group" data-a11y="groupNav" aria-label="التنقل بين الصفحات">
+<button type="button" class="viewer-bar-btn" data-viewer-prev aria-label="الصفحة السابقة"><span aria-hidden="true">&#8592;</span></button>
+<button type="button" class="viewer-bar-btn viewer-count" data-viewer-disclosure="nav" aria-expanded="false" aria-controls="viewer-panel-nav" aria-haspopup="dialog" aria-label="اختيار الصفحة"><span data-viewer-count>١ / ٤٩</span> <span aria-hidden="true">▾</span></button>
+<button type="button" class="viewer-bar-btn" data-viewer-disclosure="motion" aria-expanded="false" aria-controls="viewer-panel-motion" aria-haspopup="dialog" aria-label="المزيد">⋯</button>
+</span>
+</div>
+<div class="viewer-progress">
+<span class="viewer-time" data-viewer-cur>0:00</span>
+<input class="viewer-range" data-viewer-range type="range" min="0" max="100" step="0.1" value="0" aria-label="موضع التشغيل في المقطع">
+<span class="viewer-time" data-viewer-total>0:00</span>
+</div>
+<dialog class="viewer-sheet" id="viewer-panel-nav" data-viewer-panel="nav" data-a11y="dialogNav" aria-label="اختيار الصفحة">
+<div class="viewer-sheet-head"><h2 class="viewer-sheet-title">الصفحات</h2><button type="button" class="viewer-sheet-close" data-viewer-close data-a11y="close" aria-label="إغلاق">✕</button></div>
+<p class="viewer-jump-label viewer-sr" id="viewer-page-label">الصفحة</p>
+<div class="viewer-picker">
+<button type="button" class="viewer-picker__button" id="viewer-page-select" data-viewer-jump role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="viewer-page-listbox" aria-labelledby="viewer-page-label"><span class="viewer-picker__value" data-viewer-jump-value>1 من 49</span><span class="viewer-picker__chev" aria-hidden="true">▾</span></button>
+<ul class="viewer-picker__list" id="viewer-page-listbox" data-viewer-jump-list role="listbox" aria-labelledby="viewer-page-label" hidden></ul>
+</div>
 <button type="button" class="viewer-btn" data-viewer-mode>العرض التفاعلي لهذه الصفحة</button>
+</dialog>
+<dialog class="viewer-sheet" id="viewer-panel-motion" data-viewer-panel="motion" aria-label="المزيد من الأدوات">
+<div class="viewer-sheet-head"><h2 class="viewer-sheet-title">المزيد</h2><button type="button" class="viewer-sheet-close" data-viewer-close aria-label="إغلاق">✕</button></div>
+
+<div class="viewer-sheet-group">
+<p class="viewer-sheet-label">السرعة</p>
+<div class="viewer-speeds" role="group" aria-label="سرعة العرض">
+<button type="button" class="viewer-rate" data-viewer-rate="0.75" aria-pressed="false">0.75×</button>
+<button type="button" class="viewer-rate" data-viewer-rate="1" aria-pressed="true">1×</button>
+<button type="button" class="viewer-rate" data-viewer-rate="1.5" aria-pressed="false">1.5×</button>
+<button type="button" class="viewer-rate" data-viewer-rate="2" aria-pressed="false">2×</button>
+<button type="button" class="viewer-rate" data-viewer-rate="2.5" aria-pressed="false">2.5×</button>
 </div>
-<div class="viewer-panel" id="viewer-panel-motion" data-viewer-panel="motion" hidden>
-<button type="button" class="viewer-btn" data-viewer-play>تشغيل العرض</button>
-<button type="button" class="viewer-btn" data-viewer-replay>إعادة التشغيل</button>
-<button type="button" class="viewer-btn" data-viewer-skip>إظهار الصفحة كاملة</button>
-<button type="button" class="viewer-btn" data-viewer-slower>إبطاء</button>
-<span class="viewer-speed">السرعة <span data-viewer-speed>1×</span></span>
-<button type="button" class="viewer-btn" data-viewer-faster>تسريع</button>
-<button type="button" class="viewer-btn" data-viewer-pen>إخفاء القلم</button>
 </div>
-<div class="viewer-bar">
-<button type="button" class="viewer-fab" data-viewer-disclosure="nav" aria-expanded="false" aria-controls="viewer-panel-nav" aria-label="التنقل بين الصفحات"><span class="viewer-fab-text">صفحات</span></button>
-<button type="button" class="viewer-fab" data-viewer-disclosure="motion" aria-expanded="false" aria-controls="viewer-panel-motion" aria-label="أدوات محاكاة الكتابة" hidden><span class="viewer-fab-text">كتابة</span></button>
+<div class="viewer-sheet-group is-grid" role="group" aria-label="التشغيل">
+<button type="button" class="viewer-btn viewer-tile" data-viewer-replay>إعادة الصفحة</button>
+<button type="button" class="viewer-btn viewer-tile" data-viewer-replay-line>أعد الجملة</button>
 </div>
+<div class="viewer-sheet-group is-grid" role="group" aria-label="الصفحة">
+<button type="button" class="viewer-btn viewer-tile viewer-tile-wide" data-viewer-skip>إظهار الصفحة كاملة</button>
+</div>
+<div class="viewer-sheet-group is-grid" role="group" aria-label="أدوات الرسم">
+<button type="button" class="viewer-btn viewer-tile" data-viewer-pen>إخفاء القلم</button>
+<button type="button" class="viewer-btn viewer-tile" data-viewer-board aria-pressed="false">بورد</button>
+</div>
+</dialog>
 </div>
 
 <ol class="lesson-pages" data-lesson-pages>
@@ -937,21 +974,6 @@
 </li>
 
 </ol>
-
-<div class="lesson-audio" data-lesson-audio data-audio-base="" hidden>
-<p class="lesson-audio-status" data-audio-status role="status" hidden></p>
-<div class="lesson-audio-row">
-<button type="button" class="lesson-audio-play" data-audio-play aria-label="تشغيل الشرح المسجل" aria-pressed="false">&#9654;</button>
-<div class="lesson-audio-track">
-<div class="lesson-audio-progress" data-audio-progress role="progressbar" aria-label="موضع الشرح" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="lesson-audio-fill" data-audio-fill></span></div>
-<span class="lesson-audio-times" dir="ltr"><span data-audio-now>00:00</span> / <span data-audio-total>00:00</span></span>
-</div>
-<div class="lesson-audio-langs" role="group" aria-label="لغة الشرح">
-<button type="button" class="lesson-audio-lang" data-audio-lang="ar" aria-pressed="true">ع</button>
-<button type="button" class="lesson-audio-lang" data-audio-lang="en" aria-pressed="false">EN</button>
-</div>
-</div>
-</div>
 
 <button type="button" class="pg-top" data-scroll-top aria-label="الصعود إلى أعلى الصفحة"></button>
 

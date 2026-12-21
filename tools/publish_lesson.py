@@ -557,15 +557,25 @@ def build_html(config, manifest):
     tmpl = tmpl.replace("\r\n", "\n")
     path = "/" + lesson_html_relpath_for(config).replace(os.sep, "/").removesuffix("index.html")
     tmpl = tmpl.replace("{{LESSON_STRIP}}", build_lesson_strip(path, REPO_ROOT))
-    # سطر الترويسة أُزيل: الشريط وحده يقول أي درس، والوصف يحمل الترتيب كلمات.
+    # سطر الترويسة (PORT-LIST 6): الدرس، ثم المادة، ثم الصف. كان محذوفًا
+    # والنموذج المرجعي يعرضه فوق العنوان. النص من الإعداد لا من نصّ مكتوب هنا،
+    # والفاصلة العربية في courseLabelAr تصير شرطة كما في النموذج.
     ordinal = lesson_ordinal_for(path, REPO_ROOT) or ("الدرس " + config["displayNumber"])
+    eyebrow_course = re.sub(r"\s*\u060C\s*", " — ", config.get("courseLabelAr") or "").strip()
+    eyebrow = ordinal + ((" — " + eyebrow_course) if eyebrow_course else "")
+    tmpl = tmpl.replace("{{LESSON_EYEBROW}}", html_escape(eyebrow, quote=True))
     tmpl = tmpl.replace("{{LESSON_ID}}", html_escape(path, quote=True))
     # مقاطع الشرح تُقرأ بمسار مطلق: صفحة الدرس تعيش تحت /courses/...، فالمسار
     # النسبي إليها لا يصل إلى /audio. ولا يُعلن المسار إلا إذا كان للدرس شرح
     # مسجل فعلًا (مجلد ومَنِفست)، فلا تطلب الصفحة ملفًا غير موجود ولا يظهر شريط
     # فارغ على درس بلا شرح.
-    audio_dir = Path(REPO_ROOT) / "audio" / path.strip("/")
-    audio_base = ("/audio" + path) if (audio_dir / "manifest.json").is_file() else ""
+    # مقاطع الشرح تعيش مع أصول الدرس نفسها، فالمسار يبقى تحت /assets/ ولا
+    # يخرج إلى جذر الموقع. ولا يُعلن المسار إلا إذا كان للدرس شرح مسجّل.
+    lesson_rel = path.strip("/")
+    if lesson_rel.startswith("courses/"):
+        lesson_rel = lesson_rel[len("courses/"):]
+    audio_dir = Path(REPO_ROOT) / "assets" / "lessons" / lesson_rel / "audio"
+    audio_base = ("/assets/lessons/" + lesson_rel + "/audio/") if (audio_dir / "manifest.json").is_file() else ""
     tmpl = tmpl.replace("{{AUDIO_BASE}}", html_escape(audio_base, quote=True))
     # ورقة الأنماط تُخزَّن أربع ساعات والصفحة عشر دقائق، فبلا بصمة يعود قارئ
     # إلى صفحة جديدة بأنماط قديمة. البصمة تتغيّر وحدها مع كل تعديل للورقة.

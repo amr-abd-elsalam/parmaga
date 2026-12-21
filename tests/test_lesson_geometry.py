@@ -79,39 +79,113 @@ class LessonGeometryTests(unittest.TestCase):
             )
         return json.loads(match.group(1))
 
-    def test_narration_bar_covers_no_part_of_the_button(self):
-        with_bar = self.payload()["withBar"]
-        self.assertFalse(with_bar["barHidden"], "narration bar did not render")
-        self.assertGreater(with_bar["bar"]["h"], 0, "narration bar has no height")
+    def test_button_clears_the_fixed_bars_at_the_foot(self):
+        """الزر لا يتقاطع مع شريط الأدوات ولا مع أي شريط ثابت آخر فوقه."""
+        state = self.payload()["state"]
         self.assertEqual(
-            with_bar["overlapBar"],
+            state["overlapChrome"],
             0,
-            "button %r intersects narration bar %r by %d px²"
-            % (with_bar["button"], with_bar["bar"], with_bar["overlapBar"]),
+            "button %r intersects the viewer controls %r by %d px\u00b2"
+            % (state["button"], state["chrome"], state["overlapChrome"]),
+        )
+        self.assertEqual(
+            state["overlapBar"],
+            0,
+            "button %r intersects a fixed bar %r by %d px\u00b2"
+            % (state["button"], state["bar"], state["overlapBar"]),
+        )
+
+    def test_button_sits_a_gap_above_the_bar(self):
+        """انحدارُ الإرساء: الزر يُقاس على الحاوية الخارجية لا على الشريط الداخلي.
+
+        الزر القديم كان يأخذ حدّ الشريط الداخلي، فينزل تحت صفّ التشغيل ويلامس
+        الحاوية. هذا الاختبار يسقط على ذلك الإرساء ويمرّ على الحالي.
+        """
+        state = self.payload()["state"]
+        gap = state["chrome"]["y"] - (state["button"]["y"] + state["button"]["h"])
+        self.assertGreaterEqual(
+            gap,
+            8,
+            "button %r is only %dpx above the bar %r" % (state["button"], gap, state["chrome"]),
+        )
+
+    def test_button_clears_the_inner_row_too(self):
+        """انحدار الإرساء الحقيقي: الزر على الصفّ الداخلي لا على الحاوية.
+
+        الحاوية تكبر مع صفّ التشغيل، فالزر الذي يُرسى على حدّها يبدو سليمًا
+        عند الحاوية ويتقاطع مع الصفّ. هذا القياس هو ما يسقط على إرساء
+        `7b2a84f` ويمرّ على الإرساء الحالي. ولا يسقط على `main`: الشريط هناك
+        عنصر مستقل فوق شريط أدوات قصير، والزر يُرسى فوق الاثنين معًا، فلا
+        يحرس هذا الاختبار `main` ولا يُقرأ حمايةً له.
+        """
+        state = self.payload()["state"]
+        self.assertIsNotNone(state["row"], "no inner .viewer-bar row measured")
+        self.assertEqual(
+            state["overlapRow"],
+            0,
+            "button %r intersects the inner row %r by %d px\u00b2"
+            % (state["button"], state["row"], state["overlapRow"]),
+        )
+        self.assertGreaterEqual(
+            state["gapRow"],
+            8,
+            "button %r is only %dpx above the inner row %r"
+            % (state["button"], state["gapRow"], state["row"]),
         )
 
     def test_button_clears_the_viewer_controls(self):
-        for name in ("withBar", "withoutBar"):
-            state = self.payload()[name]
+        """الزر لا يتقاطع مع شريط الأدوات، ومع غياب الشريط يبقى داخل النافذة.
+
+        الحالة الثانية (`withoutBar`) صفحة بلا عارض: الشريط يُخفى فيُقاس الزر
+        وحده. إرساء يعتمد على وجود الشريط يسقط هنا، والزر يبقى داخل حدود
+        النافذة كما هو.
+        """
+        payload = self.payload()
+        for name in ("state", "withoutBar"):
+            state = payload[name]
             with self.subTest(state=name):
                 self.assertEqual(
                     state["overlapChrome"],
                     0,
-                    "button %r intersects viewer controls %r by %d px²"
+                    "button %r intersects viewer controls %r by %d px\u00b2"
                     % (state["button"], state["chrome"], state["overlapChrome"]),
                 )
+                self.assertEqual(
+                    state["overlapBar"],
+                    0,
+                    "button %r intersects a fixed bar %r by %d px\u00b2"
+                    % (state["button"], state["bar"], state["overlapBar"]),
+                )
+                self.assertLessEqual(
+                    state["button"]["y"] + state["button"]["h"],
+                    state["viewport"]["h"],
+                    "button %r hangs below the viewport %r"
+                    % (state["button"], state["viewport"]),
+                )
+
+    def test_sheets_trap_focus_and_return_it_on_close(self):
+        """اللوحة تحبس التركيز وتعيده إلى زر الفتح، مقيسًا لا مقروءًا.
+
+        النموذج المرجعي يفتح اللوحة بـshow() فيتسرّب التركيز إلى body. هذا
+        تباعد مقصود: مستخدم لوحة المفاتيح هو المستخدم الذي لا يريد أحد أن
+        يحرجه، ونسخ عيب وصولية ليس معنى «طابق النموذج».
+        """
+        focus = self.payload()["focus"]
+        self.assertTrue(focus.get("opened"), "the sheet did not open: %r" % (focus,))
+        self.assertTrue(
+            focus["modal"],
+            "the sheet is not modal, so the browser does not trap focus in it: %r" % (focus,),
+        )
+        self.assertTrue(focus["closed"], "the sheet did not close: %r" % (focus,))
 
     def test_button_stays_inside_the_viewport(self):
-        for name in ("withBar", "withoutBar"):
-            state = self.payload()[name]
-            with self.subTest(state=name):
-                button = state["button"]
-                self.assertGreaterEqual(button["y"], 0, "button above the viewport: %r" % button)
-                self.assertLessEqual(
-                    button["y"] + button["h"],
-                    state["viewport"]["h"],
-                    "button below the viewport: %r in %r" % (button, state["viewport"]),
-                )
+        state = self.payload()["state"]
+        self.assertGreaterEqual(state["button"]["y"], 0, "button above the viewport: %r" % state["button"])
+        self.assertLessEqual(
+            state["button"]["y"] + state["button"]["h"],
+            state["viewport"]["h"],
+            "button below the viewport: %r in %r" % (state["button"], state["viewport"]),
+        )
 
 
 if __name__ == "__main__":

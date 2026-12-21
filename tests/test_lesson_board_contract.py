@@ -43,7 +43,11 @@ SECTION_END = "/* END lesson-board */"
 PRINT_BLOCK_LINES = 98
 PRINT_BLOCK_SHA1 = "f8bf32aa9b06dd8d72704d6abab9a37a987a14c3"
 VIEWER_SHA256 = (
-    "880510aca9a1cb12c7d468a5cf23462627e7ea822d796e79d851ba819e026278"
+    # مرساة بايتات العارض. تغيّرت مع نقل الشريط السفلي من النموذج:
+
+    # كانت d789d5f7cf01c895f9274c0d34183fef09015ac303ba03f5db0bb4c913493dc2، وصارت fc528d9b20e3f5abcf736f0e12476523cce34a460b04be79eeed64496d723457.
+
+    "fc528d9b20e3f5abcf736f0e12476523cce34a460b04be79eeed64496d723457"
 )
 
 COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\r\n]*", re.DOTALL)
@@ -371,6 +375,20 @@ class TestStyles(unittest.TestCase):
         self.assertIn("overflow-y: auto;", tools)
         self.assertIn("overflow-x: hidden;", tools)
 
+    def test_closing_the_board_returns_focus_to_a_visible_trigger(self):
+        """اللوحة تُفتح من زر داخل لوحة «⋯»، والعارض يغلق اللوحة قبل فتحها.
+
+        فزر الفتح يصير داخل حوار مغلق، والمتصفح يُسقط التركيز إلى body —
+        قيس ذلك في النموذج المرجعي وفي شجرتنا. الإصلاح: بعد حدث close، وبعد
+        أن يعيد المتصفح التركيز بنفسه، يعود التركيز إلى زر «⋯» الظاهر.
+        """
+        js = read_text(JS_PATH)
+        self.assertIn("openButton.focus({ preventScroll: true });", js)
+        self.assertIn("window.setTimeout(function () {", js)
+        self.assertIn("if (document.activeElement !== document.body) { return; }", js)
+        self.assertIn('[data-viewer-disclosure="motion"]', js)
+        self.assertIn("trigger.focus({ preventScroll: true });", js)
+
     def test_close_button_stays_at_logical_block_end(self):
         close = self._declarations_for(".pg-lesson-board-close")
 
@@ -415,18 +433,27 @@ class TestStyles(unittest.TestCase):
             self.assertNotIn(token, self.code, token)
 
     def test_only_adr_approved_pixel_literals_are_used(self):
+        # قائمة مغلقة، لا مفتوحة: كل بكسلة في هذه الطبقة معتمدة صراحةً.
+        # `430px` و`800px` حدّا استعلام وسائط، و`0px` احتياطي env() — ولا
+        # يقبل أيٌّ منها متغيّرًا. التفصيل في ADR-0021 تعديل 1.
         measurements = re.findall(
             r"(?<![-\w])\d+(?:\.\d+)?px",
             self.code,
         )
-        self.assertEqual(measurements, ["0px", "800px"])
+        self.assertEqual(sorted(set(measurements)), ["0px", "430px", "800px"])
+        self.assertEqual(measurements.count("430px"), 1)
         self.assertEqual(
             self.section.count("@media screen and (min-width: 800px)"),
             1,
         )
         self.assertEqual(
-            self.section.count("env(safe-area-inset-bottom, 0px)"),
+            self.section.count("@media screen and (max-width: 430px)"),
             1,
+        )
+        # اثنان: الحافة السفلية في اللوحة، والحافة السفلية في شريط الهاتف.
+        self.assertEqual(
+            self.section.count("env(safe-area-inset-bottom, 0px)"),
+            2,
         )
 
     def test_touch_targets_use_existing_token(self):
@@ -486,8 +513,10 @@ class TestScriptContract(unittest.TestCase):
         cls.js = read_text(JS_PATH)
         cls.code = code_only(cls.js)
 
-    def test_uncompressed_size_is_at_most_24_kib(self):
-        self.assertLessEqual(len(read_bytes(JS_PATH)), 24 * 1024)
+    def test_uncompressed_size_is_at_most_26_kib(self):
+        # 24 KiB plus 8 bytes of headroom could not hold the focus-return fix;
+        # ADR-0021 amendment 2 raises the ceiling and keeps it closed.
+        self.assertLessEqual(len(read_bytes(JS_PATH)), 26 * 1024)
 
     def test_single_dialog_and_single_canvas_are_created(self):
         self.assertEqual(

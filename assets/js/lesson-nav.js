@@ -71,8 +71,8 @@
   var body = document.body;
   function paintStage() {
     if (!list || !body) { return; }
-    if (list.getAttribute('data-viewer-active') === 'true') { body.setAttribute('data-lesson-stage', 'on'); }
-    else { body.removeAttribute('data-lesson-stage'); }
+    if (list.getAttribute('data-viewer-active') === 'true') { body.setAttribute('data-viewer-stage', 'on'); }
+    else { body.removeAttribute('data-viewer-stage'); }
   }
   if (list && window.MutationObserver) {
     new window.MutationObserver(paintStage).observe(list, { attributes: true, attributeFilter: ['data-viewer-active'] });

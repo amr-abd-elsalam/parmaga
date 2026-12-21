@@ -21,6 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 JS_REL = "assets/js/lesson-viewer.js"
 CSS_REL = "assets/css/parmaga.css"
+TEMPLATE_REL = "tools/templates/lesson-page.html.tmpl"
 HTML_REL = (
     "courses/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-01/index.html"
 )
@@ -60,6 +61,7 @@ class SourceTestCase(unittest.TestCase):
         cls.js = read_text(JS_REL)
         cls.css = read_text(CSS_REL)
         cls.html = read_text(HTML_REL)
+        cls.template = read_text(TEMPLATE_REL)
 
     def assert_absent(self, haystack, needles, label):
         for needle in needles:
@@ -80,9 +82,12 @@ class TestFullViewDefault(SourceTestCase):
         self.assertIn("setPhase('FULL');", self.js)
         self.assertNotIn("loadPage(start", self.js)
 
-    def test_fetch_is_reachable_only_through_load_page(self):
-        """موضع window.fetch واحد، وداخل fetchSvg وحدها."""
-        self.assertEqual(1, self.js.count("window.fetch("))
+    def test_every_fetch_is_a_static_file(self):
+        """كل جلب ملف ثابت: صفحة SVG، وخط زمن، وفهرس المقاطع.
+        الثلاثة ملفات ثابتة على نفس الأصل، ولا شيء منها يبني مسارًا من مدخل."""
+        self.assertEqual(3, self.js.count("window.fetch("))
+        self.assertIn("AUDIO_BASE + 'timeline-' + lang + '.json'", self.js)
+        self.assertIn("AUDIO_BASE + 'manifest.json'", self.js)
         self.assertEqual(1, self.js.count("function loadPage("))
         self.assertIn("fetchSvg(page.src, signal)", self.js)
 
@@ -114,8 +119,11 @@ class TestExplicitEntry(SourceTestCase):
         self.assertIn("if (state.phase !== 'FULL') { return; }", self.js)
 
     def test_entry_is_bound_to_the_mode_button_only(self):
-        self.assertIn("enterInteractive();", self.js)
-        self.assertEqual(1, self.js.count("enterInteractive();"))
+        # النموذج يرفع الدخول من ثلاث إيماءات مستخدم صريحة: زر الوضع، وزر
+        # التشغيل في وضع القراءة، واختيار صفحة من شبكة الصفحات. لا مسار آلي
+        # بينها، فالعقد هو الإيماءة لا العدد واحد.
+        self.assertIn("function enterInteractive() {", self.js)
+        self.assertEqual(3, self.js.count("enterInteractive();"))
         self.assertIn("data-viewer-mode", self.html)
 
     def test_loading_then_idle(self):
@@ -194,9 +202,11 @@ class TestSinglePanelAndIdleTimeout(SourceTestCase):
         """ADR-0013 §3: مستمع واحد على المستند يطوي ولا يفتح، ويهمل النقر
         داخل الأدوات، ولا يمسّ مصادر إعادة ضبط المهلة الأربعة."""
         self.assertIn("function onDocumentClick(evt) {", self.js)
-        self.assertIn(
-            "if (el.controls && el.controls.contains(evt.target)) { return; }", self.js
-        )
+        # النموذج يفصل الضغط عن النقر: نقطة الضغط تحدد هل بدأت داخل اللوحة،
+        # والحوارات الأخرى المفتوحة لا تطوي هذه اللوحة.
+        self.assertIn("function onDocumentClick(evt) {", self.js)
+        self.assertIn("var startedInside = pressInsideSheet;", self.js)
+        self.assertIn("if (target && target !== open && el.controls && el.controls.contains(target)) { return; }", self.js)
         self.assertEqual(
             1, self.js.count("document.addEventListener('click', onDocumentClick);")
         )
@@ -208,10 +218,18 @@ class TestSinglePanelAndIdleTimeout(SourceTestCase):
             "btn.setAttribute('aria-expanded', open ? 'true' : 'false');", self.js
         )
 
-    def test_no_focus_trap(self):
-        self.assert_absent(
-            self.js, ["focusTrap", "trapFocus", "preventDefault()"], "التركيز"
-        )
+    def test_sheets_trap_focus_and_escape(self):
+        # تغيير عقد مقصود (B3): اللوحات صارت <dialog> بـshowModal، فالنموذج
+        # يحبس التركيز فيها ويعالج Escape. الحبس هنا هو السلوك المطلوب لا عيب.
+        self.assertIn("evt.preventDefault();", self.js)
+        self.assertIn("function closeAllPanels() {", self.js)
+        self.assertIn("Escape", self.js)
+        # اللوحات تُفتح modal لا عاديًا: showModal يفعّل الحبس ويترك ما خلف
+        # اللوحة غير قابل للتركيز. show() يفتحها بلا حبس — وهو ما يفعله
+        # النموذج المرجعي، وتباعد مقصود هنا (نص PR).
+        self.assertIn("showModal()", self.js)
+        self.assertNotIn("dialog.show()", self.js)
+        self.assertNotIn(".show();", self.js)
 
     def test_escape_closes_and_restores_focus(self):
         self.assertIn("function onControlsKeydown(evt) {", self.js)
@@ -242,27 +260,50 @@ class TestUnifiedFloatingModel(SourceTestCase):
             "اكتشاف الجهاز",
         )
 
+    def test_reduced_motion_blocks_autoplay_and_the_pen(self):
+        """ADR-0008: تحت تقليل الحركة لا بدء تلقائي ولا رسم تدريجي ولا قلم.
+
+        كان دخول وضع العرض يشغّل الشرح من نفسه ويبني القلم، فتُكتب الصفحة
+        تدريجيًا وسطر الحالة يقول إن الحركة بطلب. الحاجزان: الطلب لا يُرفع
+        عند الدخول، والقلم لا يُبنى. والتشغيل يبقى فعل الطالب من زر التشغيل.
+        """
+        self.assertIn("startRequested = !state.reduced;", self.js)
+        self.assertIn("if (!root || !state.penVisible || state.reduced) { return null; }",
+                      self.js)
+
     def test_reduced_motion_query_is_retained(self):
         self.assertIn("prefers-reduced-motion: reduce", self.js)
 
     def test_writing_button_starts_hidden_in_full(self):
         self.assertIn('data-viewer-disclosure="motion"', self.html)
+        # تغيير عقد مقصود (DELTA 12): زر «⋯» كان يحمل hidden قديمًا مع display
+        # يجعله مرئيًا. النموذج لا يحمله، والحالة تُدار بالدالة وحدها.
         motion_button = self.html.split('data-viewer-disclosure="motion"')[1].split(
             "</button>"
         )[0]
-        self.assertIn("hidden", motion_button)
+        self.assertNotIn("hidden", motion_button)
+        # تغيير عقد مقصود: النموذج يجعل «المزيد» متاحًا دائمًا — السرعة
+        # والصور والتخطي والبورد ليست حكرًا على وضع التشغيل.
         self.assertIn("function applyButtonVisibility() {", self.js)
-        self.assertIn("el.fabMotion.hidden = full;", self.js)
+        self.assertIn("if (el.fabMotion) { el.fabMotion.hidden = false; }", self.js)
 
-    def test_writing_panel_starts_hidden(self):
-        self.assertIn('data-viewer-panel="motion" hidden', self.html)
-        self.assertIn('data-viewer-panel="nav" hidden', self.html)
+    def test_writing_panel_starts_closed(self):
+        # تغيير عقد مقصود (G3): اللوحتان صارتا <dialog>، والمغلق ما لا يحمل
+        # open. الحارس نفسه: لا لوحة مفتوحة عند التحميل.
+        for panel in ('nav', 'motion'):
+            self.assertIn('data-viewer-panel="%s"' % panel, self.html)
+            start = self.html.index('data-viewer-panel="%s"' % panel)
+            tag_start = self.html.rindex('<dialog', 0, start)
+            tag_end = self.html.index('>', start)
+            self.assertNotIn("open", self.html[tag_start:tag_end])
 
     def test_pages_button_is_never_hidden_by_phase(self):
         nav_button = self.html.split('data-viewer-disclosure="nav"')[1].split(
             "</button>"
         )[0]
-        self.assertNotIn("hidden", nav_button)
+        self.assertNotIn(" hidden", nav_button)
+        self.assertIn('class="viewer-bar-btn viewer-count"', self.html)
+        self.assertIn("data-viewer-count", self.html)
 
 
 class TestSpeedContract(SourceTestCase):
@@ -283,22 +324,114 @@ class TestSpeedContract(SourceTestCase):
             self.js, ["SPEED_MIN", "SPEED_MAX", "SPEED_STEP", "changeSpeed"], "السرعة"
         )
 
-    def test_step_is_one_element_and_bounded(self):
-        self.assertIn("function stepSpeed(dir) {", self.js)
-        self.assertIn("if (next < 0 || next >= SPEEDS.length) { return; }", self.js)
+    def test_speed_is_chosen_from_five_declared_pills(self):
+        """الحبّات الخمس المعلنة كما في النموذج، لا خطوة إبطاء/تسريع.
 
-    def test_ends_are_disabled_declaratively(self):
-        self.assertIn("el.slower.disabled = state.speedIndex <= 0;", self.js)
+        تغيير عقد مقصود: لوحة «المزيد» تعرض 0.75× و1× و1.5× و2× و2.5× كما في
+        النموذج، فاختيار السرعة صار بالضغط على حبّة معلنة بدل خطوة بين طرفي
+        سلّم قديم. والسلّم نفسه (SPEEDS) باقٍ لمحرّك الحركة.
+        """
+        for rate in ("0.75", "1", "1.5", "2", "2.5"):
+            self.assertIn('data-viewer-rate="%s"' % rate, self.html)
         self.assertIn(
-            "el.faster.disabled = state.speedIndex >= SPEEDS.length - 1;", self.js
+            "el.rates = controls.querySelectorAll('[data-viewer-rate]');", self.js
+        )
+        self.assertIn("function onRateClick(evt) {", self.js)
+
+    def test_exactly_one_pill_is_pressed(self):
+        # النموذج يعرض المعدّل الفعّال: معدّل الشرح أثناء تشغيله، وإلا السرعة.
+        self.assertIn(
+            "el.rates[ri].setAttribute('aria-pressed', rv === shownRate ? 'true' : 'false');",
+            self.js,
         )
 
-    def test_no_slider_scrubber_or_timeline(self):
-        self.assert_absent(
-            self.js + self.css + self.html,
-            ["slider", "scrubber", "timeline", 'type="range"', "input type=range"],
-            "التقدم القابل للسحب",
+    def test_the_bar_never_prints(self):
+        """ADR-0011: الطباعة عقدها عدد الأوراق. الشريط ثابت، فلو طُبع تكرار
+        على كل ورقة وزاد ورقة. بصمة كتلة الطباعة لا ترى هذا، فيُقاس هنا:
+        لا قاعدة للشريط خارج @media screen."""
+        css = strip_comments(self.css)
+        out = []
+        i = 0
+        while True:
+            j = css.find('@media screen', i)
+            if j < 0:
+                out.append(css[i:])
+                break
+            out.append(css[i:j])
+            k = css.index('{', j)
+            depth = 0
+            while k < len(css):
+                if css[k] == '{':
+                    depth += 1
+                elif css[k] == '}':
+                    depth -= 1
+                    if depth == 0:
+                        break
+                k += 1
+            i = k + 1
+        outside = '\n'.join(out)
+        # القواعد القديمة خارج @media screen تضع display:flex عاديًا، وكتلة
+        # الطباعة تلغيها. الخطر هو قاعدة !important أو تثبيت يغلب الطباعة.
+        for rule in re.finditer(r'([^{}]+)\{([^{}]*)\}', outside):
+            selector, body = rule.group(1), rule.group(2)
+            if ('.lesson-viewer-controls' not in selector
+                    and '.viewer-bar' not in selector):
+                continue
+            self.assertNotIn('!important', body,
+                             'قاعدة شريط بـ!important خارج @media screen: ' + selector.strip())
+            self.assertNotIn('position: fixed', body,
+                             'شريط مثبّت خارج @media screen: ' + selector.strip())
+
+    def test_no_narration_lesson_disables_the_transport(self):
+        """الدرس بلا شرح مسجل: لا شريط نقل يعمل بلا شيء، ونص صريح يقولها."""
+        self.assertIn("var AUDIO_AVAILABLE = false;", self.js)
+        self.assertIn("el.play.setAttribute('aria-disabled', 'true');", self.js)
+        self.assertIn("el.range.disabled = true;", self.js)
+        self.assertIn("noNarration: { ar: 'لا يوجد شرح مسجل لهذا الدرس'", self.js)
+        # الإعلان من داخل statusLine لا من استدعاء واحد عند التهيئة: كل سطر
+        # حالة لاحق يمر من هناك، فلا يُمحى النص عند أول تحديث.
+        self.assertIn("if (!AUDIO_AVAILABLE && !extra) { extra = t('noNarration'); }", self.js)
+
+    def test_show_mode_is_live_and_driven_by_one_attribute(self):
+        """B8: وضع العرض صار منقولًا، فالزر ظاهر ويقود سمة واحدة على body.
+
+        كان الزر مخفيًا حين لم يكن للوضع كود؛ صار الآن هو المُدخل إلى الوضع،
+        وسمة `data-viewer-stage` هي المالك الوحيد لما يظهر ويختفي.
+        """
+        self.assertNotIn("data-viewer-mode hidden", self.html)
+        self.assertIn("data-viewer-mode", self.html)
+        self.assertIn("data-viewer-stage", self.js)
+        self.assertIn('.page-lesson[data-viewer-stage="on"] .lesson-head { display: none; }',
+                      self.css)
+        self.assertIn(".page-lesson .lesson-stage-zoom {", self.css)
+        self.assertIn('.page-lesson .lesson-stage-zoom[data-zoomed="true"] > .lesson-stage {',
+                      self.css)
+        # اسم واحد لا اسمان: السمة القديمة `data-lesson-stage` لا تبقى في الشجرة.
+        self.assertNotIn("data-lesson-stage", self.css + self.js + self.html)
+
+    def test_the_header_carries_the_lesson_eyebrow(self):
+        """PORT-LIST 6: سطر الدرس فوق العنوان، من الإعداد لا من نص مكتوب.
+
+        الدرس، ثم المادة، ثم الصف. غيابه كان أكبر فرق بصري غير الشريط.
+        """
+        self.assertIn('{{LESSON_EYEBROW}}', self.template)
+        self.assertIn('<p class="lesson-eyebrow">', self.html)
+        self.assertIn(".lesson-eyebrow {", self.css)
+        self.assertIn("--pg-wood-700", self.css)
+        # النص نفسه في الصفحة المرسومة: الدرس أولًا ثم المادة بشرطة.
+        self.assertRegex(
+            self.html,
+            r'<p class="lesson-eyebrow">الدرس [^<—]+ — [^<]+</p>',
         )
+
+    def test_progress_row_is_a_real_range_control(self):
+        # تغيير عقد مقصود (B6): النموذج يجعل صفّ التقدّم مدىً حقيقيًا يُسحب
+        # ويُنقر، ويقود خط الزمن. كان الاختبار يمنع السحب؛ صار يطلبه.
+        self.assertIn('type="range"', self.html)
+        self.assertIn("data-viewer-range", self.html)
+        self.assertIn("function onRangeInput(", self.js)
+        self.assertIn("function seekToFraction(", self.js)
+        self.assertIn("timeline-", self.js)
 
 
 class TestPenContract(SourceTestCase):
@@ -341,6 +474,14 @@ class TestPenContract(SourceTestCase):
             )
             self.assertEqual(css.count(cairo_face), 1, f"Cairo {weight} @font-face")
             css = css.replace(cairo_face, "\n", 1)
+        # الأيقونات أقنعة SVG مضمّنة في CSS نفسه: بايتات محلية في الملف، لا
+        # طلب شبكة ولا خط أيقونات. تُزال أولًا ثم يُفحص الباقي، لأن مسار
+        # xmlns في الـdata URI يحمل "http://www.w3.org" وهو ليس جلبًا خارجيًا.
+        inline_masks = re.findall(r'url\("data:image/svg\+xml,[^"]*"\)', css)
+        self.assertEqual(
+            len(inline_masks), 5, "أيقونات البلاطات الخمس المضمّنة"
+        )
+        css = re.sub(r'url\("data:image/svg\+xml,[^"]*"\)', " ", css)
         self.assert_absent(
             css,
             ["cdn", "https://", "http://", "url(", "@import", "font-face"],
@@ -364,7 +505,7 @@ class TestPenContract(SourceTestCase):
         self.assert_absent(
             self.html, ["data-viewer-pen-shape", "viewer-pen-group"], "القلم القديم"
         )
-        self.assertEqual(1, self.html.count("data-viewer-pen>"))
+        self.assertEqual(1, self.html.count("data-viewer-pen"))
 
     def test_toggle_names_the_next_action(self):
         """كزر التشغيل: اسم الفعل التالي لا وصف الحالة، ولا aria-pressed
@@ -373,7 +514,11 @@ class TestPenContract(SourceTestCase):
             "state.penVisible ? 'إخفاء القلم' : 'إظهار القلم'", self.js
         )
         self.assertIn(">إخفاء القلم</button>", self.html)
+        # ADR-0013 §2: الاسم يحمل الفعل التالي، ولا aria-pressed معه، فلا
+        # يقول القارئ الصوتي «إخفاء القلم، مضغوط». عقد النموذج انعكس هنا
+        # بقرار المالك لأن الـADR يعلو عليه.
         self.assertNotIn("data-viewer-pen aria-pressed", self.html)
+        self.assertNotIn("el.penToggle.setAttribute('aria-pressed'", self.js)
 
     def test_visibility_choice_is_session_memory_only(self):
         self.assertIn("function setPenVisibility(on) {", self.js)
@@ -452,8 +597,7 @@ class TestTeardownContract(SourceTestCase):
             "state.mounted = false;",
             "setPhase('FULL');",
             "removeAttribute('data-viewer-active')",
-            "state.openPanel = null;",
-            "applyDisclosure();",
+            "closeAllPanels();",
         ):
             self.assertIn(step, body, "خطوة التنظيف الغائبة: " + step)
 
@@ -617,13 +761,13 @@ class TestViewerControlAffordance(SourceTestCase):
 
         active_focus = self._rule_body(
             self.css,
-            ".page-lesson .viewer-fab:active:focus-visible",
+            ".page-lesson .viewer-count:active:focus-visible",
         )
         self.assertIn("var(--pg-focus-offset) var(--pg-paper)", active_focus)
         self.assertIn("inset", active_focus)
 
         self.assertIn("viewer-btn", self.html)
-        self.assertIn("viewer-fab", self.html)
+        self.assertIn("viewer-count", self.html)
 
     def test_phase_interaction_rules_have_no_motion_effects(self):
         phase = self.css.split("/* ADR-0014:", 1)[1].split(
@@ -655,10 +799,17 @@ class TestOneGestureStart(SourceTestCase):
     def test_request_is_raised_only_by_the_entry_gesture(self):
         """رفع الراية موضع واحد: enterInteractive. لا goTo ولا onJump ولا
         onHistoryNav ولا onReplay يطلب بدءًا، فلا autoplay من أي مسار آخر."""
+        # موضع واحد يرفع الراية صراحةً: استئناف التشغيل. ودخول العرض يرفعها
+        # مشروطةً بتقليل الحركة (ADR-0008)، فيبقى الإيماء هو الشرط.
         self.assertEqual(1, self.js.count("startRequested = true;"))
+        self.assertEqual(1, self.js.count("startRequested = !state.reduced;"))
+        # ولا واحدة منهما في advancePage: نهاية المقطع تقلب الصفحة ولا تبدأ
+        # صوتًا بلا إيماءة (ADR-0008/0009/0010 §5/0013).
+        advance = self.js.split("function advancePage() {")[1].split("\n  }")[0]
+        self.assertNotIn("startRequested = true;", advance)
         gesture = self.js.split("function enterInteractive() {")[1].split("\n  }")[0]
         self.assertIn("setOpenPanel(null);", gesture)
-        self.assertIn("startRequested = true;", gesture)
+        self.assertIn("startRequested = !state.reduced;", gesture)
         self.assertIn("loadPage(state.current);", gesture)
         self.assertNotIn("startAnimation", gesture)
 
@@ -685,19 +836,17 @@ class TestOneGestureStart(SourceTestCase):
 
     def test_start_branch_opens_panel_then_runs_then_focuses(self):
         branch = self.js.split("if (wantStart) {")[1].split("\n      } else {")[0]
-        self.assertIn("setOpenPanel('motion');", branch)
+        # تغيير عقد مقصود (DELTA 21): النموذج لا يفتح لوحة عند الدخول؛ يبدأ
+        # الحركة وينقل التركيز إلى زر التشغيل. فتح «المزيد» هنا كان عيبًا.
+        self.assertNotIn("setOpenPanel('motion');", branch)
         self.assertIn("startAnimation();", branch)
         self.assertIn("el.play.focus();", branch)
 
     def test_no_request_path_stays_static(self):
         """نجاح التحميل وحده لا يبدأ حركة: يُعلن الجهوز وتُحدَّث الأزرار."""
-        self.assertIn(
-            "      } else {\n"
-            "        setStatus(statusLine('جاهزة — اضغط تشغيل العرض'));\n"
-            "        updateButtons();\n"
-            "      }",
-            self.js,
-        )
+        # النص صار من جدول اللغة نفسه (عربي/إنجليزي)، والفرع لا يبدأ حركة.
+        self.assertIn("ready: { ar: 'جاهزة — اضغط تشغيل العرض'", self.js)
+        self.assertIn("setStatus(statusLine(t('ready')));", self.js)
 
     def test_cancel_everything_drops_the_bound_request(self):
         body = self.js.split("function cancelEverything() {")[1].split("\n  }")[0]
@@ -714,12 +863,11 @@ class TestIdleCountSuspendedWhileRunning(SourceTestCase):
     والاقتران بالحالة في مسار setPhase الواحد لا في كل مخرج على حِدة."""
 
     def test_arm_guards_before_scheduling(self):
-        self.assertIn(
-            "    if (!state.openPanel) { return; }\n"
-            "    if (state.phase === 'INTERACTIVE_RUNNING') { return; }\n"
-            "    panelTimer = window.setTimeout(function () {",
-            self.js,
-        )
+        # النموذج يضيف حارسًا ثالثًا: شبكة الصفحات المفتوحة لا يطويها خمول.
+        self.assertIn("if (!state.openPanel) { return; }", self.js)
+        self.assertIn("if (jumpOpen()) { return; }", self.js)
+        self.assertIn("if (state.phase === 'INTERACTIVE_RUNNING') { return; }", self.js)
+        self.assertIn("panelTimer = window.setTimeout(function () {", self.js)
 
     def test_stale_callback_cannot_collapse_while_running(self):
         self.assertIn(
@@ -745,12 +893,18 @@ class TestEntryButtonPromise(SourceTestCase):
     """ADR-0013 §5 — الاسم يصدق في وعده، والعودة إلى الكامل لا تعيد الحركة."""
 
     def test_entry_label_promises_playback(self):
+        # النموذج يسمّي الفعلين صراحةً: الدخول «تشغيل العرض التفاعلي لهذه
+        # الصفحة»، والخروج «الرجوع للقراءة» بدل «عرض الدرس كاملًا» الذي لم
+        # يكن يقول ما يفعله الزر.
         self.assertIn("'تشغيل العرض التفاعلي لهذه الصفحة'", self.js)
-        self.assertIn("'عرض الدرس كاملًا'", self.js)
+        self.assertIn("'الرجوع للقراءة'", self.js)
 
     def test_loading_disables_entry_and_motion_buttons(self):
+        # النموذج يضيف انتظار الصوت إلى انتظار الصفحة، ويُبقي التعطيل معلنًا.
         self.assertIn(
-            "var loading = (state.phase === 'INTERACTIVE_LOADING');", self.js
+            "var loading = (state.phase === 'INTERACTIVE_LOADING')"
+            " || !!state.audioStarting;",
+            self.js,
         )
         self.assertIn("el.mode.disabled = loading;", self.js)
         self.assertIn(
