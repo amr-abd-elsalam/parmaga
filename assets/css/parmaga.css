@@ -1219,6 +1219,20 @@ summary:focus-visible {
     var(--pg-shadow-panel);
 }
 
+.page-lesson .viewer-count:focus-visible {
+  outline: var(--pg-focus-width) solid var(--pg-navy-700);
+  outline-offset: var(--pg-focus-offset);
+  box-shadow:
+    0 0 0 var(--pg-focus-offset) var(--pg-paper),
+    var(--pg-shadow-panel);
+}
+
+.page-lesson .viewer-count:active:focus-visible {
+  box-shadow:
+    0 0 0 var(--pg-focus-offset) var(--pg-paper),
+    inset 0 0 0 var(--pg-border-width-strong) var(--pg-paper);
+}
+
 .page-lesson .viewer-fab:active:focus-visible {
   box-shadow:
     0 0 0 var(--pg-focus-offset) var(--pg-paper),

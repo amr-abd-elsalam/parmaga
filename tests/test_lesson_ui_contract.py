@@ -262,7 +262,9 @@ class TestUnifiedFloatingModel(SourceTestCase):
         nav_button = self.html.split('data-viewer-disclosure="nav"')[1].split(
             "</button>"
         )[0]
-        self.assertNotIn("hidden", nav_button)
+        self.assertNotIn(" hidden", nav_button)
+        self.assertIn('class="viewer-bar-btn viewer-count"', self.html)
+        self.assertIn("data-viewer-count", self.html)
 
 
 class TestSpeedContract(SourceTestCase):
@@ -617,13 +619,13 @@ class TestViewerControlAffordance(SourceTestCase):
 
         active_focus = self._rule_body(
             self.css,
-            ".page-lesson .viewer-fab:active:focus-visible",
+            ".page-lesson .viewer-count:active:focus-visible",
         )
         self.assertIn("var(--pg-focus-offset) var(--pg-paper)", active_focus)
         self.assertIn("inset", active_focus)
 
         self.assertIn("viewer-btn", self.html)
-        self.assertIn("viewer-fab", self.html)
+        self.assertIn("viewer-count", self.html)
 
     def test_phase_interaction_rules_have_no_motion_effects(self):
         phase = self.css.split("/* ADR-0014:", 1)[1].split(

@@ -196,12 +196,21 @@
     }
 
     /* الارتفاع يُقاس على الشريط السفلي نفسه: الشريط يقف فوقه تمامًا. */
-    var chrome = document.querySelector('.viewer-bar') || document.querySelector('.lesson-viewer-controls');
+    var chrome = document.querySelector('[data-viewer-controls]') ||
+      document.querySelector('.lesson-viewer-controls') || document.querySelector('.viewer-bar');
     if (chrome) {
       var top = chrome.getBoundingClientRect().top;
       bar.style.insetBlockEnd = Math.max(0, Math.round(window.innerHeight - top)) + 'px';
     }
     bar.hidden = false;
+    /* ارتفاع شريط الأدوات يتغيّر بعد ظهوره، والشريط يقف عليه تمامًا. */
+    if (window.ResizeObserver) {
+      new window.ResizeObserver(function () {
+        if (!chrome) { return; }
+        var top = chrome.getBoundingClientRect().top;
+        bar.style.insetBlockEnd = Math.max(0, Math.round(window.innerHeight - top)) + 'px';
+      }).observe(chrome);
+    }
     /* الشريط يعلن ارتفاعه كمتغيّر، فيقف زر الصعود فوقه لا تحته: الزر يُوضع
        من ارتفاع شريط الأدوات وحده، والشريط يظهر بعد جلب الفهرس. */
     announceBar();

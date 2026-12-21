@@ -64,7 +64,7 @@
 <span class="viewer-track" data-viewer-track role="progressbar" aria-label="موضع التشغيل في المقطع" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="viewer-track-fill" data-viewer-fill></span></span>
 <span class="viewer-time" data-viewer-total>0:00</span>
 </div>
-<dialog class="viewer-sheet" id="viewer-panel-nav" data-viewer-panel="nav" aria-label="اختيار الصفحة">
+<div class="viewer-sheet" id="viewer-panel-nav" data-viewer-panel="nav" hidden role="dialog" aria-label="اختيار الصفحة">
 <div class="viewer-sheet-head"><h2 class="viewer-sheet-title">الصفحات</h2><button type="button" class="viewer-sheet-close" data-viewer-close aria-label="إغلاق">✕</button></div>
 <div class="viewer-sheet-row">
 <span class="viewer-jump">
@@ -73,8 +73,8 @@
 </span>
 </div>
 <button type="button" class="viewer-btn" data-viewer-mode>العرض التفاعلي لهذه الصفحة</button>
-</dialog>
-<dialog class="viewer-sheet" id="viewer-panel-motion" data-viewer-panel="motion" aria-label="المزيد">
+</div>
+<div class="viewer-sheet" id="viewer-panel-motion" data-viewer-panel="motion" hidden role="dialog" aria-label="المزيد">
 <div class="viewer-sheet-head"><h2 class="viewer-sheet-title">أدوات العرض</h2><button type="button" class="viewer-sheet-close" data-viewer-close aria-label="إغلاق">✕</button></div>
 <button type="button" class="viewer-btn" data-viewer-play>تشغيل العرض</button>
 <button type="button" class="viewer-btn" data-viewer-replay>إعادة التشغيل</button>
@@ -83,7 +83,7 @@
 <span class="viewer-speed">السرعة <span data-viewer-speed>1×</span></span>
 <button type="button" class="viewer-btn" data-viewer-faster>تسريع</button>
 <button type="button" class="viewer-btn" data-viewer-pen>إخفاء القلم</button>
-</dialog>
+</div>
 </div>
 
 <ol class="lesson-pages" data-lesson-pages>

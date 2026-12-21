@@ -2354,16 +2354,7 @@
       var panel = panelFor(keys[i]);
       var btn = buttonFor(keys[i]);
       var open = (state.openPanel === keys[i]);
-      if (panel) {
-        /* اللوحة صارت <dialog>: الظهور بـshowModal والطيّ بـclose، والحالة
-           تبقى في state.openPanel وحدها. */
-        if (panel.tagName === 'DIALOG') {
-          if (open && !panel.open) { try { panel.showModal(); } catch (err) { reportSoft(err); } }
-          else if (!open && panel.open) { try { panel.close(); } catch (err) { reportSoft(err); } }
-        } else {
-          panel.hidden = !open;
-        }
-      }
+      if (panel) { panel.hidden = !open; }
       if (btn) { btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
     }
     /* خطاف تنسيقي مشتق من مصدر الحالة نفسه، لا حالة ثانية ولا مزامنة. */
@@ -2380,8 +2371,10 @@
      زر disclosure الذي فتحها إذا كان التركيز داخل اللوحة التي ستُخفى. */
   function setOpenPanel(key) {
     if (key !== 'nav' && key !== 'motion') { key = null; }
-    /* §12: FULL يسمح بحالة لوحة NONE أو PAGES فقط. */
-    if (key === 'motion' && state.phase === 'FULL') { key = null; }
+    /* §12 كان يمنع لوحة «المزيد» في وضع الصفحة الكاملة، فيصير الشريط
+       خاملًا حيث يحتاج القارئ القلم والبورد أكثر. المنع بقي للفتح
+       التلقائي وحده؛ نقرة صريحة على «⋯» تفتحها في أي طور. */
+    if (key === 'motion' && state.phase === 'FULL' && !state.explicitPanel) { key = null; }
     if (state.openPanel === key) { armPanelTimer(); return; }
     var leaving = state.openPanel;
     var rescue = (leaving && focusedKey() === leaving) ? buttonFor(leaving) : null;
@@ -2394,7 +2387,9 @@
   }
 
   function onDisclosureClick(key) {
+    state.explicitPanel = (state.openPanel !== key);
     setOpenPanel(state.openPanel === key ? null : key);
+    state.explicitPanel = false;
   }
 
   /* ADR-0013 §3: النقر خارج الطبقة العائمة يطوي اللوحة المفتوحة، فلا يبقى
@@ -2971,14 +2966,6 @@
           }
         });
       }
-      /* نقرة الخلفية تطوي الورقة: هدفها عنصر الـdialog نفسه. */
-      ['nav', 'motion'].forEach(function (key) {
-        var panel = panelFor(key);
-        if (panel && panel.tagName === 'DIALOG') {
-          panel.addEventListener('click', function (evt) { if (evt.target === panel) { setOpenPanel(null); } });
-          panel.addEventListener('cancel', function () { setOpenPanel(null); });
-        }
-      });
       controls.addEventListener('keydown', onControlsKeydown);
       controls.addEventListener('focusin', function (evt) { state.lastFocus = evt.target; });
       /* ADR-0012 §8: مصادر إعادة الضبط محصورة في click وتنشيط زر وkeydown
