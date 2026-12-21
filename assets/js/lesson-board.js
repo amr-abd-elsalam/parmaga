@@ -655,6 +655,26 @@
     } catch (error) {
     openButton.focus();
     }
+    /* اللوحة تُفتح من زر داخل لوحة «⋯»، والعارض يغلق تلك اللوحة قبل فتح
+       البورد. فحين تُغلق اللوحة يكون زر الفتح داخل حوار مغلق، والتركيز
+       يسقط إلى body — قيس ذلك في النموذج المرجعي وفي شجرتنا. يعود التركيز
+       إلى زر «⋯» الظاهر بدل أن يضيع. */
+    /* المتصفح يعيد التركيز بنفسه بعد حدث close، فالفحص يؤجَّل إطارًا وإلا
+       كتب علينا. */
+    window.setTimeout(function () {
+    if (document.activeElement !== document.body) { return; }
+    var trigger = null;
+    var candidates = document.querySelectorAll('[data-viewer-disclosure="motion"]');
+    for (var i = 0; i < candidates.length; i += 1) {
+    if (candidates[i].getClientRects().length) { trigger = candidates[i]; break; }
+    }
+    if (!trigger) { return; }
+    try {
+    trigger.focus({ preventScroll: true });
+    } catch (error) {
+    trigger.focus();
+    }
+    }, 0);
   }
   function buildInterface() {
     var title;

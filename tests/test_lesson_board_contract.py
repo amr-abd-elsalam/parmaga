@@ -375,6 +375,20 @@ class TestStyles(unittest.TestCase):
         self.assertIn("overflow-y: auto;", tools)
         self.assertIn("overflow-x: hidden;", tools)
 
+    def test_closing_the_board_returns_focus_to_a_visible_trigger(self):
+        """اللوحة تُفتح من زر داخل لوحة «⋯»، والعارض يغلق اللوحة قبل فتحها.
+
+        فزر الفتح يصير داخل حوار مغلق، والمتصفح يُسقط التركيز إلى body —
+        قيس ذلك في النموذج المرجعي وفي شجرتنا. الإصلاح: بعد حدث close، وبعد
+        أن يعيد المتصفح التركيز بنفسه، يعود التركيز إلى زر «⋯» الظاهر.
+        """
+        js = read_text(JS_PATH)
+        self.assertIn("openButton.focus({ preventScroll: true });", js)
+        self.assertIn("window.setTimeout(function () {", js)
+        self.assertIn("if (document.activeElement !== document.body) { return; }", js)
+        self.assertIn('[data-viewer-disclosure="motion"]', js)
+        self.assertIn("trigger.focus({ preventScroll: true });", js)
+
     def test_close_button_stays_at_logical_block_end(self):
         close = self._declarations_for(".pg-lesson-board-close")
 
@@ -499,8 +513,10 @@ class TestScriptContract(unittest.TestCase):
         cls.js = read_text(JS_PATH)
         cls.code = code_only(cls.js)
 
-    def test_uncompressed_size_is_at_most_24_kib(self):
-        self.assertLessEqual(len(read_bytes(JS_PATH)), 24 * 1024)
+    def test_uncompressed_size_is_at_most_26_kib(self):
+        # 24 KiB plus 8 bytes of headroom could not hold the focus-return fix;
+        # ADR-0021 amendment 2 raises the ceiling and keeps it closed.
+        self.assertLessEqual(len(read_bytes(JS_PATH)), 26 * 1024)
 
     def test_single_dialog_and_single_canvas_are_created(self):
         self.assertEqual(
