@@ -1983,6 +1983,9 @@ summary:focus-visible {
 /* END lesson-strip */
 
 
+/* الشريط والسطح واللوحات: قواعد الشاشة وحدها. الطباعة لها عقدها
+   (ADR-0011)، والكتلة كلها داخل @media screen فلا تُطبع. */
+@media screen {
 /* ===== شريط التشغيل الجديد: شريط واحد دائم في الأسفل + ورقة «المزيد» ===== */
 .page-lesson { padding-bottom: calc(var(--viewer-bar-h, 132px) + env(safe-area-inset-bottom, 0px)); }
 
@@ -2562,6 +2565,11 @@ summary:focus-visible {
 /* الحافة العلوية للشريط تأخذ بكسلًا واحدًا من حشو أعلاه، فيبقى صندوق الشريط
    نفسه تمامًا كما قاسه الناقد: 106px ارتفاعًا، وصف التقدّم والشريط في موضعهما. */
 .page-lesson .lesson-viewer-controls{ padding-block-start: 5px !important; }
+}
+
+/* زر الوضع مخفي حتى يُنقل وضع العرض كاملًا (B8): لا زر حيّ يعطب الصفحة. */
+.page-lesson .viewer-btn[hidden] { display: none !important; }
+
 
 @media print {
   body {

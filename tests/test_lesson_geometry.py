@@ -133,6 +133,36 @@ class LessonGeometryTests(unittest.TestCase):
             % (state["button"], state["gapRow"], state["row"]),
         )
 
+    def test_button_clears_the_viewer_controls(self):
+        """الزر لا يتقاطع مع شريط الأدوات، ومع غياب الشريط يبقى داخل النافذة.
+
+        الحالة الثانية (`withoutBar`) صفحة بلا عارض: الشريط يُخفى فيُقاس الزر
+        وحده. إرساء يعتمد على وجود الشريط يسقط هنا، والزر يبقى داخل حدود
+        النافذة كما هو.
+        """
+        payload = self.payload()
+        for name in ("state", "withoutBar"):
+            state = payload[name]
+            with self.subTest(state=name):
+                self.assertEqual(
+                    state["overlapChrome"],
+                    0,
+                    "button %r intersects viewer controls %r by %d px\u00b2"
+                    % (state["button"], state["chrome"], state["overlapChrome"]),
+                )
+                self.assertEqual(
+                    state["overlapBar"],
+                    0,
+                    "button %r intersects a fixed bar %r by %d px\u00b2"
+                    % (state["button"], state["bar"], state["overlapBar"]),
+                )
+                self.assertLessEqual(
+                    state["button"]["y"] + state["button"]["h"],
+                    state["viewport"]["h"],
+                    "button %r hangs below the viewport %r"
+                    % (state["button"], state["viewport"]),
+                )
+
     def test_button_stays_inside_the_viewport(self):
         state = self.payload()["state"]
         self.assertGreaterEqual(state["button"]["y"], 0, "button above the viewport: %r" % state["button"])

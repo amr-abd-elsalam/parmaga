@@ -80,8 +80,8 @@ class TestFullViewDefault(SourceTestCase):
         self.assertIn("setPhase('FULL');", self.js)
         self.assertNotIn("loadPage(start", self.js)
 
-    def test_fetch_is_reachable_only_through_load_page(self):
-        """موضع window.fetch لكل ملف ثابت: صفحة SVG، وخط زمن، وفهرس المقاطع.
+    def test_every_fetch_is_a_static_file(self):
+        """كل جلب ملف ثابت: صفحة SVG، وخط زمن، وفهرس المقاطع.
         الثلاثة ملفات ثابتة على نفس الأصل، ولا شيء منها يبني مسارًا من مدخل."""
         self.assertEqual(3, self.js.count("window.fetch("))
         self.assertIn("AUDIO_BASE + 'timeline-' + lang + '.json'", self.js)
@@ -326,6 +326,60 @@ class TestSpeedContract(SourceTestCase):
             self.js,
         )
 
+    def test_the_bar_never_prints(self):
+        """ADR-0011: الطباعة عقدها عدد الأوراق. الشريط ثابت، فلو طُبع تكرار
+        على كل ورقة وزاد ورقة. بصمة كتلة الطباعة لا ترى هذا، فيُقاس هنا:
+        لا قاعدة للشريط خارج @media screen."""
+        css = strip_comments(self.css)
+        out = []
+        i = 0
+        while True:
+            j = css.find('@media screen', i)
+            if j < 0:
+                out.append(css[i:])
+                break
+            out.append(css[i:j])
+            k = css.index('{', j)
+            depth = 0
+            while k < len(css):
+                if css[k] == '{':
+                    depth += 1
+                elif css[k] == '}':
+                    depth -= 1
+                    if depth == 0:
+                        break
+                k += 1
+            i = k + 1
+        outside = '\n'.join(out)
+        # القواعد القديمة خارج @media screen تضع display:flex عاديًا، وكتلة
+        # الطباعة تلغيها. الخطر هو قاعدة !important أو تثبيت يغلب الطباعة.
+        for rule in re.finditer(r'([^{}]+)\{([^{}]*)\}', outside):
+            selector, body = rule.group(1), rule.group(2)
+            if ('.lesson-viewer-controls' not in selector
+                    and '.viewer-bar' not in selector):
+                continue
+            self.assertNotIn('!important', body,
+                             'قاعدة شريط بـ!important خارج @media screen: ' + selector.strip())
+            self.assertNotIn('position: fixed', body,
+                             'شريط مثبّت خارج @media screen: ' + selector.strip())
+
+    def test_no_narration_lesson_disables_the_transport(self):
+        """الدرس بلا شرح مسجل: لا شريط نقل يعمل بلا شيء، ونص صريح يقولها."""
+        self.assertIn("var AUDIO_AVAILABLE = false;", self.js)
+        self.assertIn("el.play.setAttribute('aria-disabled', 'true');", self.js)
+        self.assertIn("el.range.disabled = true;", self.js)
+        self.assertIn("noNarration: { ar: 'لا يوجد شرح مسجل لهذا الدرس'", self.js)
+        # الإعلان من داخل statusLine لا من استدعاء واحد عند التهيئة: كل سطر
+        # حالة لاحق يمر من هناك، فلا يُمحى النص عند أول تحديث.
+        self.assertIn("if (!AUDIO_AVAILABLE && !extra) { extra = t('noNarration'); }", self.js)
+
+    def test_show_mode_button_is_hidden_until_it_lands(self):
+        """وضع العرض غير منقول بعد (B8). زر حيّ يعطب الصفحة لا يُشحن."""
+        self.assertIn('data-viewer-mode hidden', self.html)
+        self.assertIn('.page-lesson .viewer-btn[hidden] { display: none !important; }',
+                      self.css)
+        self.assertNotIn("el.mode.removeAttribute('hidden')", self.js)
+
     def test_progress_row_is_a_real_range_control(self):
         # تغيير عقد مقصود (B6): النموذج يجعل صفّ التقدّم مدىً حقيقيًا يُسحب
         # ويُنقر، ويقود خط الزمن. كان الاختبار يمنع السحب؛ صار يطلبه.
@@ -416,9 +470,11 @@ class TestPenContract(SourceTestCase):
             "state.penVisible ? 'إخفاء القلم' : 'إظهار القلم'", self.js
         )
         self.assertIn(">إخفاء القلم</button>", self.html)
-        # تغيير عقد مقصود (G4): النموذج يحمل aria-pressed على بلاطة القلم
-        # ليُظهر أن القلم يعمل، وهو ما كان هذا الاختبار يمنعه.
-        self.assertIn('data-viewer-pen aria-pressed="true"', self.html)
+        # ADR-0013 §2: الاسم يحمل الفعل التالي، ولا aria-pressed معه، فلا
+        # يقول القارئ الصوتي «إخفاء القلم، مضغوط». عقد النموذج انعكس هنا
+        # بقرار المالك لأن الـADR يعلو عليه.
+        self.assertNotIn("data-viewer-pen aria-pressed", self.html)
+        self.assertNotIn("el.penToggle.setAttribute('aria-pressed'", self.js)
 
     def test_visibility_choice_is_session_memory_only(self):
         self.assertIn("function setPenVisibility(on) {", self.js)
@@ -699,9 +755,12 @@ class TestOneGestureStart(SourceTestCase):
     def test_request_is_raised_only_by_the_entry_gesture(self):
         """رفع الراية موضع واحد: enterInteractive. لا goTo ولا onJump ولا
         onHistoryNav ولا onReplay يطلب بدءًا، فلا autoplay من أي مسار آخر."""
-        # النموذج يرفع الراية من ثلاث نقاط كلها إيماءة أو استئناف: دخول العرض،
-        # استئناف التشغيل، وتقدّم الصفحة التلقائي بعد مقطع.
-        self.assertEqual(3, self.js.count("startRequested = true;"))
+        # موضعان فقط، كلاهما إيماءة: دخول العرض، واستئناف التشغيل.
+        self.assertEqual(2, self.js.count("startRequested = true;"))
+        # ولا واحدة منهما في advancePage: نهاية المقطع تقلب الصفحة ولا تبدأ
+        # صوتًا بلا إيماءة (ADR-0008/0009/0010 §5/0013).
+        advance = self.js.split("function advancePage() {")[1].split("\n  }")[0]
+        self.assertNotIn("startRequested = true;", advance)
         gesture = self.js.split("function enterInteractive() {")[1].split("\n  }")[0]
         self.assertIn("setOpenPanel(null);", gesture)
         self.assertIn("startRequested = true;", gesture)

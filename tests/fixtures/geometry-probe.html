@@ -26,7 +26,7 @@
     var ih = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
     return (iw > 0 && ih > 0) ? iw * ih : 0;
   }
-  function measure(win) {
+  function measure(win, allowMissingChrome) {
     var doc = win.document;
     var btn = doc.querySelector('.pg-top');
     var bar = doc.querySelector('.lesson-audio');
@@ -34,20 +34,20 @@
     /* الصفّ الداخلي: الشريط نفسه لا حاويته. الزر كان يُرسى على حدّه، وهذا هو
        الانحدار الذي يحرسه الاختبار، لا الحاوية التي تكبر معه. */
     var row = doc.querySelector('.viewer-bar');
-    if (!btn || !chrome) { return null; }
+    if (!btn || (!chrome && !allowMissingChrome)) { return null; }
     var barVisible = bar && !bar.hidden && bar.getBoundingClientRect().height > 0;
     var state = {
       viewport: { w: doc.documentElement.clientWidth, h: win.innerHeight },
       button: rectOf(btn),
       bar: barVisible ? rectOf(bar) : null,
       barVisible: !!barVisible,
-      chrome: rectOf(chrome),
+      chrome: chrome ? rectOf(chrome) : null,
       row: row ? rectOf(row) : null
     };
     state.overlapBar = barVisible ? overlap(state.button, state.bar) : 0;
-    state.overlapChrome = overlap(state.button, state.chrome);
+    state.overlapChrome = chrome ? overlap(state.button, state.chrome) : 0;
     state.overlapRow = row ? overlap(state.button, state.row) : 0;
-    state.gapChrome = state.chrome.y - (state.button.y + state.button.h);
+    state.gapChrome = chrome ? (state.chrome.y - (state.button.y + state.button.h)) : null;
     state.gapRow = row ? (state.row.y - (state.button.y + state.button.h)) : null;
     return state;
   }
@@ -80,7 +80,16 @@
         win.scrollTo(0, 1400);
         var final = measure(win);
         if (!final) { fail('missing button or toolbar'); return; }
-        done({ state: final, samples: samples });
+        /* الحالة الثانية: صفحة بلا عارض أصلًا (لا شريط أدوات ولا شريط شرح).
+           الزر يبقى في مكانه، فقياسه بلا شريط يكشف إرساءً يعتمد على وجود
+           الشريط بدل حدّ النافذة. */
+        var doc2 = win.document;
+        var chromeEl = doc2.querySelector('[data-viewer-controls]') || doc2.querySelector('.lesson-viewer-controls');
+        if (chromeEl) { chromeEl.hidden = true; chromeEl.style.setProperty('display', 'none', 'important'); }
+        win.dispatchEvent(new win.Event('resize'));
+        var withoutBar = measure(win, true);
+        if (!withoutBar) { fail('missing button with no toolbar'); return; }
+        done({ state: final, withoutBar: withoutBar, samples: samples });
       } catch (err) { fail(String(err && err.message || err)); }
     }, 250);
   }).catch(function (err) { fail(String(err && err.message || err)); });

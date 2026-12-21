@@ -148,8 +148,7 @@
     speed: SPEEDS[SPEED_START_INDEX],
     /* إظهار القلم اختيار جلسة واحدة في ذاكرة الصفحة: لا Storage ولا URL. */
     penVisible: true,
-    /* بديلا التخزين المحلي: في ذاكرة الصفحة وحدها (ADR-0012 §11). */
-    savedPage: 0,
+    /* بديلا التخزين المحلي: ذاكرة الجلسة وحدها (ADR-0012 §11). */
     savedLang: 'ar',
     reduced: false,
     ready: false,
@@ -187,14 +186,12 @@
   /* قرار المالك (ADR-0012 §11): لا Storage ولا Cookie ولا persistence.
      هذا هو الموضع الوحيد الذي يخالف فيه المنقولُ النموذجَ عن قصد: النموذج
      يحفظ آخر صفحة وآخر لغة في تخزين المتصفح، وهما هنا في ذاكرة الصفحة وحدها. */
-  function readStoredPage() {
-    return 0;
-  }
+  /* لا موضع قراءة محفوظ: ADR-0012 §11 يمنع التخزين، فالبداية دائمًا الصفحة 1
+     أو الـfragment. الدالة تُبقى لتُقرأ النية في موضع النداء. */
+  function readStoredPage() { return 0; }
 
-  function storePage(n) {
-    if (!n) { return; }
-    state.savedPage = n;
-  }
+  /* ولا كتابة: موضع القراءة لا يُحفظ بين الجلسات. */
+  function storePage(n) { if (!n) { return; } }
 
   /* التشغيل المتصل: يبدا مع كل تشغيل ويُلغى بالاييقاف او التخطي. */
   var autoAdvance = true;
@@ -2033,7 +2030,6 @@
      التي لها ملف فعلًا، فالصفحة غير المسرودة لا تُطلب أصلًا: لا 404 ولا ضجيج
      في الـconsole، وتعمل بلا صوت كما كانت. */
 
-  var LANG_KEY = 'parmaga.lang';
   var LANG_LIST = ['ar', 'en'];
   /* narration.gen هو حارس الجيل نفسه: أي callback بعده يُسقط نفسه. */
   var narration = { el: null, gen: -1, page: 0, lang: 'ar', index: null, timelines: { ar: null, en: null } };
@@ -2188,7 +2184,8 @@
   function audioEl() {
     if (narration.el) { return narration.el; }
     var a = document.createElement('audio');
-    a.preload = 'auto';
+    /* PORT-LIST 21: لا جلب مسبق لمقطع 100KB عند التحميل. */
+    a.preload = 'none';
     a.hidden = true;
     a.setAttribute('data-viewer-audio', '');
     /* الصوت هو الساعة: لا تغيير لنبرة الكلام عند تسريعه. */
@@ -2777,7 +2774,8 @@
     var n = state.current + 1;
     if (n > state.pages.length) { return; }
     if (!hasNarration(n, narration.lang)) { return; }
-    startRequested = true;
+    /* ADR-0008/0009/0010 §5/0013: الانتقال يقلب الصفحة فقط. التشغيل يبقى
+       بيد الطالب، فلا startRequested هنا: رفعها يبدأ صوتًا بلا إيماءة. */
     goTo(n);
   }
 
@@ -3282,6 +3280,7 @@
     loading: { ar: 'جارٍ التحميل', en: 'Loading' },
     staticView: { ar: 'عرض ثابت', en: 'Static view' },
     ready: { ar: 'جاهزة — اضغط تشغيل العرض', en: 'Ready — press play' },
+    noNarration: { ar: 'لا يوجد شرح مسجل لهذا الدرس', en: 'No recorded narration for this lesson' },
     shownFull: { ar: 'عُرضت الصفحة كاملة', en: 'Page shown in full' },
     staticContent: { ar: 'المحتوى الساكن معروض كاملًا', en: 'Static content shown in full' },
     pageOf: { ar: 'الصفحة %n من %m', en: 'Page %n of %m' },
@@ -3342,6 +3341,9 @@
     var base = t('pageOf', state.current, state.pages.length);
     if (state.reduced) { base += ' — ' + t('reduced'); }
     if (state.mode === 'static') { base += ' — ' + t('fullLesson'); }
+    /* درس بلا شرح مسجل يُعلن ذلك في سطر الحالة دائمًا، لا مرة واحدة عند
+       التهيئة: كل استدعاء لاحق يمر من هنا فلا يُمحى الإعلان. */
+    if (!AUDIO_AVAILABLE && !extra) { extra = t('noNarration'); }
     return extra ? base + ' — ' + extra : base;
   }
 
@@ -3388,12 +3390,20 @@
     }
     if (el.replay) { el.replay.disabled = !canAnimate; }
     if (el.skip) { el.skip.disabled = !canAnimate; }
+    /* درس بلا شرح مسجل: لا شريط نقل يعمل بلا شيء يشغّله. */
+    if (!AUDIO_AVAILABLE) {
+      if (el.play) { el.play.setAttribute('aria-disabled', 'true'); }
+      if (el.range) {
+        el.range.setAttribute('aria-disabled', 'true');
+        el.range.disabled = true;
+      }
+    }
     /* زر القلم: مصدر الحقيقة state.penVisible، والاسم مشتق منه — اسم الفعل
        التالي لا وصف الحالة القائمة، كزر التشغيل في اللوحة نفسها. ولا
        aria-pressed مع اسم متغيّر: الحالة تُعلن مرة واحدة لا مرتين. */
     if (el.penToggle) {
+      /* ADR-0013 §2: الاسم يحمل الفعل التالي، والحالة لا تُعلن مرتين. */
       el.penToggle.textContent = state.penVisible ? 'إخفاء القلم' : 'إظهار القلم';
-      el.penToggle.setAttribute('aria-pressed', state.penVisible ? 'true' : 'false');
       el.penToggle.disabled = !interactive;
     }
     if (el.board) {
@@ -3729,6 +3739,7 @@
   }
 
   function onPlayPause() {
+    if (!AUDIO_AVAILABLE && state.phase === 'FULL') { return; }
     /* النقر المتكرر أثناء التحميل أو في حالة لا تسمح بالحركة لا يفعل شيئًا:
        الزر لم يعد disabled، فالمنع هنا. */
     if (el.play && el.play.getAttribute('aria-disabled') === 'true') { return; }
