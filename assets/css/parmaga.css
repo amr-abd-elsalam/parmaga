@@ -2705,13 +2705,17 @@ summary:focus-visible {
   display: flex;
   justify-content: center;
   margin-block-start: var(--pg-space-6);
-  /* يظهر كاملًا فوق الشريط فقط: لا شريحة مقصوصة ولا نقرة على لفظ مقطوع. */
+  /* يظهر كاملًا فوق الشريط فقط: لا شريحة مقصوصة ولا نقرة على لفظ مقطوع.
+     وvisibility: hidden تُخرجه من شجرة الوصولية ومن ترتيب Tab معًا، فلا
+     يقف كيبورد القارئ على زر لا يراه. */
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.2s;
+  transition: opacity 0.2s, visibility 0.2s;
 }
 .page-lesson[data-viewer-stage="on"] .lesson-return.is-clear {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 .page-lesson .lesson-return-btn {
