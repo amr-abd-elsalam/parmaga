@@ -413,6 +413,34 @@ class TestStyles(unittest.TestCase):
         )
         self.assertEqual([], missing, "setRail reads names not declared at module scope")
 
+    def test_the_board_does_not_take_the_bar_hostage(self):
+        """اللوحة غير نمطية: الشريط يبقى حيًّا فوقها، وما تحتها خامل صراحةً."""
+        js = read_text(JS_PATH)
+        body = js.split("function openBoard() {")[1].split("\n  }")[0]
+        self.assertIn("dialog.show();", body)
+        self.assertNotIn("showModal", body)
+        self.assertIn("setPageInert(true);", body)
+        self.assertIn("reserveBarSpace();", body)
+        self.assertNotIn("aria-modal", js)
+        # Escape يعمل على حوار غير نمطي عبر مستمع صريح.
+        self.assertIn("function onBoardKeydown(event) {", js)
+        self.assertIn("document.addEventListener('keydown', onBoardKeydown);", js)
+        # الإغلاق يعيد الصفحة حيّة.
+        close_body = js.split("function onDialogClose() {")[1].split("\n  }")[0]
+        self.assertIn("setPageInert(false);", close_body)
+
+    def test_the_close_button_is_kept_off_the_bar(self):
+        js = read_text(JS_PATH)
+        fn = js.split("function reserveBarSpace() {")[1].split("\n  }")[0]
+        self.assertIn("closeHitsBar()", fn)
+        self.assertIn("insetBlockEnd", fn)
+        hits = js.split("function closeHitsBar() {")[1].split("\n  }")[0]
+        self.assertIn("closeButton.getBoundingClientRect()", hits)
+        self.assertIn(".viewer-bar-btn, .viewer-primary", hits)
+        # يُعاد الحساب مع تغيّر المقاس، لا مرة واحدة عند الفتح.
+        resize = js.split("function scheduleResize() {")[1].split("\n  }")[0]
+        self.assertIn("reserveBarSpace();", resize)
+
     def test_closing_the_board_returns_focus_to_a_visible_trigger(self):
         """اللوحة تُفتح من زر داخل لوحة «⋯»، والعارض يغلق اللوحة قبل فتحها.
 
@@ -551,10 +579,12 @@ class TestScriptContract(unittest.TestCase):
         cls.js = read_text(JS_PATH)
         cls.code = code_only(cls.js)
 
-    def test_uncompressed_size_is_at_most_28_kib(self):
+    def test_uncompressed_size_is_at_most_30_kib(self):
         # 24 KiB + 8 bytes held nothing; amendment 2 went to 26 KiB for the
-        # focus fix, amendment 3 to 28 KiB for the rail handle. Closed ceiling.
-        self.assertLessEqual(len(read_bytes(JS_PATH)), 28 * 1024)
+        # focus fix, amendment 3 to 28 KiB for the rail handle, amendment 4 to
+        # 30 KiB for the live bar under the board and the close/bar separation.
+        # Closed ceiling.
+        self.assertLessEqual(len(read_bytes(JS_PATH)), 30 * 1024)
 
     def test_single_dialog_and_single_canvas_are_created(self):
         self.assertEqual(
@@ -565,7 +595,9 @@ class TestScriptContract(unittest.TestCase):
             self.js.count("document.createElement('canvas')"),
             1,
         )
-        self.assertIn("dialog.showModal()", self.js)
+        # تباعد مقصود عن النموذج (ADR-0021 تعديل 4): حوار اللوحة غير نمطي
+        # ليبقى شريط التشغيل حيًّا فوقه. لوحات العارض نفسها تبقى modal.
+        self.assertIn("dialog.show();", self.js)
         self.assertNotIn("setAttribute('role', 'dialog')", self.js)
 
     def test_required_capabilities_are_checked(self):
