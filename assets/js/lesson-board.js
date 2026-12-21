@@ -37,6 +37,9 @@
   var redoButton = null;
   var clearButton = null;
   var closeButton = null;
+  var railHandle = null;
+  var railTools = null;
+  var railTimer = null;
   var status = null;
   var undoStack = [];
   var redoStack = [];
@@ -480,6 +483,9 @@
     if (!canStartPointer(event)) {
     return;
     }
+    /* العودة إلى الرسم: أول لمسة على اللوحة تطوي الشريط وتعيد التركيز إلى
+       المقبض؛ اللمس لا ينقل التركيز بنفسه. */
+    if (railTools && !railTools.hidden) { setRail(false); }
     event.preventDefault();
     activePointerId = event.pointerId;
     activePointerType = event.pointerType;
@@ -627,6 +633,7 @@
     pageScrollX = window.scrollX;
     pageScrollY = window.scrollY;
     dialog.showModal();
+    setRail(false);
     window.scrollTo(pageScrollX, pageScrollY);
     window.requestAnimationFrame(function () {
     resizeCanvas();
@@ -641,6 +648,35 @@
     dialog.close();
     }
   }
+  /* الشريط يقف على الحافة التي يقرأ منها الطالب، فيغطي أول حروف كل سطر.
+     يُطوى إلى مقبض واحد عند الخمول ويُفتح باللمس؛ فلا يبقى فوق النص إلا زر
+     واحد في الزاوية، ويبقى التصميم والحافة كما هما. */
+  /* مؤقّت الطيّ لا يطوي الشريط تحت تركيز قارئ الشاشة: ما دام التركيز داخل
+     المجموعة يُعاد التسليح بدل الطيّ. */
+  function armRailTimer() {
+    if (railTimer) { window.clearTimeout(railTimer); railTimer = null; }
+    railTimer = window.setTimeout(function () {
+    railTimer = null;
+    if (railTools && railTools.contains(document.activeElement)) { armRailTimer(); return; }
+    setRail(false);
+    }, 6000);
+  }
+
+  function setRail(open) {
+    if (!railHandle || !railTools) { return; }
+    if (railTimer) { window.clearTimeout(railTimer); railTimer = null; }
+    railHandle.hidden = !!open;
+    railTools.hidden = !open;
+    railHandle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+    armRailTimer();
+    try { drawButton.focus({ preventScroll: true }); } catch (error) { drawButton.focus(); }
+    } else if (railTools.contains(document.activeElement)) {
+    /* الطيّ لا يُسقط التركيز إلى body: يعود إلى المقبض الظاهر مكانه. */
+    try { railHandle.focus({ preventScroll: true }); } catch (error) { railHandle.focus(); }
+    }
+  }
+
   function onDialogCancel(event) {
     event.preventDefault();
     closeBoard();
@@ -679,7 +715,6 @@
   function buildInterface() {
     var title;
     var toolbar;
-    var tools;
     var computedStyle;
     root = document.createElement('div');
     root.className = 'pg-lesson-board-root';
@@ -702,8 +737,8 @@
     toolbar = document.createElement('div');
     toolbar.className = 'pg-lesson-board-toolbar';
     toolbar.setAttribute('aria-label', 'أدوات البورد');
-    tools = document.createElement('div');
-    tools.className = 'pg-lesson-board-tools';
+    railTools = document.createElement('div');
+    railTools.className = 'pg-lesson-board-tools';
     drawButton = makeButton(
     'NV',
     'الرسم باللون الكحلي',
@@ -740,14 +775,22 @@
     redButton.setAttribute('aria-pressed', 'false');
     eraseButton.setAttribute('aria-pressed', 'false');
     panButton.setAttribute('aria-pressed', 'false');
-    tools.appendChild(drawButton);
-    tools.appendChild(redButton);
-    tools.appendChild(eraseButton);
-    tools.appendChild(panButton);
-    tools.appendChild(undoButton);
-    tools.appendChild(redoButton);
-    tools.appendChild(clearButton);
-    toolbar.appendChild(tools);
+    railTools.appendChild(drawButton);
+    railTools.appendChild(redButton);
+    railTools.appendChild(eraseButton);
+    railTools.appendChild(panButton);
+    railTools.appendChild(undoButton);
+    railTools.appendChild(redoButton);
+    railTools.appendChild(clearButton);
+    railHandle = makeButton('⋯', 'أدوات البورد',
+    'pg-lesson-board-button pg-lesson-board-handle');
+    railHandle.setAttribute('aria-expanded', 'false');
+    railHandle.setAttribute('aria-controls', 'pg-lesson-board-tools');
+    railTools.id = 'pg-lesson-board-tools';
+    railHandle.addEventListener('click', function () { setRail(true); });
+    railTools.addEventListener('click', function () { window.setTimeout(function () { setRail(false); }, 0); });
+    toolbar.appendChild(railHandle);
+    toolbar.appendChild(railTools);
     toolbar.appendChild(closeButton);
     scroller = document.createElement('div');
     scroller.className = 'pg-lesson-board-surface';

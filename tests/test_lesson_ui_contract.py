@@ -263,6 +263,17 @@ class TestUnifiedFloatingModel(SourceTestCase):
             "اكتشاف الجهاز",
         )
 
+    def test_the_stage_runway_is_the_bar_and_no_more(self):
+        """مساحة التمرير أسفل الصفحة = ارتفاع الشريط + 24px، لا 55vh.
+
+        55vh تركت ورقًا ميتًا يقارب ٣٦٠px على صفحة قصيرة عند 390x844. القيمة
+        تُقاس من الشريط بعد التركيب وتُعاد عند تغيّر المقاس.
+        """
+        self.assertIn("function setStageRunway() {", self.js)
+        self.assertIn("el.stage.style.marginBlockEnd = (h + 24) + 'px';", self.js)
+        self.assertIn("setStageRunway();", self.js)
+        self.assertNotIn("margin-block-end: 55vh", self.css)
+
     def test_reduced_motion_blocks_autoplay_and_the_pen(self):
         """ADR-0008: تحت تقليل الحركة لا بدء تلقائي ولا رسم تدريجي ولا قلم.
 

@@ -45,9 +45,9 @@ PRINT_BLOCK_SHA1 = "f8bf32aa9b06dd8d72704d6abab9a37a987a14c3"
 VIEWER_SHA256 = (
     # مرساة بايتات العارض. تغيّرت مع نقل الشريط السفلي من النموذج:
 
-    # كانت ba51d09aa3c98a471af15490e434523a621cdb9623261a4b38f5708b74336d4f، وصارت cd929a928d6d462ec635f5fde66a39549ce2fd60c1b333ab63ad3d7ea287aaf8.
+    # كانت cd929a928d6d462ec635f5fde66a39549ce2fd60c1b333ab63ad3d7ea287aaf8، وصارت 8558cae5aa23a32cfba67b98d1467f954e6dc66ac4204e3017d4cf55645171a8.
 
-    "cd929a928d6d462ec635f5fde66a39549ce2fd60c1b333ab63ad3d7ea287aaf8"
+    "8558cae5aa23a32cfba67b98d1467f954e6dc66ac4204e3017d4cf55645171a8"
 )
 
 COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\r\n]*", re.DOTALL)
@@ -375,6 +375,44 @@ class TestStyles(unittest.TestCase):
         self.assertIn("overflow-y: auto;", tools)
         self.assertIn("overflow-x: hidden;", tools)
 
+    def test_the_rail_collapses_to_a_handle_when_idle(self):
+        """الشريط يقف على حافة القراءة، فيُطوى إلى مقبض ولا يبقى فوق النص.
+
+        قيس على 390 أنه 55x828 عند x=327، يقطع أول حروف كل سطر. المقبض زر
+        واحد في الزاوية نفسها، يُفتح بلمسة، وينطوي بعد اختيار أداة أو خمول.
+        """
+        js = read_text(JS_PATH)
+        self.assertIn("pg-lesson-board-handle", js)
+        self.assertIn("function setRail(open) {", js)
+        self.assertIn("setRail(false);", js)
+        self.assertIn("railHandle.setAttribute('aria-expanded'", js)
+        # المجموعة مخفية عند الفتح، والمقبض ظاهر.
+        self.assertIn("railHandle.hidden = !!open;", js)
+        self.assertIn("railTools.hidden = !open;", js)
+        # ولا تبقى مفتوحة بعد اختيار أداة.
+        self.assertIn("railTools.addEventListener('click'", js)
+        css = read_text(CSS_PATH)
+        self.assertIn(".pg-lesson-board-handle[hidden]", css)
+        self.assertIn(".pg-lesson-board-tools[hidden]", css)
+
+    def test_the_rail_touches_only_state_declared_at_module_scope(self):
+        """الحالة التي يقرأها setRail يجب أن تُعلَن في نطاق الوحدة.
+
+        كان `tools` مُعلَنًا داخل `buildInterface`، فكل نداء إلى `setRail`
+        يرمي ReferenceError قبل أن يخفي شيئًا: البورد يفتح بالمجموعة والمقبض
+        ظاهرين معًا، ولا طيّ. الاختبار النصي القديم مرّ على الكود المعطوب لأنه
+        كان يبحث عن السطر نفسه، لا عن نطاقه.
+        """
+        js = read_text(JS_PATH)
+        body = js.split("function setRail(open) {")[1].split("\n  }")[0]
+        names = set(re.findall(r"\b([a-z][A-Za-z0-9]*)\.", body))
+        module_scope = js.split("function buildInterface()")[0]
+        declared = set(re.findall(r"^\s*var ([A-Za-z0-9]+) = ", module_scope, re.M))
+        missing = sorted(
+            n for n in names if n not in declared and n not in ("window", "document")
+        )
+        self.assertEqual([], missing, "setRail reads names not declared at module scope")
+
     def test_closing_the_board_returns_focus_to_a_visible_trigger(self):
         """اللوحة تُفتح من زر داخل لوحة «⋯»، والعارض يغلق اللوحة قبل فتحها.
 
@@ -513,10 +551,10 @@ class TestScriptContract(unittest.TestCase):
         cls.js = read_text(JS_PATH)
         cls.code = code_only(cls.js)
 
-    def test_uncompressed_size_is_at_most_26_kib(self):
-        # 24 KiB plus 8 bytes of headroom could not hold the focus-return fix;
-        # ADR-0021 amendment 2 raises the ceiling and keeps it closed.
-        self.assertLessEqual(len(read_bytes(JS_PATH)), 26 * 1024)
+    def test_uncompressed_size_is_at_most_28_kib(self):
+        # 24 KiB + 8 bytes held nothing; amendment 2 went to 26 KiB for the
+        # focus fix, amendment 3 to 28 KiB for the rail handle. Closed ceiling.
+        self.assertLessEqual(len(read_bytes(JS_PATH)), 28 * 1024)
 
     def test_single_dialog_and_single_canvas_are_created(self):
         self.assertEqual(

@@ -1566,6 +1566,10 @@ summary:focus-visible {
     white-space: nowrap;
   }
 
+  /* المقبض والمجموعة يُخفيان بـhidden، وقاعدة الزر تُظهره، فالغلبة هنا. */
+  .pg-lesson-board-handle[hidden],
+  .pg-lesson-board-tools[hidden] { display: none !important; }
+
   .pg-lesson-board-toolbar {
     position: absolute;
     inset-block: var(--pg-space-1);
@@ -2667,7 +2671,9 @@ summary:focus-visible {
 }
 /* مساحة تمرير أسفل الصفحة في وضع العرض، فتستطيع آخر أسطر الصفحة أن تصعد
    فوق الشريط بدل أن يقف التمرير عند آخر المستند. */
-.page-lesson[data-viewer-stage="on"] .lesson-stage { margin-block-end: 55vh; }
+/* مساحة التمرير أسفل الصفحة: قيمة احتياطية فقط، والعارض يضبطها من ارتفاع
+   الشريط المقيس (شريط + 24px). 55vh كانت تترك ورقًا ميتًا على الصفحات القصيرة. */
+.page-lesson[data-viewer-stage="on"] .lesson-stage { margin-block-end: 130px; }
 
 @media print {
   body {
