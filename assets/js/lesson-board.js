@@ -38,6 +38,7 @@
   var clearButton = null;
   var closeButton = null;
   var railHandle = null;
+  var railTools = null;
   var railTimer = null;
   var status = null;
   var undoStack = [];
@@ -648,10 +649,10 @@
      يُطوى إلى مقبض واحد عند الخمول ويُفتح باللمس؛ فلا يبقى فوق النص إلا زر
      واحد في الزاوية، ويبقى التصميم والحافة كما هما. */
   function setRail(open) {
-    if (!railHandle || !tools) { return; }
+    if (!railHandle || !railTools) { return; }
     if (railTimer) { window.clearTimeout(railTimer); railTimer = null; }
     railHandle.hidden = !!open;
-    tools.hidden = !open;
+    railTools.hidden = !open;
     railHandle.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open) {
     railTimer = window.setTimeout(function () { setRail(false); }, 6000);
@@ -697,7 +698,6 @@
   function buildInterface() {
     var title;
     var toolbar;
-    var tools;
     var computedStyle;
     root = document.createElement('div');
     root.className = 'pg-lesson-board-root';
@@ -720,8 +720,8 @@
     toolbar = document.createElement('div');
     toolbar.className = 'pg-lesson-board-toolbar';
     toolbar.setAttribute('aria-label', 'أدوات البورد');
-    tools = document.createElement('div');
-    tools.className = 'pg-lesson-board-tools';
+    railTools = document.createElement('div');
+    railTools.className = 'pg-lesson-board-tools';
     drawButton = makeButton(
     'NV',
     'الرسم باللون الكحلي',
@@ -758,22 +758,22 @@
     redButton.setAttribute('aria-pressed', 'false');
     eraseButton.setAttribute('aria-pressed', 'false');
     panButton.setAttribute('aria-pressed', 'false');
-    tools.appendChild(drawButton);
-    tools.appendChild(redButton);
-    tools.appendChild(eraseButton);
-    tools.appendChild(panButton);
-    tools.appendChild(undoButton);
-    tools.appendChild(redoButton);
-    tools.appendChild(clearButton);
+    railTools.appendChild(drawButton);
+    railTools.appendChild(redButton);
+    railTools.appendChild(eraseButton);
+    railTools.appendChild(panButton);
+    railTools.appendChild(undoButton);
+    railTools.appendChild(redoButton);
+    railTools.appendChild(clearButton);
     railHandle = makeButton('⋯', 'أدوات البورد',
     'pg-lesson-board-button pg-lesson-board-handle');
     railHandle.setAttribute('aria-expanded', 'false');
     railHandle.setAttribute('aria-controls', 'pg-lesson-board-tools');
-    tools.id = 'pg-lesson-board-tools';
-    railHandle.addEventListener('click', function () { setRail(railHandle.hidden); });
-    tools.addEventListener('click', function () { window.setTimeout(function () { setRail(false); }, 0); });
+    railTools.id = 'pg-lesson-board-tools';
+    railHandle.addEventListener('click', function () { setRail(true); });
+    railTools.addEventListener('click', function () { window.setTimeout(function () { setRail(false); }, 0); });
     toolbar.appendChild(railHandle);
-    toolbar.appendChild(tools);
+    toolbar.appendChild(railTools);
     toolbar.appendChild(closeButton);
     scroller = document.createElement('div');
     scroller.className = 'pg-lesson-board-surface';
