@@ -118,12 +118,14 @@ class TestExplicitEntry(SourceTestCase):
         self.assertIn("function enterInteractive() {", self.js)
         self.assertIn("if (state.phase !== 'FULL') { return; }", self.js)
 
-    def test_entry_is_bound_to_the_mode_button_only(self):
-        # النموذج يرفع الدخول من ثلاث إيماءات مستخدم صريحة: زر الوضع، وزر
-        # التشغيل في وضع القراءة، واختيار صفحة من شبكة الصفحات. لا مسار آلي
-        # بينها، فالعقد هو الإيماءة لا العدد واحد.
+    def test_entry_is_bound_to_user_gestures_only(self):
+        # أربعة مواضع، كلها إيماءات مستخدم صريحة: زر الوضع، وزر التشغيل في
+        # وضع القراءة، واختيار صفحة من الشبكة، ومسار واحد لأزرار لوحة «⋯»
+        # (runOrEnter) التي تدخل العرض ثم تؤدي فعلها. لا مسار آلي بينها،
+        # فالعقد هو الإيماءة لا العدد واحد.
         self.assertIn("function enterInteractive() {", self.js)
-        self.assertEqual(3, self.js.count("enterInteractive();"))
+        self.assertEqual(4, self.js.count("enterInteractive();"))
+        self.assertIn("function runOrEnter(action) {", self.js)
         self.assertIn("data-viewer-mode", self.html)
 
     def test_loading_then_idle(self):
@@ -423,6 +425,47 @@ class TestSpeedContract(SourceTestCase):
             self.html,
             r'<p class="lesson-eyebrow">الدرس [^<—]+ — [^<]+</p>',
         )
+
+    def test_every_sheet_tile_enters_the_view_and_acts(self):
+        """لوحة «⋯» في وضع القراءة: لا زر يجيب نقرة بصمت.
+
+        في النموذج المرجعي كانت أربعة أزرار إمّا معطّلة بـdisabled فلا تطلق
+        نقرًا، وإمّا حيّة ولا تفعل شيئًا حتى يبدأ الشرح. الآن كل زر يحتاج
+        العرض التفاعلي يدخله ثم يفعل فعله، كما يفعل زر التشغيل.
+        """
+        self.assertIn("function runOrEnter(action) {", self.js)
+        for fn in ("onSkip", "onReplay", "onPenToggle", "onReplayLine"):
+            head = self.js.split("function %s() {" % fn)[1].split("\n")[1]
+            self.assertIn("runOrEnter(%s);" % fn, head, fn)
+        # الطلب المعلّق يُنفَّذ بعد نجاح التركيب وحده.
+        self.assertIn("runPending();", self.js)
+        self.assertIn("if (action && state.mode === 'interactive') { action(); }", self.js)
+        # ولا تُعطَّل لأن الطالب في وضع القراءة.
+        self.assertIn("if (el.replay) { el.replay.disabled = loading; }", self.js)
+        self.assertIn("if (el.skip) { el.skip.disabled = loading; }", self.js)
+        self.assertIn("el.penToggle.disabled = loading;", self.js)
+        # والمعطّل يبدو معطّلًا: 0.45 بلا hover ولا تركيز.
+        block = self.css.split(".page-lesson .viewer-btn[disabled] {")[1].split("}")[0]
+        self.assertIn("opacity: 0.45;", block)
+        self.assertIn("pointer-events: none;", block)
+
+    def test_the_scroll_top_button_leaves_show_mode(self):
+        """زر الصعود يخصّ الدرس الطويل، ولا وجود له في وضع العرض.
+
+        قرار المالك: في وضع العرض صفحة واحدة على الشاشة، فلا شيء يُصعد
+        إليه. النموذج المرجعي يبقيه دائمًا، وهذا تباعد مقصود. الإخفاء
+        بالشفافية والانتقال لا بـdisplay، فلا يقفز عند الدخول والخروج.
+        """
+        self.assertIn('.page-lesson[data-viewer-stage="on"] .pg-top.is-visible {', self.css)
+        block = self.css.split('.page-lesson[data-viewer-stage="on"] .pg-top.is-visible {')[1].split('}')[0]
+        self.assertIn("visibility: hidden;", block)
+        self.assertIn("pointer-events: none;", block)
+        self.assertIn("transition: none;", block)
+        self.assertNotIn("display: none", block)
+        # ويبقى ظاهرًا في القراءة: القاعدة العامة لم تُمسّ.
+        visible = self.css.split('.page-lesson .pg-top.is-visible {')[1].split('}')[0]
+        self.assertIn("visibility: visible;", visible)
+        self.assertIn("pointer-events: auto;", visible)
 
     def test_the_page_pill_shows_the_number_alone(self):
         """الحبّة تعرض رقم الصفحة وحده، لا «1 من 49».

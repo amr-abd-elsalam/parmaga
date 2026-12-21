@@ -189,6 +189,8 @@
   /* التشغيل المتصل: يبدا مع كل تشغيل ويُلغى بالاييقاف او التخطي. */
   var autoAdvance = true;
   var startRequested = false;
+  /* طلب معلّق من لوحة «⋯» في وضع القراءة: يُنفَّذ بعد نجاح التركيب. */
+  var pendingAction = null;
   var pendingStart = null;
 
   function bumpGeneration() {
@@ -3382,8 +3384,15 @@
         el.play.setAttribute('aria-disabled', (!canAnimate && state.mode === 'interactive') ? 'true' : 'false');
       }
     }
-    if (el.replay) { el.replay.disabled = !canAnimate; }
-    if (el.skip) { el.skip.disabled = !canAnimate; }
+    /* أزرار لوحة «⋯»: لا تُعطَّل لأن الطالب في وضع القراءة — تُعطَّل فقط حين
+       لا يمكنها الفعل أصلًا. زر يحتاج العرض التفاعلي يدخله ثم يفعل فعله. */
+    if (el.replay) { el.replay.disabled = loading; }
+    if (el.skip) { el.skip.disabled = loading; }
+    if (el.replayLine) {
+      el.replayLine.disabled = loading || !(interactive
+        ? (state.running && narration.el && isFinite(narration.el.duration))
+        : AUDIO_AVAILABLE);
+    }
     /* درس بلا شرح مسجل: لا شريط نقل يعمل بلا شيء يشغّله. */
     if (!AUDIO_AVAILABLE) {
       if (el.play) { el.play.setAttribute('aria-disabled', 'true'); }
@@ -3398,7 +3407,7 @@
     if (el.penToggle) {
       /* ADR-0013 §2: الاسم يحمل الفعل التالي، والحالة لا تُعلن مرتين. */
       el.penToggle.textContent = state.penVisible ? 'إخفاء القلم' : 'إظهار القلم';
-      el.penToggle.disabled = !interactive;
+      el.penToggle.disabled = loading;
     }
     if (el.board) {
       var bd = document.querySelector('.pg-lesson-board-dialog');
@@ -3553,6 +3562,7 @@
         if (el.play && el.play.getAttribute('aria-disabled') !== 'true') {
           try { el.play.focus(); } catch (err2) { reportSoft(err2); }
         }
+        runPending();
       } else {
         setStatus(statusLine(t('ready')));
         /* المدة تظهر قبل التشغيل: تحميل بيانات المقطع فقط، بلا تشغيل. */
@@ -3750,6 +3760,20 @@
      «صفحات» بمسار اللوحة الواحد، ويُسجَّل طلب بدء واحد، ثم يبدأ التحميل.
      و§12 المعدَّل: لا تبدأ الحركة قبل نجاح التحميل وبناء الخطة، فطور
      INTERACTIVE_LOADING باقٍ ولا يُتجاوز فشل الشبكة أو التحليل. */
+  /* لوحة «⋯» في وضع القراءة: كل زر يحتاج العرض التفاعلي يدخله ثم يؤدي فعله،
+     كما يفعل زر التشغيل. لا زر يجيب نقرةً بصمت. */
+  function runOrEnter(action) {
+    if (state.mode === 'interactive') { action(); return; }
+    pendingAction = action;
+    enterInteractive();
+  }
+
+  function runPending() {
+    var action = pendingAction;
+    pendingAction = null;
+    if (action && state.mode === 'interactive') { action(); }
+  }
+
   function enterInteractive() {
     if (state.phase !== 'FULL') { return; }
     setOpenPanel(null);
@@ -3951,6 +3975,7 @@
   }
 
   function onSkip() {
+    if (state.mode !== 'interactive') { runOrEnter(onSkip); return; }
     autoAdvance = false;
     var gen = cancelEverything();
     try { Sound.stop(); } catch (err) { reportSoft(err); }
@@ -3977,7 +4002,7 @@
      ترفع الجيل وتلغي العمل السابق عبر startAnimation، ولا تعيد الجلب إلا
      إذا لم تكن هناك نسخة مركّبة صالحة — وحينها تنتهي إلى IDLE بلا حركة. */
   function onReplay() {
-    if (state.mode !== 'interactive') { return; }
+    if (state.mode !== 'interactive') { runOrEnter(onReplay); return; }
     if (state.mounted && activeRoot && activePlan) { startAnimation(); return; }
     if (activeSaved) {
       restoreAll(activeSaved);
@@ -4044,6 +4069,7 @@
   /* أعد الجملة: يعود إلى بداية المقطع المنطوق الذي يحتوي الزمن الحالي. */
   /* أعد الجملة: يُعاد تشغيل الكتابة والصوت معًا من أول عنصر في المقطع الحالي. */
   function onReplayLine() {
+    if (state.mode !== 'interactive') { runOrEnter(onReplayLine); return; }
     var a = narration.el;
     if (!a || !isFinite(a.duration)) { return; }
     var segs = timelineFor(state.current, narration.lang);
@@ -4210,6 +4236,7 @@
   }
 
   function onPenToggle() {
+    if (state.mode !== 'interactive') { runOrEnter(onPenToggle); return; }
     setPenVisibility(!state.penVisible);
   }
 

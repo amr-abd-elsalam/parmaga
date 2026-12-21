@@ -1723,6 +1723,20 @@ summary:focus-visible {
   transform: translateY(0);
 }
 
+/* قرار المالك: زر الصعود يخصّ صفحة الدرس الطويلة لا صفحة واحدة على الشاشة.
+   في وضع العرض لا شيء يُصعد إليه، فيختفي الزر — بالشفافية والانتقال نفسهما
+   لا بـdisplay، فلا يقفز عند الدخول والخروج. والنموذج المرجعي يبقيه دائمًا،
+   وهذا تباعد مقصود. */
+.page-lesson[data-viewer-stage="on"] .pg-top.is-visible {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px);
+  /* الدخول قطع لا انتقال: لا يبقى الزر نصف ظاهر فوق صفحة واحدة. والعودة
+     إلى القراءة تبقى متدرّجة بقاعدة الزر العامة. */
+  transition: none;
+}
+
 .page-lesson .pg-top__ring {
   position: absolute;
   /* SVG عنصر مستبدل: المقاس المكتوب في وسمه يغلب inset، فيبقى المربع
@@ -2586,6 +2600,15 @@ summary:focus-visible {
 
 /* زر الوضع مخفي حتى يُنقل وضع العرض كاملًا (B8): لا زر حيّ يعطب الصفحة. */
 .page-lesson .viewer-btn[hidden] { display: none !important; }
+
+/* الزر المعطّل يبدو معطّلًا. في النموذج المرجعي كان التعطيل تغيّر لون وحده،
+   فبدا الزر حيًّا على الهاتف؛ ومن نقر زرًا لا يفعل شيئًا ظنّ الموقع معطوبًا.
+   opacity 0.45 بلا hover ولا تركيز (pointer-events: none يمنع الحالتين). */
+.page-lesson .viewer-btn[disabled] {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
+}
 
 
 /* B8: وضع العرض والتكبير، منقولين من النموذج المرجعي. السمة الوحيدة هي
