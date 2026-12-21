@@ -2687,6 +2687,21 @@ summary:focus-visible {
    الشريط المقيس (شريط + 24px). 55vh كانت تترك ورقًا ميتًا على الصفحات القصيرة. */
 .page-lesson[data-viewer-stage="on"] .lesson-stage { margin-block-end: 130px; }
 
+/* زرّ الرجوع إلى القراءة أسفل الصفحة المفردة: باب ظاهر بلا شيت. لا يظهر
+   في وضع القراءة، ويقف بعد نص الصفحة في التدفّق فلا يغطّي اللوحة ولا
+   الشريط، والخلوص من الشريط يضبطه العارض من ارتفاعه المقيس. */
+.page-lesson .lesson-return { display: none; }
+.page-lesson[data-viewer-stage="on"] .lesson-return {
+  display: flex;
+  justify-content: center;
+  margin-block-start: var(--pg-space-6);
+}
+.page-lesson .lesson-return-btn {
+  min-block-size: var(--pg-touch-target);
+  min-inline-size: var(--pg-touch-target);
+  padding-inline: var(--pg-space-6);
+}
+
 @media print {
   body {
     padding: var(--pg-space-0);

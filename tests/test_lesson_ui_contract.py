@@ -556,30 +556,43 @@ class TestSpeedContract(SourceTestCase):
         self.assertIn('data-viewer-count', self.html)
         self.assertIn('data-viewer-jump-value', self.html)
 
-    def test_the_sheet_has_one_mode_entry_and_the_full_lesson(self):
-        """بابان لا ثلاثة: زر وضع واحد لكل حالة، ومعه «الدرس كامل».
+    def test_the_return_to_reading_sits_at_the_bottom_of_the_single_page(self):
+        """باب ظاهر أسفل الصفحة المفردة، لا شيت يُفتح ويُغلق للرجوع.
 
-        «الرجوع للقراءة» و«وضع القراءة» كانا الباب نفسه بلفظين، فحُذف
-        الثاني. الزر الواحد يقول ما سيفعله من الموضع الحالي.
+        نفس فعل زر الوضع في الشيت، ويظهر في العرض التفاعلي وحده: مخفيّ في
+        وضع القراءة فلا يزاحم الصفحات الكاملة، وبعد نص الصفحة في التدفّق
+        فلا يغطّي اللوحة ولا الشريط.
         """
-        self.assertIn("الدرس كامل", self.html)
-        self.assertIn("الدرس كامل", self.template)
-        self.assertIn('class="viewer-btn" data-viewer-full-lesson>', self.html)
+        self.assertIn('data-viewer-return-reading', self.template)
+        self.assertIn('data-viewer-return-reading', self.html)
+        self.assertIn('class="lesson-return" data-viewer-return>', self.template)
+        self.assertIn(
+            "el.returnReading.addEventListener('click', onToggleMode);", self.js
+        )
+        self.assertIn(".page-lesson .lesson-return { display: none; }", self.css)
+        self.assertIn('[data-viewer-stage="on"] .lesson-return', self.css)
+        self.assertIn("min-block-size: var(--pg-touch-target);", self.css)
+
+    def test_the_sheet_has_one_mode_entry_and_nothing_else(self):
+        """زر وضع واحد لكل حالة، ولا زر ثانٍ بجانبه.
+
+        «الرجوع للقراءة» و«وضع القراءة» كانا الباب نفسه بلفظين، ثم صار
+        «الدرس كامل» الباب الثالث. قرار المالك: زر واحد بلا «الدرس كامل»،
+        والرجوع إلى القراءة يقوم به زر الوضع وحده، ومعه الباب الظاهر أسفل
+        الصفحة المفردة.
+        """
+        self.assertNotIn("data-viewer-full-lesson", self.html)
+        self.assertNotIn("data-viewer-full-lesson", self.template)
+        self.assertNotIn("onFullLesson", self.js)
+        self.assertNotIn("el.fullLesson", self.js)
         self.assertNotIn("data-viewer-reading", self.html)
         self.assertNotIn("data-viewer-reading", self.js)
         self.assertNotIn("onReadingMode", self.js)
         # الزر الواحد يبدّل لفظه بين الحالتين.
-        self.assertIn("'الرجوع لوضع قراءة الدرس كاملًا'", self.js)
+        self.assertIn("'الرجوع للقراءة'", self.js)
         self.assertIn("'تشغيل العرض التفاعلي لهذه الصفحة'", self.js)
-        self.assertIn(
-            "el.fullLesson.addEventListener('click', onFullLesson);", self.js
-        )
-        full = self.js.split("function onFullLesson() {")[1].split("\n  }")[0]
-        self.assertIn("returnToFull(null);", full)
-        # goTo(1) في فرع FULL يضبط الموضع والحبّة وسطر الحالة ويجهّز المقطع،
-        # فلا يبقى العارض على صفحة والقراءة على أخرى.
-        self.assertIn("goTo(1, false);", full)
-        self.assertNotIn("followLock", full)
+        # سطر الحالة يحمل اسم الوضع، وهو غير الزر.
+        self.assertIn("fullLesson: { ar: 'الدرس الكامل', en: 'Full lesson' }", self.js)
 
     def test_progress_row_is_a_real_range_control(self):
         # تغيير عقد مقصود (B6): النموذج يجعل صفّ التقدّم مدىً حقيقيًا يُسحب
@@ -1102,7 +1115,7 @@ class TestEntryButtonPromise(SourceTestCase):
         # الصفحة»، والخروج «الرجوع للقراءة» بدل «عرض الدرس كاملًا» الذي لم
         # يكن يقول ما يفعله الزر.
         self.assertIn("'تشغيل العرض التفاعلي لهذه الصفحة'", self.js)
-        self.assertIn("'الرجوع لوضع قراءة الدرس كاملًا'", self.js)
+        self.assertIn("'الرجوع للقراءة'", self.js)
 
     def test_loading_disables_entry_and_motion_buttons(self):
         # النموذج يضيف انتظار الصوت إلى انتظار الصفحة، ويُبقي التعطيل معلنًا.

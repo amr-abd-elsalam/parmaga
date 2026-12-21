@@ -3445,7 +3445,7 @@
       /* الاسم يصف الفعل: في وضع العرض يعود الزر إلى القراءة، فاسمه «الرجوع
          للقراءة» بدل «عرض الدرس كاملًا» الذي لم يكن يقول ما يفعله. */
       el.mode.textContent = interactive
-        ? 'الرجوع لوضع قراءة الدرس كاملًا'
+        ? 'الرجوع للقراءة'
         : 'تشغيل العرض التفاعلي لهذه الصفحة';
       el.mode.disabled = loading;
     }
@@ -3858,16 +3858,6 @@
     followLock = true;
     restoreTo(state.current);
     window.setTimeout(function () { followLock = false; }, 250);
-  }
-
-  /* باب ثابت في شيت الصفحات: الدرس كله من أوله. زر الوضع نفسه يبدّل
-     الاتجاه ويقول ما سيفعله من الموضع الحالي. */
-  /* الخروج إلى القراءة أولًا، ثم goTo(1) في فرع FULL: يضبط الموضع
-     والرقم والحبّة وسطر الحالة ويجهّز مقطع الصفحة الأولى، فتتفق كلها
-     على صفحة واحدة. */
-  function onFullLesson() {
-    if (state.phase !== 'FULL') { returnToFull(null); }
-    goTo(1, false);
   }
 
   function onToggleMode() {
@@ -4341,7 +4331,7 @@
       el.jumpList = controls.querySelector('[data-viewer-jump-list]');
       el.play = controls.querySelector('[data-viewer-play]');
       el.mode = controls.querySelector('[data-viewer-mode]');
-      el.fullLesson = controls.querySelector('[data-viewer-full-lesson]');
+      el.returnReading = document.querySelector('[data-viewer-return-reading]');
       el.replay = controls.querySelector('[data-viewer-replay]');
       el.skip = controls.querySelector('[data-viewer-skip]');
       el.penToggle = controls.querySelector('[data-viewer-pen]');
@@ -4469,7 +4459,7 @@
       });
       el.play.addEventListener('click', onPlayPause);
       el.mode.addEventListener('click', onToggleMode);
-      if (el.fullLesson) { el.fullLesson.addEventListener('click', onFullLesson); }
+      if (el.returnReading) { el.returnReading.addEventListener('click', onToggleMode); }
       el.replay.addEventListener('click', onReplay);
       el.skip.addEventListener('click', onSkip);
       for (var rb = 0; rb < el.rates.length; rb += 1) {
