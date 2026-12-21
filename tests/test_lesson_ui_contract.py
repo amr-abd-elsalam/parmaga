@@ -909,17 +909,17 @@ class TestOneGestureStart(SourceTestCase):
         self.assertEqual(1, self.js.count("var startRequested"))
         self.assertEqual(1, self.js.count("var pendingStart"))
 
-    def test_request_is_raised_only_by_the_entry_gesture(self):
-        """رفع الراية موضع واحد: enterInteractive. لا goTo ولا onJump ولا
-        onHistoryNav ولا onReplay يطلب بدءًا، فلا autoplay من أي مسار آخر."""
-        # موضع واحد يرفع الراية صراحةً: استئناف التشغيل. ودخول العرض يرفعها
-        # مشروطةً بتقليل الحركة (ADR-0008)، فيبقى الإيماء هو الشرط.
+    def test_request_is_raised_only_by_the_entry_gesture_and_the_advance(self):
+        """رفع الراية موضعان لا أكثر: enterInteractive عند الدخول، وadvancePage
+        عند نهاية المقطع. لا goTo ولا onJump ولا onHistoryNav ولا onReplay
+        يطلب بدءًا، فلا autoplay من أي مسار آخر."""
+        # استئناف التشغيل، ودخول العرض (مشروطةً بتقليل الحركة، ADR-0008).
         self.assertEqual(1, self.js.count("startRequested = true;"))
         self.assertEqual(1, self.js.count("startRequested = quiet ? false : !state.reduced;"))
-        # ولا واحدة منهما في advancePage: نهاية المقطع تقلب الصفحة ولا تبدأ
-        # صوتًا بلا إيماءة (ADR-0008/0009/0010 §5/0013).
+        # والتشغيل المتصل: ADR-0013 تعديل 1 — الصفحة التالية تبدأ وحدها كما في
+        # النموذج، والراية مشروطة هنا وحدها لأن النموذج يرفعها بلا شرط.
         advance = self.js.split("function advancePage() {")[1].split("\n  }")[0]
-        self.assertNotIn("startRequested = true;", advance)
+        self.assertIn("startRequested = !state.reduced;", advance)
         gesture = self.js.split("function enterInteractive(quiet) {")[1].split("\n  }")[0]
         self.assertIn("setOpenPanel(null);", gesture)
         self.assertIn("startRequested = quiet ? false : !state.reduced;", gesture)
@@ -969,6 +969,54 @@ class TestOneGestureStart(SourceTestCase):
         body = self.js.split("function returnToFull(message) {")[1].split("\n  }")[0]
         self.assertIn("startRequested = false;", body)
         self.assertIn("pendingStart = null;", body)
+
+
+class TestContinuousPlayback(SourceTestCase):
+    """ADR-0013 تعديل 1 — نهاية المقطع في صفحة لها خليفة بمقطع تبدأ الصفحة
+    التالية صوتها وحدها، والمسار منسوخ من النموذج المرجعي لا معاد بناؤه."""
+
+    def setUp(self):
+        self.advance = self.js.split("function advancePage() {")[1].split("\n  }")[0]
+
+    def test_advance_raises_the_request_before_go_to(self):
+        # النموذج: startRequested = true; ثم goTo(n). غياب السطر هو العيب
+        # المُبلَّغ عنه في b58bc91: الصفحة تُقلب وتقف بلا صوت.
+        self.assertIn("startRequested = !state.reduced;", self.advance)
+        self.assertLess(
+            self.advance.index("startRequested = !state.reduced;"),
+            self.advance.index("goTo(n);"),
+        )
+
+    def test_advance_guards_precede_the_request(self):
+        # لا راية بعد آخر صفحة ولا على صفحة بلا مقطع: الحارسان يسبقان الرفع.
+        request = self.advance.index("startRequested = !state.reduced;")
+        self.assertLess(
+            self.advance.index("if (n > state.pages.length) { return; }"), request
+        )
+        self.assertLess(
+            self.advance.index("if (!hasNarration(n, narration.lang)) { return; }"),
+            request,
+        )
+
+    def test_advance_still_requires_the_interactive_mode(self):
+        self.assertIn(
+            "if (state.mode !== 'interactive' || !NARRATION_MODE) { return; }",
+            self.advance,
+        )
+
+    def test_schedule_advance_waits_for_the_end_and_a_narrated_successor(self):
+        body = self.js.split("function scheduleAdvance() {")[1].split("\n  }")[0]
+        self.assertIn(
+            "if (!autoAdvance || state.current >= state.pages.length) { return; }", body
+        )
+        self.assertIn("if (!hasNarration(state.current + 1, narration.lang)) { return; }", body)
+        self.assertIn("}, 500);", body)
+
+    def test_reduced_motion_keeps_the_single_page_stop(self):
+        # تباعد مقصود عن النموذج: النموذج يرفع الراية بلا شرط، ونحن نحمي
+        # ADR-0008. يُعلن في PR ولا يُخفى.
+        self.assertIn("startRequested = !state.reduced;", self.advance)
+        self.assertNotIn("startRequested = true;", self.advance)
 
 
 class TestIdleCountSuspendedWhileRunning(SourceTestCase):

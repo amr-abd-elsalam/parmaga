@@ -45,9 +45,9 @@ PRINT_BLOCK_SHA1 = "f8bf32aa9b06dd8d72704d6abab9a37a987a14c3"
 VIEWER_SHA256 = (
     # مرساة بايتات العارض. تغيّرت مع نقل الشريط السفلي من النموذج:
 
-    # كانت 05c8c7df04fdbca9af42bda50b1e61bb1ce2ce961b949f476831860a875c3c4c، وصارت ba51d09aa3c98a471af15490e434523a621cdb9623261a4b38f5708b74336d4f.
+    # كانت ba51d09aa3c98a471af15490e434523a621cdb9623261a4b38f5708b74336d4f، وصارت cd929a928d6d462ec635f5fde66a39549ce2fd60c1b333ab63ad3d7ea287aaf8.
 
-    "ba51d09aa3c98a471af15490e434523a621cdb9623261a4b38f5708b74336d4f"
+    "cd929a928d6d462ec635f5fde66a39549ce2fd60c1b333ab63ad3d7ea287aaf8"
 )
 
 COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\r\n]*", re.DOTALL)
