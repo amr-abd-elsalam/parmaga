@@ -133,6 +133,9 @@
     speed: SPEEDS[SPEED_START_INDEX],
     /* إظهار القلم اختيار جلسة واحدة في ذاكرة الصفحة: لا Storage ولا URL. */
     penVisible: true,
+    /* الصفحة المعروضة تتبع التمرير: التمرير هو ما يحدّد الصفحة، لا زرّ ولا قائمة. */
+    followScroll: true,
+    scrollHold: 0,
     reduced: false,
     ready: false,
     running: false,
@@ -2423,6 +2426,47 @@
     try { el.stage.scrollIntoView(); } catch (err) { reportSoft(err); }
   }
 
+  /* الصفحة التي يمرّ منتصف الشاشة فيها هي الصفحة المقروءة. تُرصد بمراقب
+     تقاطع على شريط المنتصف وحده، لا بمستمع تمرير: لا حساب في كل إطار، ولا
+     مصدر تمرير يعيد ضبط مهلة اللوحة (ADR-0013). */
+  function followedPage(n) {
+    if (!state.followScroll || !state.ready) { return; }
+    if (state.phase !== 'FULL') { return; }
+    /* قفزة مبرمَجة جارية: التمرير ليس من الطالب. */
+    if (Date.now() < state.scrollHold) { return; }
+    if (!n || n === state.current) { return; }
+    /* لا scrollIntoView هنا: الطالب في مكانه، والتغيير في الحالة وحدها. */
+    state.current = n;
+    markActive();
+    updateButtons();
+    setStatus(statusLine(''));
+    announcePage();
+  }
+
+  function watchViewportPage() {
+    if (!window.IntersectionObserver) { return; }
+    var byNode = {};
+    var nodes = [];
+    for (var i = 0; i < state.pages.length; i += 1) {
+      var li = state.pages[i].li;
+      if (!li) { continue; }
+      byNode['p' + i] = state.pages[i].index;
+      li.setAttribute('data-follow-key', 'p' + i);
+      nodes.push(li);
+    }
+    try {
+      var observer = new window.IntersectionObserver(function (entries) {
+        for (var k = 0; k < entries.length; k += 1) {
+          if (!entries[k].isIntersecting) { continue; }
+          var key = entries[k].target.getAttribute('data-follow-key');
+          followedPage(byNode[key] || 0);
+        }
+      }, { rootMargin: '-50% 0px -50% 0px', threshold: 0 });
+      for (var j = 0; j < nodes.length; j += 1) { observer.observe(nodes[j]); }
+      state.pageObserver = observer;
+    } catch (err) { reportSoft(err); }
+  }
+
   /* الصفحة المعروضة تُعلن حدثًا واحدًا لكل تغيير: شريط الشرح يتبعها به،
      فلا يُعاد حساب الصفحة من DOM ولا يعرف أحد الصفحة من مصدرين. */
   function announcePage() {
@@ -2612,6 +2656,8 @@
       announcePage();
       var page = pageByIndex(n);
       if (page && page.li) {
+        /* قفزة مبرمَجة: لا تُقرأ كتمرير من الطالب، فلا تُعلن صفحات وسط الطريق. */
+        state.scrollHold = Date.now() + 800;
         try { page.li.scrollIntoView(); } catch (err) { reportSoft(err); }
       }
       return;
@@ -3055,6 +3101,7 @@
       controls.addEventListener('change', armPanelTimer);
       controls.addEventListener('focusin', armPanelTimer);
       document.addEventListener('click', onDocumentClick);
+      watchViewportPage();
       window.addEventListener('popstate', onHistoryNav);
       window.addEventListener('hashchange', onHistoryNav);
 
