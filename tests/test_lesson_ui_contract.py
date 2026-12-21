@@ -536,17 +536,44 @@ class TestSpeedContract(SourceTestCase):
         self.assertIn("visibility: visible;", visible)
         self.assertIn("pointer-events: auto;", visible)
 
-    def test_the_page_pill_shows_the_number_alone(self):
-        """الحبّة تعرض رقم الصفحة وحده، لا «1 من 49».
+    def test_the_bar_page_pill_shows_the_number_alone(self):
+        """حبّة الشريط السفلي تعرض الرقم وحده: قرار المالك لاختصار المساحة.
 
-        قرار المالك: العدد الكلي في سطر الحالة، وتكراره في الحبّة يجعلها
-        أعرض من الرقم الذي تعنيه. تباعد مقصود عن النموذج المرجعي، ويبقى
-        الرقم في شبكة الصفحات كما هو. والشبكة تعرض الأرقام وحدها أصلًا.
+        ولا ينسحب على شيت الصفحات: حبّته تعرض الرقم والإجمالي كما في
+        النموذج المرجعي، والعنصران منفصلان لا عنصر واحد.
         """
-        self.assertIn('data-viewer-jump-value>1</span>', self.html)
-        self.assertNotIn('data-viewer-jump-value>1 من 49', self.html)
-        self.assertIn("el.jumpValue.textContent = String(state.current);", self.js)
-        self.assertNotIn("' من ' + total", self.js)
+        self.assertIn("el.count.textContent = String(state.current);", self.js)
+        self.assertIn('data-viewer-jump-value>1 من 49</span>', self.html)
+        self.assertIn(
+            "el.jumpValue.textContent = state.current + ' من ' + total;", self.js
+        )
+
+    def test_the_sheet_picker_shows_the_page_and_the_total(self):
+        """شيت الصفحات يطابق النموذج: الرقم، ثم «من»، ثم عدد الصفحات."""
+        self.assertIn("var total = (state.pages && state.pages.length) ? state.pages.length : 0;", self.js)
+        self.assertIn('1 من {{DECLARED_PAGE_COUNT}}', self.template)
+        # عنصران منفصلان: حبّة الشريط وحبّة الشيت لا تتشاركان نصًّا واحدًا.
+        self.assertIn('data-viewer-count', self.html)
+        self.assertIn('data-viewer-jump-value', self.html)
+
+    def test_the_sheet_offers_reading_mode_and_the_full_lesson(self):
+        """بابان ثابتان بجانب زر الوضع، بنفس صنف زر الشيت وهدف لمسه."""
+        for label in ("وضع القراءة", "الدرس كامل"):
+            self.assertIn(label, self.html)
+            self.assertIn(label, self.template)
+        self.assertIn('class="viewer-btn" data-viewer-reading>', self.html)
+        self.assertIn('class="viewer-btn" data-viewer-full-lesson>', self.html)
+        self.assertIn(
+            "el.reading.addEventListener('click', onReadingMode);", self.js
+        )
+        self.assertIn(
+            "el.fullLesson.addEventListener('click', onFullLesson);", self.js
+        )
+        reading = self.js.split("function onReadingMode() {")[1].split("\n  }")[0]
+        self.assertIn("returnToFull(null);", reading)
+        full = self.js.split("function onFullLesson() {")[1].split("\n  }")[0]
+        self.assertIn("returnToFull(null);", full)
+        self.assertIn("restoreTo(1);", full)
 
     def test_progress_row_is_a_real_range_control(self):
         # تغيير عقد مقصود (B6): النموذج يجعل صفّ التقدّم مدىً حقيقيًا يُسحب

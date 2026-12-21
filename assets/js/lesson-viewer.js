@@ -3860,6 +3860,19 @@
     window.setTimeout(function () { followLock = false; }, 250);
   }
 
+  /* بابان ثابتان في شيت الصفحات: العودة إلى القراءة عند الموضع، والدرس
+     كله من أوله. */
+  function onReadingMode() {
+    returnToFull(null);
+  }
+
+  function onFullLesson() {
+    returnToFull(null);
+    followLock = true;
+    restoreTo(1);
+    window.setTimeout(function () { followLock = false; }, 250);
+  }
+
   function onToggleMode() {
     /* Unlock AudioContext synchronously from the user gesture (Chrome requirement). */
     if (!NARRATION_MODE) { try { Sound.unlock(); } catch (err) { reportSoft(err); } }
@@ -3882,11 +3895,12 @@
   }
 
   function markJumpCurrent() {
-    /* الحبّة تعرض رقم الصفحة وحده: العدد الكلي مكتوب في سطر الحالة، وتكراره
-       هنا يجعل الحبّة أعرض من الرقم الذي تعنيه. قرار المالك، تباعد مقصود عن
-       النموذج المرجعي. */
+    /* حبّة شيت الصفحات تعرض الرقم والإجمالي كما في النموذج المرجعي. حبّة
+       الشريط السفلي وحدها تعرض الرقم بلا إجمالي: قرار المالك هناك لاختصار
+       المساحة، ولا ينسحب على الشيت. */
+    var total = (state.pages && state.pages.length) ? state.pages.length : 0;
     if (el.jumpValue) {
-      el.jumpValue.textContent = String(state.current);
+      el.jumpValue.textContent = state.current + ' من ' + total;
     }
     var opts = jumpOptions();
     for (var i = 0; i < opts.length; i += 1) {
@@ -4330,6 +4344,8 @@
       el.jumpList = controls.querySelector('[data-viewer-jump-list]');
       el.play = controls.querySelector('[data-viewer-play]');
       el.mode = controls.querySelector('[data-viewer-mode]');
+      el.reading = controls.querySelector('[data-viewer-reading]');
+      el.fullLesson = controls.querySelector('[data-viewer-full-lesson]');
       el.replay = controls.querySelector('[data-viewer-replay]');
       el.skip = controls.querySelector('[data-viewer-skip]');
       el.penToggle = controls.querySelector('[data-viewer-pen]');
@@ -4457,6 +4473,8 @@
       });
       el.play.addEventListener('click', onPlayPause);
       el.mode.addEventListener('click', onToggleMode);
+      if (el.reading) { el.reading.addEventListener('click', onReadingMode); }
+      if (el.fullLesson) { el.fullLesson.addEventListener('click', onFullLesson); }
       el.replay.addEventListener('click', onReplay);
       el.skip.addEventListener('click', onSkip);
       for (var rb = 0; rb < el.rates.length; rb += 1) {
