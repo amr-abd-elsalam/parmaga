@@ -143,10 +143,10 @@
     return false;
   }
 
-  function publishHeight() {
+  /* الزر العائم يقيس الشريط بنفسه؛ هذا الحدث يعيد القياس في اللحظة التي
+     يظهر فيها الشريط فقط. */
+  function announceBar() {
     if (!bar || bar.hidden) { return; }
-    var height = Math.round(bar.getBoundingClientRect().height) + 8;
-    document.documentElement.style.setProperty('--pg-audio-h', height + 'px');
     try { document.dispatchEvent(new window.Event('pg:audio-bar')); } catch (err) { /* بلا حدث */ }
   }
 
@@ -204,8 +204,8 @@
     bar.hidden = false;
     /* الشريط يعلن ارتفاعه كمتغيّر، فيقف زر الصعود فوقه لا تحته: الزر يُوضع
        من ارتفاع شريط الأدوات وحده، والشريط يظهر بعد جلب الفهرس. */
-    publishHeight();
-    window.addEventListener('resize', publishHeight);
+    announceBar();
+    window.addEventListener('resize', announceBar);
     load(currentPage());
     paint();
   }
