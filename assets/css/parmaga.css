@@ -1684,6 +1684,110 @@ summary:focus-visible {
    Layer 5 — Print
    ========================================================================== */
 
+/* BEGIN scroll-top */
+/* زر الصعود إلى أعلى الصفحة: قرص 52px، حلقة تقدّم تُقاس بموضع التمرير
+   (نصف قطر 23 وسماكة 3)، سهم chevron في الوسط، يظهر بعد 400px، ونقرته
+   تعود إلى الأعلى بسلاسة. visibility مع الشفافية، فلا يبقى زر غير مرئي
+   في ترتيب التركيز. ويختفي في وضع العرض والطباعة، حيث لا تمرير.
+   الحلقة #A97A50 والسهم #8F6238: تباين 3.8:1 و5.3:1 على الورقة، فوق حدّ
+   3:1 المطلوب للرسم، وتبقى خشبية لا رمادية. */
+.page-lesson {
+  --pg-top-accent: #a97a50;
+  --pg-top-icon: #8f6238;
+}
+
+.page-lesson .pg-top {
+  position: fixed;
+  inset-block-end: 138px;
+  inset-inline-start: 16px;
+  z-index: 25;
+  inline-size: 52px;
+  block-size: 52px;
+  padding: 0;
+  /* قرص ورقي زجاجي: الزر يطفو فوق الورقة البيضاء وفوق الإطار البني معًا،
+     فبلا سطح فاتح تحته يصبح تباين السهم فوق البني 1.4:1. */
+  border: 1px solid rgb(122 78 40 / 22%);
+  border-radius: 50%;
+  background: rgb(253 251 242 / 82%);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: 0 4px 14px rgb(122 78 40 / 16%);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.3s, transform 0.3s, visibility 0.3s;
+}
+
+.page-lesson .pg-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.page-lesson .pg-top__ring {
+  position: absolute;
+  /* SVG عنصر مستبدل: المقاس المكتوب في وسمه يغلب inset، فيبقى المربع
+     صريحًا هنا (48px داخل 50px) فتبقى الحلقة متحدة المركز. */
+  inset: 1px;
+  inline-size: calc(100% - 2px);
+  block-size: calc(100% - 2px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.page-lesson .pg-top__track {
+  fill: none;
+  stroke: var(--pg-top-track, #d1d5db);
+  opacity: 0.3;
+  stroke-width: 3;
+}
+
+.page-lesson .pg-top__progress {
+  fill: none;
+  stroke: var(--pg-top-accent, var(--pg-wood-700));
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.15s ease-out;
+}
+
+.page-lesson .pg-top__icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pg-top-icon, #4b5563);
+  text-shadow: 0 1px 2px rgb(255 255 255 / 55%);
+  transition: text-shadow 0.3s, color 0.3s;
+}
+
+.page-lesson .pg-top:hover .pg-top__icon {
+  color: var(--pg-wood-700);
+  text-shadow: 0 0 14px rgb(169 122 80 / 45%);
+}
+
+.page-lesson .pg-top:focus-visible {
+  outline: var(--pg-border-width-strong, 2px) solid var(--pg-navy-700);
+  outline-offset: 2px;
+}
+
+.page-lesson[data-viewer-stage="on"] .pg-top { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-lesson .pg-top,
+  .page-lesson .pg-top__progress,
+  .page-lesson .pg-top__icon { transition: none; }
+  .page-lesson .pg-top__icon { text-shadow: none; }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  .page-lesson .pg-top { background: rgb(253 251 242 / 94%); }
+}
+/* END scroll-top */
+
 @media print {
   body {
     padding: var(--pg-space-0);
