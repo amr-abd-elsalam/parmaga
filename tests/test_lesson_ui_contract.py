@@ -556,21 +556,24 @@ class TestSpeedContract(SourceTestCase):
         self.assertIn('data-viewer-count', self.html)
         self.assertIn('data-viewer-jump-value', self.html)
 
-    def test_the_sheet_offers_reading_mode_and_the_full_lesson(self):
-        """بابان ثابتان بجانب زر الوضع، بنفس صنف زر الشيت وهدف لمسه."""
-        for label in ("وضع القراءة", "الدرس كامل"):
-            self.assertIn(label, self.html)
-            self.assertIn(label, self.template)
-        self.assertIn('class="viewer-btn" data-viewer-reading>', self.html)
+    def test_the_sheet_has_one_mode_entry_and_the_full_lesson(self):
+        """بابان لا ثلاثة: زر وضع واحد لكل حالة، ومعه «الدرس كامل».
+
+        «الرجوع للقراءة» و«وضع القراءة» كانا الباب نفسه بلفظين، فحُذف
+        الثاني. الزر الواحد يقول ما سيفعله من الموضع الحالي.
+        """
+        self.assertIn("الدرس كامل", self.html)
+        self.assertIn("الدرس كامل", self.template)
         self.assertIn('class="viewer-btn" data-viewer-full-lesson>', self.html)
-        self.assertIn(
-            "el.reading.addEventListener('click', onReadingMode);", self.js
-        )
+        self.assertNotIn("data-viewer-reading", self.html)
+        self.assertNotIn("data-viewer-reading", self.js)
+        self.assertNotIn("onReadingMode", self.js)
+        # الزر الواحد يبدّل لفظه بين الحالتين.
+        self.assertIn("'الرجوع للقراءة'", self.js)
+        self.assertIn("'تشغيل العرض التفاعلي لهذه الصفحة'", self.js)
         self.assertIn(
             "el.fullLesson.addEventListener('click', onFullLesson);", self.js
         )
-        reading = self.js.split("function onReadingMode() {")[1].split("\n  }")[0]
-        self.assertIn("returnToFull(null);", reading)
         full = self.js.split("function onFullLesson() {")[1].split("\n  }")[0]
         self.assertIn("returnToFull(null);", full)
         self.assertIn("restoreTo(1);", full)

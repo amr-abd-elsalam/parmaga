@@ -3860,12 +3860,8 @@
     window.setTimeout(function () { followLock = false; }, 250);
   }
 
-  /* بابان ثابتان في شيت الصفحات: العودة إلى القراءة عند الموضع، والدرس
-     كله من أوله. */
-  function onReadingMode() {
-    returnToFull(null);
-  }
-
+  /* باب ثابت في شيت الصفحات: الدرس كله من أوله. زر الوضع نفسه يبدّل
+     الاتجاه ويقول ما سيفعله من الموضع الحالي. */
   function onFullLesson() {
     returnToFull(null);
     followLock = true;
@@ -4344,7 +4340,6 @@
       el.jumpList = controls.querySelector('[data-viewer-jump-list]');
       el.play = controls.querySelector('[data-viewer-play]');
       el.mode = controls.querySelector('[data-viewer-mode]');
-      el.reading = controls.querySelector('[data-viewer-reading]');
       el.fullLesson = controls.querySelector('[data-viewer-full-lesson]');
       el.replay = controls.querySelector('[data-viewer-replay]');
       el.skip = controls.querySelector('[data-viewer-skip]');
@@ -4473,7 +4468,6 @@
       });
       el.play.addEventListener('click', onPlayPause);
       el.mode.addEventListener('click', onToggleMode);
-      if (el.reading) { el.reading.addEventListener('click', onReadingMode); }
       if (el.fullLesson) { el.fullLesson.addEventListener('click', onFullLesson); }
       el.replay.addEventListener('click', onReplay);
       el.skip.addEventListener('click', onSkip);
