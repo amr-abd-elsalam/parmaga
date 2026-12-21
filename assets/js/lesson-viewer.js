@@ -186,13 +186,6 @@
   /* قرار المالك (ADR-0012 §11): لا Storage ولا Cookie ولا persistence.
      هذا هو الموضع الوحيد الذي يخالف فيه المنقولُ النموذجَ عن قصد: النموذج
      يحفظ آخر صفحة وآخر لغة في تخزين المتصفح، وهما هنا في ذاكرة الصفحة وحدها. */
-  /* لا موضع قراءة محفوظ: ADR-0012 §11 يمنع التخزين، فالبداية دائمًا الصفحة 1
-     أو الـfragment. الدالة تُبقى لتُقرأ النية في موضع النداء. */
-  function readStoredPage() { return 0; }
-
-  /* ولا كتابة: موضع القراءة لا يُحفظ بين الجلسات. */
-  function storePage(n) { if (!n) { return; } }
-
   /* التشغيل المتصل: يبدا مع كل تشغيل ويُلغى بالاييقاف او التخطي. */
   var autoAdvance = true;
   var startRequested = false;
@@ -2788,7 +2781,8 @@
   /* ---------- pen & RTL helpers (from viewer original) ---------- */
 
   function ensurePen(root) {
-    if (!root || !state.penVisible) { return null; }
+    /* ولا قلم تحت تقليل الحركة: الرسم التدريجي حركة. */
+    if (!root || !state.penVisible || state.reduced) { return null; }
     if (state.pen && state.pen.ownerSVGElement === root) { return state.pen; }
     destroyPen();
     var g = document.createElementNS(SVG_NS, 'g');
@@ -3429,7 +3423,6 @@
       if (p.index === state.current) { p.li.setAttribute('data-current', 'true'); }
       else { p.li.removeAttribute('data-current'); }
     }
-    storePage(state.current);
   }
 
   /* الصفحة التي يقرأها الطالب الآن تُشتق من الشاشة لا من آخر زر ضُغط: مراقب
@@ -3760,7 +3753,9 @@
   function enterInteractive() {
     if (state.phase !== 'FULL') { return; }
     setOpenPanel(null);
-    startRequested = true;
+    /* ADR-0008: تقليل الحركة يمنع البدء التلقائي عند دخول وضع العرض. الصفحة
+       تُعرض كاملة، والتشغيل فعل الطالب وحده من زر التشغيل. */
+    startRequested = !state.reduced;
     loadPage(state.current);
   }
 
@@ -4480,14 +4475,10 @@
          الوضع التفاعلي ولا يسبب أي جلب. و§14: fragment غير صالح يُهمَل
          ويبقى العرض الكامل سليمًا. */
       var start = 1;
-      var restored = false;
       var m = /^#page-(\d+)$/.exec(window.location.hash || '');
       if (m) {
         var n = parseInt(m[1], 10);
         if (!isNaN(n) && n >= 1 && n <= pages.length) { start = n; }
-      } else {
-        var kept = readStoredPage();
-        if (kept >= 1 && kept <= pages.length) { start = kept; restored = true; }
       }
 
       narration.lang = readLang();
@@ -4503,10 +4494,6 @@
       applyViewMode();
       updateButtons();
       markActive();
-      /* العودة إلى موضع محفوظ تعني أن الصفحة المحفوظة هي المعروضة فعلًا: الرقم
-         في الشريط لا يوصف به شيء لم يُرَ. الـfragment يُكتب بـreplaceState فلا
-         سطر تاريخ جديد، والصفحة تُمرَّر إلى الأعلى كما يفعل goTo. */
-      if (restored) { restoreTo(start); }
       watchReading();
       /* بيانات مقطع الصفحة الحالية تُحمَّل الآن، فيظهر الزمن الكلي قبل التشغيل. */
       window.setTimeout(function () { primeNarration(state.current); }, 0);

@@ -260,6 +260,17 @@ class TestUnifiedFloatingModel(SourceTestCase):
             "اكتشاف الجهاز",
         )
 
+    def test_reduced_motion_blocks_autoplay_and_the_pen(self):
+        """ADR-0008: تحت تقليل الحركة لا بدء تلقائي ولا رسم تدريجي ولا قلم.
+
+        كان دخول وضع العرض يشغّل الشرح من نفسه ويبني القلم، فتُكتب الصفحة
+        تدريجيًا وسطر الحالة يقول إن الحركة بطلب. الحاجزان: الطلب لا يُرفع
+        عند الدخول، والقلم لا يُبنى. والتشغيل يبقى فعل الطالب من زر التشغيل.
+        """
+        self.assertIn("startRequested = !state.reduced;", self.js)
+        self.assertIn("if (!root || !state.penVisible || state.reduced) { return null; }",
+                      self.js)
+
     def test_reduced_motion_query_is_retained(self):
         self.assertIn("prefers-reduced-motion: reduce", self.js)
 
@@ -788,15 +799,17 @@ class TestOneGestureStart(SourceTestCase):
     def test_request_is_raised_only_by_the_entry_gesture(self):
         """رفع الراية موضع واحد: enterInteractive. لا goTo ولا onJump ولا
         onHistoryNav ولا onReplay يطلب بدءًا، فلا autoplay من أي مسار آخر."""
-        # موضعان فقط، كلاهما إيماءة: دخول العرض، واستئناف التشغيل.
-        self.assertEqual(2, self.js.count("startRequested = true;"))
+        # موضع واحد يرفع الراية صراحةً: استئناف التشغيل. ودخول العرض يرفعها
+        # مشروطةً بتقليل الحركة (ADR-0008)، فيبقى الإيماء هو الشرط.
+        self.assertEqual(1, self.js.count("startRequested = true;"))
+        self.assertEqual(1, self.js.count("startRequested = !state.reduced;"))
         # ولا واحدة منهما في advancePage: نهاية المقطع تقلب الصفحة ولا تبدأ
         # صوتًا بلا إيماءة (ADR-0008/0009/0010 §5/0013).
         advance = self.js.split("function advancePage() {")[1].split("\n  }")[0]
         self.assertNotIn("startRequested = true;", advance)
         gesture = self.js.split("function enterInteractive() {")[1].split("\n  }")[0]
         self.assertIn("setOpenPanel(null);", gesture)
-        self.assertIn("startRequested = true;", gesture)
+        self.assertIn("startRequested = !state.reduced;", gesture)
         self.assertIn("loadPage(state.current);", gesture)
         self.assertNotIn("startAnimation", gesture)
 
