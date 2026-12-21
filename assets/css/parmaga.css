@@ -1545,7 +1545,9 @@ summary:focus-visible {
     box-shadow: none;
   }
 
-  .pg-lesson-board-dialog[open]:modal {
+  /* الحوار غير نمطي الآن (ADR-0021 تعديل 4)، فقاعدة :modal لا تنطبق عليه
+     ويبقى مثبَّتًا على الشاشة مثلها. */
+  .pg-lesson-board-dialog[open] {
     position: fixed;
     inset: 0;
   }

@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
 import browser_baseline  # noqa: E402  (path is prepared immediately above)
 
 SELFCHECK_PATH = "/tools/_board_rail_selfcheck.html"
-RESULT_RE = re.compile(r'<pre id="selfcheck">(.*?)</pre>', re.S)
+RESULT_RE = re.compile(r'<pre id="selfcheck"[^>]*>(.*?)</pre>', re.S)
 BROWSER, BROWSER_SOURCE = browser_baseline.find_browser()
 
 
@@ -81,7 +81,7 @@ class TestBoardRailInBrowser(unittest.TestCase):
         failures = [line for line in text.splitlines() if line.startswith("FAIL:")]
         self.assertEqual([], failures)
         passes = [line for line in text.splitlines() if line.startswith("PASS:")]
-        self.assertGreaterEqual(len(passes), 9, text)
+        self.assertGreaterEqual(len(passes), 12, text)
 
     def test_the_focus_contract_is_among_the_passes(self):
         text = self.result_text()
@@ -89,6 +89,9 @@ class TestBoardRailInBrowser(unittest.TestCase):
         self.assertIn("PASS: the idle timer does not collapse the rail under focus", text)
         self.assertIn("PASS: the first pointerdown on the canvas collapses the rail", text)
         self.assertIn("PASS: the pointerdown collapse takes focus to the handle", text)
+        self.assertIn("PASS: the bar stays reachable while the board is open", text)
+        self.assertIn("PASS: the board close button clears the bar", text)
+        self.assertIn("PASS: Escape closes the board", text)
 
 
 if __name__ == "__main__":
