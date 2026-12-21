@@ -54,7 +54,11 @@ class LessonGeometryTests(unittest.TestCase):
     @classmethod
     def _dump_dom(cls, url):
         ok, combo, out, attempts = browser_baseline.invoke(
-            cls.browser, ["--dump-dom"], url, cls.profiles, True
+            cls.browser,
+            ["--dump-dom", "--window-size=420,900", "--disable-popup-blocking"],
+            url,
+            cls.profiles,
+            True,
         )
         return out.decode("utf-8", "replace"), attempts
 

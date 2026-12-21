@@ -102,6 +102,11 @@
     var audioBar = document.querySelector('.lesson-audio');
     if (audioBar) { new window.ResizeObserver(place).observe(audioBar); }
   }
+  /* الخط يُحمَّل بعد أول رسم فيتغيّر ارتفاع الشريط معه؛ نافذة الخطوط تعلن
+     انتهاء ذلك، فتُعاد الإزاحة مرة أخيرة بعده. */
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+    document.fonts.ready.then(place);
+  }
   window.addEventListener('resize', place);
   window.addEventListener('orientationchange', place);
   place();

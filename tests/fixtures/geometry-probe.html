@@ -8,8 +8,9 @@
 <body>
 <pre id="probe">PENDING</pre>
 <script>
-/* مسبار هندسي: يحمّل صفحة الدرس الحقيقية في إطار بمقاس هاتف، ويقيس مستطيلات
-   زر الصعود وشريط الشرح وشريط الأدوات. لا يعدّل شيئًا في الصفحة إلا إعلان
+/* مسبار هندسي: يفتح صفحة الدرس الحقيقية في نافذة بمقاس هاتف (لا في إطار)،
+   وينتظر استقرار الصندوق ثم يقيس مستطيلات زر الصعود وشريط الشرح وشريط
+   الأدوات، ويكتب النتيجة في هذه الصفحة. لا يعدّل شيئًا في الصفحة إلا إعلان
    مسار الشرح، لأن المستودع لا يحمل مقاطع صوت؛ والمَنِفست هنا ملف اختبار. */
 (function () {
   var LESSON = '/courses/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-01/';
@@ -26,13 +27,14 @@
     var ih = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
     return (iw > 0 && ih > 0) ? iw * ih : 0;
   }
-  function measure(doc) {
+  function measure(win) {
+    var doc = win.document;
     var btn = doc.querySelector('.pg-top');
     var bar = doc.querySelector('.lesson-audio');
     var chrome = doc.querySelector('.lesson-viewer-controls') || doc.querySelector('.viewer-bar');
     if (!btn || !bar || !chrome) { return null; }
     var state = {
-      viewport: { w: doc.documentElement.clientWidth, h: doc.defaultView.innerHeight },
+      viewport: { w: doc.documentElement.clientWidth, h: win.innerHeight },
       button: rectOf(btn), bar: rectOf(bar), chrome: rectOf(chrome),
       barHidden: bar.hidden === true
     };
@@ -40,50 +42,63 @@
     state.overlapChrome = overlap(state.button, state.chrome);
     return state;
   }
-  function done(payload) {
-    out.textContent = 'GEOMETRY ' + JSON.stringify(payload);
-  }
-  function fail(message) {
-    out.textContent = 'PROBE-ERROR ' + message;
-  }
+  function done(payload) { out.textContent = 'GEOMETRY ' + JSON.stringify(payload); }
+  function fail(message) { out.textContent = 'PROBE-ERROR ' + message; }
 
   fetch(LESSON, { credentials: 'same-origin' }).then(function (r) {
     if (!r.ok) { throw new Error('lesson fetch ' + r.status); }
     return r.text();
   }).then(function (html) {
-    /* مسار الشرح يُستبدل دائمًا بمسار المَنِفست الاختباري: المستودع لا يحمل
-       مقاطع، والصفحة الملتزمة تعلن مسارًا فارغًا. */
     var marked = /data-audio-base="[^"]*"/;
     if (!marked.test(html)) { throw new Error('no data-audio-base attribute in page'); }
-    var frame = document.createElement('iframe');
-    frame.setAttribute('title', 'lesson geometry');
-    frame.srcdoc = html.replace(marked, 'data-audio-base="' + AUDIO_BASE + '"');
-    frame.addEventListener('load', function () {
-      var doc = frame.contentDocument;
-      var waited = 0;
-      var tick = window.setInterval(function () {
-        waited += 100;
-        var bar = doc.querySelector('.lesson-audio');
-        var ready = bar && bar.hidden === false && bar.getBoundingClientRect().height > 0;
-        if (!ready && waited < 4000) { return; }
-        window.clearInterval(tick);
-        if (!ready) { fail('narration bar never rendered'); return; }
-        /* إعادة قياس واحدة بعد استقرار الصندوق، كما يفعل المتصفح في الشاشة. */
-        window.setTimeout(function () {
-          try {
-            doc.defaultView.scrollTo(0, 1400);
-            var withBar = measure(doc);
-            if (!withBar) { fail('missing button, bar or viewer chrome'); return; }
-            var bar = doc.querySelector('.lesson-audio');
-            bar.hidden = true;
-            doc.defaultView.dispatchEvent(new doc.defaultView.Event('resize'));
-            var withoutBar = measure(doc);
-            done({ withBar: withBar, withoutBar: withoutBar });
-          } catch (err) { fail(String(err && err.message || err)); }
-        }, 500);
-      }, 100);
-    });
-    document.body.appendChild(frame);
+    var patched = html.replace(marked, 'data-audio-base="' + AUDIO_BASE + '"');
+    var win = window.open('about:blank', 'lesson-geometry', 'width=390,height=844');
+    if (!win) { fail('popup blocked'); return; }
+    win.document.open();
+    win.document.write(patched);
+    win.document.close();
+
+    var started = 0;
+    var lastBox = null;
+    var steady = 0;
+    var samples = 0;
+
+    function sample() {
+      samples += 1;
+      var state = measure(win);
+      if (!state) { return false; }
+      var box = JSON.stringify([state.viewport, state.button, state.bar, state.chrome, state.barHidden]);
+      if (box === lastBox) { steady += 1; } else { steady = 0; lastBox = box; }
+      /* الاستقرار يُشترط على مدى 750ms وبعد 1.5s من ظهور الشريط: الصفحة
+         ترتّب نفسها بعد تحميل الخط، والقياس قبل ذلك يقيس حالة عابرة. */
+      var settled = steady >= 3 && (Date.now() - started) > 1500;
+      if (!settled && samples < 40) { return false; }
+      return state;
+    }
+
+    var tick = window.setInterval(function () {
+      var bar = win.document.querySelector('.lesson-audio');
+      var ready = bar && bar.hidden === false && bar.getBoundingClientRect().height > 0;
+      if (!ready) {
+        if (samples > 60) { window.clearInterval(tick); fail('narration bar never rendered'); }
+        samples += 1;
+        return;
+      }
+      if (!started) { started = Date.now(); samples = 0; }
+      var state = sample();
+      if (!state) { return; }
+      window.clearInterval(tick);
+      try {
+        win.scrollTo(0, 1400);
+        var withBar = measure(win);
+        if (!withBar) { fail('missing button, bar or viewer chrome'); return; }
+        var audio = win.document.querySelector('.lesson-audio');
+        audio.hidden = true;
+        win.dispatchEvent(new win.Event('resize'));
+        var withoutBar = measure(win);
+        done({ withBar: withBar, withoutBar: withoutBar, samples: samples });
+      } catch (err) { fail(String(err && err.message || err)); }
+    }, 250);
   }).catch(function (err) { fail(String(err && err.message || err)); });
 }());
 </script>
