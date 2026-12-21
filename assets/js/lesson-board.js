@@ -37,6 +37,8 @@
   var redoButton = null;
   var clearButton = null;
   var closeButton = null;
+  var railHandle = null;
+  var railTimer = null;
   var status = null;
   var undoStack = [];
   var redoStack = [];
@@ -627,6 +629,7 @@
     pageScrollX = window.scrollX;
     pageScrollY = window.scrollY;
     dialog.showModal();
+    setRail(false);
     window.scrollTo(pageScrollX, pageScrollY);
     window.requestAnimationFrame(function () {
     resizeCanvas();
@@ -641,6 +644,21 @@
     dialog.close();
     }
   }
+  /* الشريط يقف على الحافة التي يقرأ منها الطالب، فيغطي أول حروف كل سطر.
+     يُطوى إلى مقبض واحد عند الخمول ويُفتح باللمس؛ فلا يبقى فوق النص إلا زر
+     واحد في الزاوية، ويبقى التصميم والحافة كما هما. */
+  function setRail(open) {
+    if (!railHandle || !tools) { return; }
+    if (railTimer) { window.clearTimeout(railTimer); railTimer = null; }
+    railHandle.hidden = !!open;
+    tools.hidden = !open;
+    railHandle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+    railTimer = window.setTimeout(function () { setRail(false); }, 6000);
+    try { drawButton.focus({ preventScroll: true }); } catch (error) { drawButton.focus(); }
+    }
+  }
+
   function onDialogCancel(event) {
     event.preventDefault();
     closeBoard();
@@ -747,6 +765,14 @@
     tools.appendChild(undoButton);
     tools.appendChild(redoButton);
     tools.appendChild(clearButton);
+    railHandle = makeButton('⋯', 'أدوات البورد',
+    'pg-lesson-board-button pg-lesson-board-handle');
+    railHandle.setAttribute('aria-expanded', 'false');
+    railHandle.setAttribute('aria-controls', 'pg-lesson-board-tools');
+    tools.id = 'pg-lesson-board-tools';
+    railHandle.addEventListener('click', function () { setRail(railHandle.hidden); });
+    tools.addEventListener('click', function () { window.setTimeout(function () { setRail(false); }, 0); });
+    toolbar.appendChild(railHandle);
     toolbar.appendChild(tools);
     toolbar.appendChild(closeButton);
     scroller = document.createElement('div');

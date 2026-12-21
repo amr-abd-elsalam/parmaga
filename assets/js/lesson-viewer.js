@@ -2923,6 +2923,7 @@
       else { document.body.removeAttribute('data-viewer-stage'); }
     }
     setBarHeight();
+    setStageRunway();
   }
 
   /* ارتفاع الشريط المقيس هو مصدر الرقم الواحد: حشو الصفحة ولوحة الدروس
@@ -2932,6 +2933,15 @@
     if (!el.controls) { return; }
     var h = Math.round(el.controls.getBoundingClientRect().height);
     if (h > 0) { document.documentElement.style.setProperty('--viewer-bar-h', h + 'px'); }
+  }
+
+  /* مساحة التمرير أسفل الصفحة في وضع العرض: تكفي أن يصعد آخر سطر فوق شريط
+     التشغيل، ولا تزيد. 55vh كانت تترك ورقًا ميتًا يقارب ٣٦٠px على صفحة
+     قصيرة؛ القياس اليوم ارتفاع الشريط زائد 24px. */
+  function setStageRunway() {
+    if (!el.stage || !el.controls) { return; }
+    var h = Math.round(el.controls.getBoundingClientRect().height);
+    if (h > 0) { el.stage.style.marginBlockEnd = (h + 24) + 'px'; }
   }
 
   /* ---------- طبقة التحكم: زرا disclosure ولوحتان ---------- */
@@ -3976,7 +3986,10 @@
   }
 
   /* تغيير المقاس والشبكة مفتوحة: يُعاد حساب الحدّ حتى لا تعود فوق العنوان. */
-  window.addEventListener('resize', function () { if (jumpOpen()) { placeJumpList(); } });
+  window.addEventListener('resize', function () {
+    if (jumpOpen()) { placeJumpList(); }
+    setStageRunway();
+  });
 
   function pickJump(n) {
     closeJump();
