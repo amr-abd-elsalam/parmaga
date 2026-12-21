@@ -44,6 +44,27 @@
     dialog.addEventListener('close', function () { setExpanded(false); });
   }
 
+  /* الشريط ينسحب عند النزول ويعود عند الصعود أو عند أعلى الصفحة. الانسحاب
+     إزاحة لا إخفاء: الشريط في التدفّق، فإزاحته لا تعيد ترتيب الصفحة ولا تحرّك
+     موضع القراءة. عتبة 8px تمنع الارتجاف من إصبع متوتّر، واللوحة المفتوحة
+     توقف الانسحاب: الحوار modal وما خلفه لا يُمرَّر أصلًا. */
+  var strip = document.querySelector('[data-lesson-switch]');
+  var lastY = window.pageYOffset || 0;
+  var THRESHOLD = 8;
+
+  function onScroll() {
+    if (!strip) { return; }
+    var y = window.pageYOffset || 0;
+    if (dialog && dialog.hasAttribute('open')) { strip.classList.remove('is-hidden'); lastY = y; return; }
+    if (y <= strip.getBoundingClientRect().height) { strip.classList.remove('is-hidden'); lastY = y; return; }
+    if (Math.abs(y - lastY) < THRESHOLD) { return; }
+    if (y > lastY) { strip.classList.add('is-hidden'); }
+    else { strip.classList.remove('is-hidden'); }
+    lastY = y;
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+
   /* وضع العرض: العارض يعلّم قائمة الصفحات بـdata-viewer-active، والشريط يخرج
      من الشاشة معه فلا يزاحم الصفحة المركّبة ولا شريط الأدوات. */
   var list = document.querySelector('[data-lesson-pages]');

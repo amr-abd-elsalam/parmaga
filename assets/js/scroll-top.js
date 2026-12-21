@@ -48,13 +48,19 @@
   btn.appendChild(ring);
   btn.appendChild(icon);
 
-  /* الموضع يُقاس على شريط التشغيل نفسه لا على رقم ثابت: ارتفاعه يختلف بين
-     المقاسات، والزر يقف 12px فوق الشريط دائمًا. */
+  /* الموضع يُقاس على أعلى شريط ثابت في أسفل الصفحة: شريط الشرح إن ظهر،
+     وإلا شريط الأدوات. قياس الحدّ العلوي لا جمع ارتفاع محفوظ، فيبقى صحيحًا
+     مهما تغيّر ارتفاع الشريطين أو التفّ سطر اللغات. */
   function place() {
     var chrome = document.querySelector('.viewer-bar') || document.querySelector('.lesson-viewer-controls');
     if (!chrome) { return; }
-    var top = chrome.getBoundingClientRect().top;
-    var offset = Math.max(0, Math.round(window.innerHeight - top + 12));
+    var anchor = chrome;
+    var audio = document.querySelector('.lesson-audio');
+    if (audio && !audio.hidden) {
+      var audioTop = audio.getBoundingClientRect().top;
+      if (audioTop > 0 && audioTop < chrome.getBoundingClientRect().top) { anchor = audio; }
+    }
+    var offset = Math.max(0, Math.round(window.innerHeight - anchor.getBoundingClientRect().top + 12));
     btn.style.insetBlockEnd = offset + 'px';
   }
 
@@ -89,6 +95,18 @@
   });
 
   window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('pg:audio-bar', place);
+  /* ارتفاع الشريط يتغيّر بعد ظهوره (التفاف سطر اللغات، ثم تحميل الخط)،
+     فيُعاد القياس مع كل تغيّر في صندوقه لا عند ظهوره وحده. */
+  if (window.ResizeObserver) {
+    var audioBar = document.querySelector('.lesson-audio');
+    if (audioBar) { new window.ResizeObserver(place).observe(audioBar); }
+  }
+  /* الخط يُحمَّل بعد أول رسم فيتغيّر ارتفاع الشريط معه؛ نافذة الخطوط تعلن
+     انتهاء ذلك، فتُعاد الإزاحة مرة أخيرة بعده. */
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+    document.fonts.ready.then(place);
+  }
   window.addEventListener('resize', place);
   window.addEventListener('orientationchange', place);
   place();

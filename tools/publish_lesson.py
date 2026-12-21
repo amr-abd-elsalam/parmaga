@@ -430,6 +430,14 @@ def published_lesson_catalog(root):
     return catalog
 
 
+def lesson_unit_for(path, root):
+    """«الوحدة الثانية» لمسار درس، من بطاقات الرئيسة."""
+    for entry in published_lesson_catalog(root):
+        if entry["href"] == path:
+            return entry["unit"]
+    return ""
+
+
 def lesson_ordinal_for(path, root):
     """«الدرس الثاني» لمسار درس، من ترتيبه داخل وحدته في المنشور."""
     for entry in published_lesson_catalog(root):
@@ -452,6 +460,14 @@ def build_lesson_strip(path, root):
 
     def step(entry, relation, arrow):
         if entry is None:
+            # الدرس الأول: السهم الخلفي ليس زرًا ميتًا بل طريق إلى الرئيسة،
+            # رابط حقيقي rel="up" يتبعه الزاحف ويخرج به القارئ من أعلى الدرس.
+            if relation == "prev":
+                return (
+                    '<a class="lesson-switch-step" rel="up" data-lesson-up href="/" '
+                    'aria-label="الصفحة الرئيسية"><span aria-hidden="true" dir="ltr">%s</span></a>'
+                    % arrow
+                )
             return (
                 '<span class="lesson-switch-step" aria-hidden="true" data-lesson-%s>'
                 '<span dir="ltr">%s</span></span>' % (relation, arrow)
@@ -551,10 +567,22 @@ def build_html(config, manifest):
     audio_dir = Path(REPO_ROOT) / "audio" / path.strip("/")
     audio_base = ("/audio" + path) if (audio_dir / "manifest.json").is_file() else ""
     tmpl = tmpl.replace("{{AUDIO_BASE}}", html_escape(audio_base, quote=True))
+    # ورقة الأنماط تُخزَّن أربع ساعات والصفحة عشر دقائق، فبلا بصمة يعود قارئ
+    # إلى صفحة جديدة بأنماط قديمة. البصمة تتغيّر وحدها مع كل تعديل للورقة.
+    css_path = Path(REPO_ROOT) / "assets" / "css" / "parmaga.css"
+    css_version = hashlib.sha256(css_path.read_bytes()).hexdigest()[:8] if css_path.is_file() else ""
+    tmpl = tmpl.replace("{{CSS_VERSION}}", css_version)
+    # «الدرس الأول» وحده يتكرّر في أربع وحدات، فالوصف يقول الوحدة أيضًا.
+    unit = lesson_unit_for(path, REPO_ROOT)
+    subject = ("%s من %s" % (ordinal, unit)) if unit else ordinal
+    # اسم المادة والصف من الإعداد نفسه لا من نصّ مكتوب هنا: courseLabelAr هو
+    # «البرمجة والذكاء الاصطناعي، ثانية بكالوريا»، ومنه يُشتق عنوان الصف وحده.
+    course_label = config.get("courseLabelAr") or ""
+    grade_label = course_label.split("\u060C")[-1].strip() if course_label else ""
     meta_description = (
-        "%s من مادة البرمجة والذكاء الاصطناعي للبكالوريا: %s، "
-        "في %d صفحة مع النص الكامل بالعربية والإنجليزية."
-        % (ordinal, config["displayTitleAr"], config["declaredPageCount"])
+        "%s \u2014 %s: %s، في %d صفحة مع النص الكامل بالعربية والإنجليزية."
+        % (subject, course_label or config["displayTitleAr"],
+           config["displayTitleAr"], config["declaredPageCount"])
     )
     permanent_url = "https://parmaga.com/courses/%s/%s/%s/%s/" % (
         config["course"], config["term"], config["chapter"], config["lesson"])
@@ -566,6 +594,9 @@ def build_html(config, manifest):
     pages_list = "\n\n".join(blocks)
     html = tmpl
     html = html.replace("{{DISPLAY_TITLE_AR}}", html_escape(config["displayTitleAr"], quote=True))
+    # العنوان: اسم الدرس، ثم الصف من الإعداد إن وُجد، ثم اسم الموقع.
+    page_title = config["displayTitleAr"] + ((" | " + grade_label) if grade_label else "") + " | Parmaga"
+    html = html.replace("{{PAGE_TITLE}}", html_escape(page_title, quote=True))
     html = html.replace("{{META_DESCRIPTION}}", html_escape(meta_description, quote=True))
     html = html.replace("{{PERMANENT_URL}}", permanent_url)
     html = html.replace("{{DISPLAY_NUMBER}}", config["displayNumber"])

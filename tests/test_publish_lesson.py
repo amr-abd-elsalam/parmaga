@@ -302,12 +302,17 @@ class PublishedNavigationTests(unittest.TestCase):
                 self.assertEqual(parsed.footers, 0, "the footer is gone")
                 next_links = [link for rel, link in parsed.links if rel == "next"]
                 prev_links = [link for rel, link in parsed.links if rel == "prev"]
+                up_links = [link for rel, link in parsed.links if rel == "up"]
                 home_links = [link for rel, link in parsed.links if link == "/"]
                 expected_next = [published[index + 1]] if index + 1 < len(published) else []
                 expected_prev = [published[index - 1]] if index > 0 else []
                 self.assertEqual(next_links, expected_next)
                 self.assertEqual(prev_links, expected_prev)
-                self.assertEqual(home_links, ["/"])
+                # الدرس الأول: السهم الخلفي رابط rel="up" إلى الرئيسة، فلا زر
+                # ميت في أوله. وما بعده: لا rel="up"، والسهم الخلفي كما هو.
+                self.assertEqual(up_links, ["/"] if index == 0 else [])
+                # رابط الرئيسة في اللوحة في كل درس، وفي الأول معه سهمه.
+                self.assertEqual(home_links, ["/", "/"] if index == 0 else ["/"])
 
     def test_published_arrows_match_the_current_published_order(self):
         """A page left un-rendered after a re-order keeps stale arrows."""
@@ -390,6 +395,11 @@ class AllNewLessonTests(unittest.TestCase):
         shutil.copytree(os.path.join(REPO_ROOT, assets), os.path.join(self.root, assets))
         for name in ("index.html", "sitemap.xml"):
             shutil.copy2(os.path.join(REPO_ROOT, name), os.path.join(self.root, name))
+        # The generated page carries the stylesheet's fingerprint, so the
+        # fixture repository needs the stylesheet to reproduce it byte for byte.
+        css_rel = os.path.join("assets", "css", "parmaga.css")
+        os.makedirs(os.path.join(self.root, os.path.dirname(css_rel)), exist_ok=True)
+        shutil.copy2(os.path.join(REPO_ROOT, css_rel), os.path.join(self.root, css_rel))
         for href in publish_lesson.published_lesson_paths(REPO_ROOT):
             rel = os.path.join(href[1:], "index.html")
             target = os.path.join(self.root, rel)
