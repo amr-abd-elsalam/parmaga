@@ -91,6 +91,26 @@
       check(document.activeElement === s.handle,
             'the collapse returns focus to the handle',
             'active=' + (document.activeElement ? document.activeElement.className : 'null'));
+
+      /* العودة إلى الرسم باللمس: اللمس لا ينقل التركيز، فالشريط يجب أن يُطوى
+         عند أول pointerdown على اللوحة، والتركيز يعود إلى المقبض. */
+      s.handle.click();
+      await wait(200);
+      s = state();
+      s.tools.querySelector('button').focus();
+      var canvas = document.querySelector('.pg-lesson-board-canvas');
+      canvas.dispatchEvent(new PointerEvent('pointerdown', {
+        pointerId: 1, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true,
+        clientX: 120, clientY: 500, button: 0
+      }));
+      await wait(300);
+      s = state();
+      check(s.handleShown && !s.toolsShown && s.expanded === 'false',
+            'the first pointerdown on the canvas collapses the rail',
+            'handle=' + s.handleShown + ' tools=' + s.toolsShown + ' aria-expanded=' + s.expanded);
+      check(document.activeElement === s.handle,
+            'the pointerdown collapse takes focus to the handle',
+            'active=' + (document.activeElement ? document.activeElement.className : 'null'));
       report();
     })().catch(function (err) {
       check(false, 'the scenario ran without throwing', String(err));

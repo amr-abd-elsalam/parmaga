@@ -483,6 +483,9 @@
     if (!canStartPointer(event)) {
     return;
     }
+    /* العودة إلى الرسم: أول لمسة على اللوحة تطوي الشريط وتعيد التركيز إلى
+       المقبض؛ اللمس لا ينقل التركيز بنفسه. */
+    if (railTools && !railTools.hidden) { setRail(false); }
     event.preventDefault();
     activePointerId = event.pointerId;
     activePointerType = event.pointerType;
@@ -649,8 +652,7 @@
      يُطوى إلى مقبض واحد عند الخمول ويُفتح باللمس؛ فلا يبقى فوق النص إلا زر
      واحد في الزاوية، ويبقى التصميم والحافة كما هما. */
   /* مؤقّت الطيّ لا يطوي الشريط تحت تركيز قارئ الشاشة: ما دام التركيز داخل
-     المجموعة يُعاد التسليح بدل الطيّ، فيبقى الشريط مفتوحًا حتى يخرج التركيز
-     (نقرة على اللوحة أو Tab إلى زر الإغلاق). */
+     المجموعة يُعاد التسليح بدل الطيّ. */
   function armRailTimer() {
     if (railTimer) { window.clearTimeout(railTimer); railTimer = null; }
     railTimer = window.setTimeout(function () {
