@@ -2075,6 +2075,109 @@ summary:focus-visible {
 .page-lesson .lesson-audio-status[hidden] { display: none; }
 /* END lesson-audio */
 
+/* شريط الدرس السفلي: صفّ تشغيل فوق صفّ أدوات، بعرض الشاشة، كما في النموذج. */
+@media screen {
+  .page-lesson .lesson-viewer-controls {
+    inset-inline: 0;
+    inset-block-end: 0;
+    padding: 5px 8px 8px;
+    background: var(--pg-paper);
+    border-block-start: 1px solid var(--pg-rule);
+  }
+
+  .page-lesson .viewer-bar {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    max-inline-size: none;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .page-lesson .viewer-centre { order: 2; display: inline-flex; }
+  .page-lesson .viewer-nav-end { order: 1; }
+  .page-lesson .viewer-nav-start { order: 3; }
+  .page-lesson .viewer-group { display: inline-flex; align-items: center; gap: 4px; }
+  .page-lesson .viewer-lang { display: inline-flex; align-items: center; gap: 4px; }
+
+  .page-lesson .viewer-bar-btn,
+  .page-lesson .viewer-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0 8px;
+    font: 600 16px var(--pg-font, Arial, Tahoma, sans-serif);
+    color: var(--pg-navy-800);
+    background: var(--pg-paper);
+    border: 1px solid var(--pg-rule);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  .page-lesson .viewer-primary {
+    min-inline-size: 48px;
+    min-block-size: 48px;
+    font-size: 18px;
+    color: #fff;
+    background: var(--pg-navy-800);
+    border-color: var(--pg-navy-800);
+    border-radius: 50%;
+  }
+
+  .page-lesson .viewer-bar-btn.viewer-count { padding-inline: 6px; font-variant-numeric: tabular-nums; }
+  .page-lesson .viewer-lang-btn[aria-pressed="true"] { background: var(--pg-navy-800); color: #fff; border-color: var(--pg-navy-800); }
+  .page-lesson .viewer-divider { inline-size: 1px; block-size: 24px; background: var(--pg-rule); }
+
+  .page-lesson .viewer-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-block-start: 4px;
+    direction: ltr;
+  }
+
+  .page-lesson .viewer-time { font: 600 12px var(--pg-font, Arial, Tahoma, sans-serif); color: var(--pg-navy-700); font-variant-numeric: tabular-nums; }
+
+  .page-lesson .viewer-track {
+    flex: 1;
+    block-size: 4px;
+    border-radius: 999px;
+    background: var(--pg-rule);
+    overflow: hidden;
+  }
+
+  .page-lesson .viewer-track-fill { display: block; block-size: 100%; inline-size: 0; background: var(--pg-navy-800); }
+
+  .page-lesson .viewer-sheet {
+    margin: auto;
+    max-inline-size: 420px;
+    inline-size: calc(100% - 32px);
+    padding: 14px;
+    border: 1px solid var(--pg-rule);
+    border-radius: 16px;
+    background: var(--pg-paper);
+    color: inherit;
+  }
+
+  .page-lesson .viewer-sheet::backdrop { background: rgb(16 24 40 / 45%); }
+  .page-lesson .viewer-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-block-end: 10px; }
+  .page-lesson .viewer-sheet-title { margin: 0; font-size: 17px; }
+  .page-lesson .viewer-sheet-close { min-inline-size: 44px; min-block-size: 44px; border: 1px solid var(--pg-rule); border-radius: 12px; background: var(--pg-paper); font-size: 16px; }
+  .page-lesson .viewer-sheet .viewer-btn { display: block; inline-size: 100%; margin-block-start: 8px; text-align: start; }
+  .page-lesson .viewer-sheet .viewer-select { inline-size: 100%; min-block-size: 44px; padding: 8px; font: 600 15px var(--pg-font, Arial, Tahoma, sans-serif); border: 1px solid var(--pg-rule); border-radius: 10px; background: #fff; color: inherit; }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+  .page-lesson .viewer-sheet { transition: none; animation: none; }
+}
+
 @media print {
   body {
     padding: var(--pg-space-0);

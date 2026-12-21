@@ -2354,7 +2354,16 @@
       var panel = panelFor(keys[i]);
       var btn = buttonFor(keys[i]);
       var open = (state.openPanel === keys[i]);
-      if (panel) { panel.hidden = !open; }
+      if (panel) {
+        /* اللوحة صارت <dialog>: الظهور بـshowModal والطيّ بـclose، والحالة
+           تبقى في state.openPanel وحدها. */
+        if (panel.tagName === 'DIALOG') {
+          if (open && !panel.open) { try { panel.showModal(); } catch (err) { reportSoft(err); } }
+          else if (!open && panel.open) { try { panel.close(); } catch (err) { reportSoft(err); } }
+        } else {
+          panel.hidden = !open;
+        }
+      }
       if (btn) { btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
     }
     /* خطاف تنسيقي مشتق من مصدر الحالة نفسه، لا حالة ثانية ولا مزامنة. */
@@ -2432,6 +2441,8 @@
     if (el.prev) { el.prev.disabled = state.current <= 1; }
     if (el.next) { el.next.disabled = state.current >= state.pages.length; }
     if (el.jump) { el.jump.value = String(state.current); }
+    if (el.count) { el.count.textContent = state.current + ' / ' + state.pages.length; }
+    if (el.track) { el.track.setAttribute('aria-valuetext', state.current + ' / ' + state.pages.length); }
     var canAnimate = interactive && state.mounted && !!activePlan && !loading;
     /* ADR-0012 §10: التعطيل عند طرفي القائمة المغلقة بحالة معلنة. */
     if (el.slower) { el.slower.disabled = state.speedIndex <= 0; }
@@ -2881,6 +2892,15 @@
       el.panelMotion = controls.querySelector('[data-viewer-panel="motion"]');
       el.fabNav = controls.querySelector('[data-viewer-disclosure="nav"]');
       el.fabMotion = controls.querySelector('[data-viewer-disclosure="motion"]');
+      /* عناصر الشريط الجديد: كلها اختيارية، فغيابها لا يعطّل العارض. */
+      el.primary = controls.querySelector('[data-viewer-primary]');
+      el.count = controls.querySelector('[data-viewer-count]');
+      el.cur = controls.querySelector('[data-viewer-cur]');
+      el.total = controls.querySelector('[data-viewer-total]');
+      el.fill = controls.querySelector('[data-viewer-fill]');
+      el.track = controls.querySelector('[data-viewer-track]');
+      el.langBtns = controls.querySelectorAll('[data-viewer-lang]');
+      el.closeBtns = controls.querySelectorAll('[data-viewer-close]');
 
       if (!el.status || !el.prev || !el.next || !el.jump || !el.play ||
           !el.mode || !el.replay || !el.skip || !el.slower || !el.faster ||
@@ -2934,6 +2954,31 @@
       el.penToggle.addEventListener('click', onPenToggle);
       el.fabNav.addEventListener('click', function () { onDisclosureClick('nav'); });
       el.fabMotion.addEventListener('click', function () { onDisclosureClick('motion'); });
+      if (el.primary) { el.primary.addEventListener('click', onPlayPause); }
+      for (var ci = 0; ci < el.closeBtns.length; ci += 1) {
+        el.closeBtns[ci].addEventListener('click', function () { setOpenPanel(null); });
+      }
+      /* أزرار اللغة في الشريط تقود شرح الصوت نفسه: تنقر زر الشرح المطابق إن
+         وُجد، وتُعطَّل إن لم يكن للدرس شرح مسجّل. */
+      for (var li = 0; li < el.langBtns.length; li += 1) {
+        el.langBtns[li].addEventListener('click', function (evt) {
+          var want = evt.currentTarget.getAttribute('data-viewer-lang');
+          var target = document.querySelector('[data-audio-lang="' + want + '"]');
+          if (!target) { return; }
+          target.click();
+          for (var k = 0; k < el.langBtns.length; k += 1) {
+            el.langBtns[k].setAttribute('aria-pressed', el.langBtns[k].getAttribute('data-viewer-lang') === want ? 'true' : 'false');
+          }
+        });
+      }
+      /* نقرة الخلفية تطوي الورقة: هدفها عنصر الـdialog نفسه. */
+      ['nav', 'motion'].forEach(function (key) {
+        var panel = panelFor(key);
+        if (panel && panel.tagName === 'DIALOG') {
+          panel.addEventListener('click', function (evt) { if (evt.target === panel) { setOpenPanel(null); } });
+          panel.addEventListener('cancel', function () { setOpenPanel(null); });
+        }
+      });
       controls.addEventListener('keydown', onControlsKeydown);
       controls.addEventListener('focusin', function (evt) { state.lastFocus = evt.target; });
       /* ADR-0012 §8: مصادر إعادة الضبط محصورة في click وتنشيط زر وkeydown
