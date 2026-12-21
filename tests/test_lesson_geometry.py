@@ -79,39 +79,27 @@ class LessonGeometryTests(unittest.TestCase):
             )
         return json.loads(match.group(1))
 
-    def test_narration_bar_covers_no_part_of_the_button(self):
-        with_bar = self.payload()["withBar"]
-        self.assertFalse(with_bar["barHidden"], "narration bar did not render")
-        self.assertGreater(with_bar["bar"]["h"], 0, "narration bar has no height")
+    def test_button_clears_the_fixed_bars_at_the_foot(self):
+        """الزر لا يتقاطع مع شريط الأدوات ولا مع أي شريط ثابت آخر فوقه."""
+        state = self.payload()["state"]
         self.assertEqual(
-            with_bar["overlapBar"],
+            state["overlapChrome"],
             0,
-            "button %r intersects narration bar %r by %d px²"
-            % (with_bar["button"], with_bar["bar"], with_bar["overlapBar"]),
+            "button %r intersects the viewer controls %r by %d px²"
+            % (state["button"], state["chrome"], state["overlapChrome"]),
         )
-
-    def test_button_clears_the_viewer_controls(self):
-        for name in ("withBar", "withoutBar"):
-            state = self.payload()[name]
-            with self.subTest(state=name):
-                self.assertEqual(
-                    state["overlapChrome"],
-                    0,
-                    "button %r intersects viewer controls %r by %d px²"
-                    % (state["button"], state["chrome"], state["overlapChrome"]),
-                )
-
-    def test_button_stays_inside_the_viewport(self):
-        for name in ("withBar", "withoutBar"):
-            state = self.payload()[name]
-            with self.subTest(state=name):
-                button = state["button"]
-                self.assertGreaterEqual(button["y"], 0, "button above the viewport: %r" % button)
-                self.assertLessEqual(
-                    button["y"] + button["h"],
-                    state["viewport"]["h"],
-                    "button below the viewport: %r in %r" % (button, state["viewport"]),
-                )
+        self.assertEqual(
+            state["overlapBar"],
+            0,
+            "button %r intersects a fixed bar %r by %d px²"
+            % (state["button"], state["bar"], state["overlapBar"]),
+        )
+        self.assertGreaterEqual(state["button"]["y"], 0, "button above the viewport: %r" % state["button"])
+        self.assertLessEqual(
+            state["button"]["y"] + state["button"]["h"],
+            state["viewport"]["h"],
+            "button below the viewport: %r in %r" % (state["button"], state["viewport"]),
+        )
 
 
 if __name__ == "__main__":

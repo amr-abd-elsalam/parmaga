@@ -2091,7 +2091,11 @@ summary:focus-visible {
 
 /* شريط الدرس السفلي: صفّ تشغيل فوق صفّ أدوات، بعرض الشاشة، كما في النموذج. */
 @media screen {
+  .page-lesson { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
   .page-lesson .lesson-viewer-controls {
+    position: fixed;
+    z-index: 30;
     inset-inline: 0;
     inset-block-end: 0;
     padding: 5px 8px 8px;
@@ -2099,9 +2103,14 @@ summary:focus-visible {
     border-block-start: 1px solid var(--pg-rule);
   }
 
+  /* محرّك الشرح يبقى، وشريطه الخاص يخرج: الشريط السفلي هو الواجهة. */
+  .page-lesson .lesson-audio { display: none; }
+
   .page-lesson .viewer-bar {
     position: static;
     display: flex;
+    flex-wrap: nowrap;
+    min-inline-size: 0;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
@@ -2124,11 +2133,12 @@ summary:focus-visible {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-inline-size: 44px;
+    flex: 0 1 auto;
+    min-inline-size: 38px;
     min-block-size: 44px;
-    padding: 0 8px;
+    padding: 0 6px;
     font: 600 16px var(--pg-font, Arial, Tahoma, sans-serif);
-    color: var(--pg-navy-800);
+    color: var(--pg-navy-900);
     background: var(--pg-paper);
     border: 1px solid var(--pg-rule);
     border-radius: 12px;
@@ -2136,17 +2146,18 @@ summary:focus-visible {
   }
 
   .page-lesson .viewer-primary {
-    min-inline-size: 48px;
-    min-block-size: 48px;
+    flex: 0 0 auto;
+    min-inline-size: 46px;
+    min-block-size: 46px;
     font-size: 18px;
     color: #fff;
-    background: var(--pg-navy-800);
-    border-color: var(--pg-navy-800);
+    background: var(--pg-navy-900);
+    border-color: var(--pg-navy-900);
     border-radius: 50%;
   }
 
-  .page-lesson .viewer-bar-btn.viewer-count { min-inline-size: 64px; padding-inline: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .page-lesson .viewer-lang-btn[aria-pressed="true"] { background: var(--pg-navy-800); color: #fff; border-color: var(--pg-navy-800); }
+  .page-lesson .viewer-bar-btn.viewer-count { min-inline-size: 52px; padding-inline: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .page-lesson .viewer-lang-btn[aria-pressed="true"] { background: var(--pg-navy-900); color: #fff; border-color: var(--pg-navy-900); }
   .page-lesson .viewer-divider { inline-size: 1px; block-size: 24px; background: var(--pg-rule); }
 
   .page-lesson .viewer-progress {
@@ -2167,7 +2178,7 @@ summary:focus-visible {
     overflow: hidden;
   }
 
-  .page-lesson .viewer-track-fill { display: block; block-size: 100%; inline-size: 0; background: var(--pg-navy-800); }
+  .page-lesson .viewer-track-fill { display: block; block-size: 100%; inline-size: 0; background: var(--pg-navy-900); }
 
   .page-lesson .viewer-sheet {
     margin: auto;
@@ -2184,7 +2195,30 @@ summary:focus-visible {
   .page-lesson .viewer-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-block-end: 10px; }
   .page-lesson .viewer-sheet-title { margin: 0; font-size: 17px; }
   .page-lesson .viewer-sheet-close { min-inline-size: 44px; min-block-size: 44px; border: 1px solid var(--pg-rule); border-radius: 12px; background: var(--pg-paper); font-size: 16px; }
-  .page-lesson .viewer-sheet .viewer-btn { display: block; inline-size: 100%; margin-block-start: 8px; text-align: start; }
+  .page-lesson .viewer-sheet .viewer-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 64px;
+    margin-block-start: 8px;
+    font: 600 15px var(--pg-font, Arial, Tahoma, sans-serif);
+    text-align: center;
+    border: 1px solid var(--pg-rule);
+    border-radius: 14px;
+    background: #fff;
+  }
+
+  /* شبكة بلاطات كما في النموذج: عمودان، و«بورد» و«إخفاء القلم» في الصف الأخير. */
+  .page-lesson .viewer-sheet:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .page-lesson .viewer-sheet > .viewer-sheet-head,
+  .page-lesson .viewer-sheet > .viewer-sheet-row,
+  .page-lesson .viewer-sheet > .viewer-speed,
+  .page-lesson .viewer-sheet > .viewer-btn:not(.viewer-tile) { grid-column: 1 / -1; }
   .page-lesson .viewer-sheet .viewer-select { inline-size: 100%; min-block-size: 44px; padding: 8px; font: 600 15px var(--pg-font, Arial, Tahoma, sans-serif); border: 1px solid var(--pg-rule); border-radius: 10px; background: #fff; color: inherit; }
 }
 

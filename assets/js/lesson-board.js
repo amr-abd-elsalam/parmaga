@@ -663,7 +663,9 @@
     var computedStyle;
     root = document.createElement('div');
     root.className = 'pg-lesson-board-root';
-    openButton = makeButton(
+    /* زر داخل الشريط إن وُجد، وإلا الزر العائم كما كان. */
+    var externalOpen = document.querySelector('[data-board-open]');
+    openButton = externalOpen || makeButton(
     'BD',
     'فتح البورد',
     'pg-lesson-board-open pg-lesson-board-button'
@@ -746,7 +748,7 @@
     dialog.appendChild(scroller);
     dialog.appendChild(toolbar);
     dialog.appendChild(status);
-    root.appendChild(openButton);
+    if (!externalOpen) { root.appendChild(openButton); }
     root.appendChild(dialog);
     computedStyle = window.getComputedStyle(document.documentElement);
     navyColor = computedStyle.getPropertyValue('--pg-navy-700').trim();

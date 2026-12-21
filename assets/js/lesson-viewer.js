@@ -2949,7 +2949,46 @@
       el.penToggle.addEventListener('click', onPenToggle);
       el.fabNav.addEventListener('click', function () { onDisclosureClick('nav'); });
       el.fabMotion.addEventListener('click', function () { onDisclosureClick('motion'); });
-      if (el.primary) { el.primary.addEventListener('click', onPlayPause); }
+      /* الشريط يقود محرّك الشرح المسجّل إن وُجد: زر واحد للتشغيل، وصفّ
+         التشغيل يقرأ من عنصر الصوت نفسه. وبلا شرح يبقى زر الحركة كما كان. */
+      /* عنصر الصوت يُنشأ بعد جلب الفهرس، فيُقرأ عند كل استخدام لا مرة واحدة. */
+      function currentAudio() { return document.querySelector('[data-lesson-audio-el]'); }
+      function clockText(seconds) {
+        if (!isFinite(seconds) || seconds < 0) { seconds = 0; }
+        var total = Math.round(seconds);
+        var m = Math.floor(total / 60);
+        var s = total % 60;
+        return (m < 10 ? '0' + m : String(m)) + ':' + (s < 10 ? '0' + s : String(s));
+      }
+      function syncAudio() {
+        var audioEl = currentAudio();
+        if (!audioEl) { return; }
+        var duration = isFinite(audioEl.duration) ? audioEl.duration : 0;
+        var now = audioEl.currentTime || 0;
+        var pct = duration > 0 ? Math.min(Math.max(now / duration, 0), 1) : 0;
+        if (el.cur) { el.cur.textContent = clockText(now); }
+        if (el.total) { el.total.textContent = clockText(duration); }
+        if (el.track) { el.track.setAttribute('aria-valuenow', String(Math.round(pct * 100))); }
+        if (el.fill) { el.fill.style.inlineSize = (pct * 100).toFixed(1) + '%'; }
+        if (el.primary) {
+          el.primary.setAttribute('aria-label', audioEl.paused ? 'تشغيل العرض' : 'إيقاف مؤقت');
+        }
+      }
+      if (el.primary) {
+        el.primary.addEventListener('click', function () {
+          var audioEl = currentAudio();
+          if (!audioEl) { onPlayPause(); return; }
+          if (audioEl.paused) {
+            var attempt = audioEl.play();
+            if (attempt && attempt.catch) { attempt.catch(function () { /* لا صوت */ }); }
+          } else {
+            audioEl.pause();
+          }
+        });
+      }
+      /* مزامنة دورية رخيصة: عنصر الصوت يظهر متأخرًا ولا حدث يعلن ظهوره. */
+      window.setInterval(syncAudio, 250);
+      syncAudio();
       for (var ci = 0; ci < el.closeBtns.length; ci += 1) {
         el.closeBtns[ci].addEventListener('click', function () { setOpenPanel(null); });
       }

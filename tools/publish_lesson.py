@@ -564,8 +564,13 @@ def build_html(config, manifest):
     # النسبي إليها لا يصل إلى /audio. ولا يُعلن المسار إلا إذا كان للدرس شرح
     # مسجل فعلًا (مجلد ومَنِفست)، فلا تطلب الصفحة ملفًا غير موجود ولا يظهر شريط
     # فارغ على درس بلا شرح.
-    audio_dir = Path(REPO_ROOT) / "audio" / path.strip("/")
-    audio_base = ("/audio" + path) if (audio_dir / "manifest.json").is_file() else ""
+    # مقاطع الشرح تعيش مع أصول الدرس نفسها، فالمسار يبقى تحت /assets/ ولا
+    # يخرج إلى جذر الموقع. ولا يُعلن المسار إلا إذا كان للدرس شرح مسجّل.
+    lesson_rel = path.strip("/")
+    if lesson_rel.startswith("courses/"):
+        lesson_rel = lesson_rel[len("courses/"):]
+    audio_dir = Path(REPO_ROOT) / "assets" / "lessons" / lesson_rel / "audio"
+    audio_base = ("/assets/lessons/" + lesson_rel + "/audio/") if (audio_dir / "manifest.json").is_file() else ""
     tmpl = tmpl.replace("{{AUDIO_BASE}}", html_escape(audio_base, quote=True))
     # ورقة الأنماط تُخزَّن أربع ساعات والصفحة عشر دقائق، فبلا بصمة يعود قارئ
     # إلى صفحة جديدة بأنماط قديمة. البصمة تتغيّر وحدها مع كل تعديل للورقة.
