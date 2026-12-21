@@ -39,6 +39,7 @@
   var closeButton = null;
   var railHandle = null;
   var railTools = null;
+  var toolbar = null;
   var railTimer = null;
   var status = null;
   var undoStack = [];
@@ -356,9 +357,11 @@
     });
   }
   function scheduleResize() {
-    if (!resizeRequest) {
-    resizeRequest = window.requestAnimationFrame(resizeCanvas);
-    }
+    if (resizeRequest) { return; }
+    resizeRequest = window.requestAnimationFrame(function () {
+    resizeCanvas();
+    reserveBarSpace();
+    });
   }
   function pressureIsUseful(event) {
     return (
@@ -632,8 +635,11 @@
     }
     pageScrollX = window.scrollX;
     pageScrollY = window.scrollY;
-    dialog.showModal();
+    /* غير نمطية بقصد: النمطية تجعل الشريط ظاهرًا ومعطّلًا. */
+    dialog.show();
+    setPageInert(true);
     setRail(false);
+    reserveBarSpace();
     window.scrollTo(pageScrollX, pageScrollY);
     window.requestAnimationFrame(function () {
     resizeCanvas();
@@ -647,6 +653,53 @@
     savedScrollTop = scroller.scrollTop;
     dialog.close();
     }
+  }
+
+  /* ما تحت الحبر خامل: لا تركيز ولا لمس لرابط خلف اللوحة. */
+  function setPageInert(on) {
+    var nodes = [];
+    var main = document.querySelector('main');
+    var index;
+    var child;
+    if (main) {
+    for (index = 0; index < main.children.length; index += 1) {
+      child = main.children[index];
+      if (child === controls || child === root) { continue; }
+      nodes.push(child);
+    }
+    }
+    for (index = 0; index < document.body.children.length; index += 1) {
+    child = document.body.children[index];
+    if (child === main) { continue; }
+    nodes.push(child);
+    }
+    for (index = 0; index < nodes.length; index += 1) {
+    if (on) { nodes[index].setAttribute('inert', ''); }
+    else { nodes[index].removeAttribute('inert'); }
+    }
+  }
+
+  /* زر الإغلاق يقف على حافة الشريط نفسها فيجلس فوق زر اللغة. يُقاس التداخل
+     ويُحجز ارتفاع الشريط أسفل العمود عنده وحده. */
+  function closeHitsBar() {
+    var box = closeButton.getBoundingClientRect();
+    var tiles = controls.querySelectorAll('.viewer-bar-btn, .viewer-primary');
+    var i;
+    var rect;
+    for (i = 0; i < tiles.length; i += 1) {
+    rect = tiles[i].getBoundingClientRect();
+    if (box.left < rect.right && box.right > rect.left &&
+        box.top < rect.bottom && box.bottom > rect.top) { return true; }
+    }
+    return false;
+  }
+
+  function reserveBarSpace() {
+    if (!toolbar || !closeButton || !controls) { return; }
+    toolbar.style.insetBlockEnd = '';
+    if (!closeHitsBar()) { return; }
+    toolbar.style.insetBlockEnd =
+    (Math.round(window.innerHeight - controls.getBoundingClientRect().top) + 8) + 'px';
   }
   /* الشريط يقف على الحافة التي يقرأ منها الطالب، فيغطي أول حروف كل سطر.
      يُطوى إلى مقبض واحد عند الخمول ويُفتح باللمس؛ فلا يبقى فوق النص إلا زر
@@ -681,7 +734,15 @@
     event.preventDefault();
     closeBoard();
   }
+
+  /* الحوار غير النمطي لا يطلق cancel، فالإغلاق بمفتاح Escape صريح. */
+  function onBoardKeydown(event) {
+    if (event.key !== 'Escape' || !dialog.open) { return; }
+    event.preventDefault();
+    closeBoard();
+  }
   function onDialogClose() {
+    setPageInert(false);
     if (activePointerId !== null) {
     finishActiveStroke(false);
     }
@@ -714,7 +775,6 @@
   }
   function buildInterface() {
     var title;
-    var toolbar;
     var computedStyle;
     root = document.createElement('div');
     root.className = 'pg-lesson-board-root';
@@ -728,7 +788,6 @@
     openButton.setAttribute('aria-haspopup', 'dialog');
     dialog = document.createElement('dialog');
     dialog.className = 'pg-lesson-board-dialog';
-    dialog.setAttribute('aria-modal', 'true');
     dialog.setAttribute('aria-labelledby', 'pg-lesson-board-title');
     title = document.createElement('h2');
     title.id = 'pg-lesson-board-title';
@@ -823,6 +882,7 @@
   }
   function bindEvents() {
     openButton.addEventListener('click', openBoard);
+    document.addEventListener('keydown', onBoardKeydown);
     closeButton.addEventListener('click', closeBoard);
     drawButton.addEventListener('click', function () {
     setMode('draw', navyColor);

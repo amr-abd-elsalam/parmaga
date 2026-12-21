@@ -8,10 +8,13 @@
 <body class="page-lesson">
 <main>
   <div class="lesson-viewer-controls">
-    <button type="button" data-viewer-mode aria-label="تشغيل العرض التفاعلي">mode</button>
-    <button type="button" data-viewer-play aria-label="تشغيل العرض">play</button>
-    <button type="button" data-viewer-lang aria-label="العربية">ع</button>
-    <button type="button" data-board-open aria-label="فتح البورد">BD</button>
+    <div class="viewer-bar" role="toolbar" aria-label="أدوات عرض الدرس">
+      <span class="viewer-centre"><button type="button" class="viewer-primary" data-viewer-play aria-label="تشغيل العرض"><span class="viewer-icon" aria-hidden="true">▶</span></button></span>
+      <span class="viewer-group viewer-nav-start" role="group" aria-label="لغة الشرح والتنقل"><button type="button" class="viewer-bar-btn viewer-lang-btn" data-viewer-lang="ar" aria-label="العربية">ع</button></span>
+      <span class="viewer-group viewer-nav-end" role="group" aria-label="التنقل بين الصفحات"><button type="button" class="viewer-bar-btn viewer-count" data-viewer-disclosure="nav" aria-label="اختيار الصفحة"><span data-viewer-count>1</span> <span aria-hidden="true">▾</span></button><button type="button" class="viewer-bar-btn" data-viewer-disclosure="motion" aria-label="المزيد">⋯</button><button type="button" class="viewer-bar-btn" data-viewer-next aria-label="الصفحة التالية"><span aria-hidden="true">&#8594;</span></button></span>
+    </div>
+    <button type="button" class="viewer-btn" data-viewer-mode aria-label="تشغيل العرض التفاعلي">تشغيل العرض التفاعلي لهذه الصفحة</button>
+    <button type="button" class="viewer-btn" data-board-open aria-label="فتح البورد">بورد</button>
   </div>
 </main>
 <pre id="selfcheck">RUNNING</pre>
@@ -111,6 +114,34 @@
       check(document.activeElement === s.handle,
             'the pointerdown collapse takes focus to the handle',
             'active=' + (document.activeElement ? document.activeElement.className : 'null'));
+
+      /* الشريط حي مع اللوحة مفتوحة: نقطة اللمس على زر التشغيل تصل إليه لا
+         إلى قماش اللوحة. */
+      var controls = document.querySelector('.lesson-viewer-controls');
+      var play = controls.querySelector('[data-viewer-play]');
+      var pr = play.getBoundingClientRect();
+      var hitPlay = document.elementFromPoint(Math.round(pr.left + pr.width / 2), Math.round(pr.top + pr.height / 2));
+      check(!!hitPlay && controls.contains(hitPlay),
+            'the bar stays reachable while the board is open',
+            'hit=' + (hitPlay ? hitPlay.tagName + '.' + String(hitPlay.className).slice(0, 24) : 'null'));
+
+      /* زر إغلاق اللوحة لا يجلس فوق أزرار الشريط. */
+      var closeBtn = document.querySelector('.pg-lesson-board-close');
+      var cr = closeBtn.getBoundingClientRect();
+      var barBtns = Array.prototype.slice.call(controls.querySelectorAll('.viewer-bar-btn, .viewer-primary'));
+      var clash = barBtns.filter(function (b) {
+        var r = b.getBoundingClientRect();
+        var ox = Math.max(0, Math.min(cr.right, r.right) - Math.max(cr.left, r.left));
+        var oy = Math.max(0, Math.min(cr.bottom, r.bottom) - Math.max(cr.top, r.top));
+        return ox * oy > 0;
+      }).map(function (b) { return b.getAttribute('aria-label') || b.textContent.trim(); });
+      check(clash.length === 0, 'the board close button clears the bar', 'clashing=' + clash.join(','));
+
+      /* Escape يغلق اللوحة غير النمطية. */
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await wait(300);
+      check(!document.querySelector('.pg-lesson-board-dialog').open,
+            'Escape closes the board', 'open=' + document.querySelector('.pg-lesson-board-dialog').open);
       report();
     })().catch(function (err) {
       check(false, 'the scenario ran without throwing', String(err));
