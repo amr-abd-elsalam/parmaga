@@ -390,6 +390,11 @@ class AllNewLessonTests(unittest.TestCase):
         shutil.copytree(os.path.join(REPO_ROOT, assets), os.path.join(self.root, assets))
         for name in ("index.html", "sitemap.xml"):
             shutil.copy2(os.path.join(REPO_ROOT, name), os.path.join(self.root, name))
+        # The generated page carries the stylesheet's fingerprint, so the
+        # fixture repository needs the stylesheet to reproduce it byte for byte.
+        css_rel = os.path.join("assets", "css", "parmaga.css")
+        os.makedirs(os.path.join(self.root, os.path.dirname(css_rel)), exist_ok=True)
+        shutil.copy2(os.path.join(REPO_ROOT, css_rel), os.path.join(self.root, css_rel))
         for href in publish_lesson.published_lesson_paths(REPO_ROOT):
             rel = os.path.join(href[1:], "index.html")
             target = os.path.join(self.root, rel)
