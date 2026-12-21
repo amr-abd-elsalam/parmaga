@@ -3840,6 +3840,9 @@
      الكامل الإلزامي بترتيبه. وهي idempotent: تُستدعى أكثر من مرة بلا خطأ
      وبلا أثر جانبي مختلف، وبلا اعتماد على وجود عقدة أو مؤقت أو طلب. */
   function returnToFull(message) {
+    /* من كان يحمل التركيز قبل الخروج: زر الرجوع أسفل الصفحة يختفي
+       بخروج الوضع، فلا يُترك التركيز على body. */
+    var focusOrigin = document.activeElement;
     bumpGeneration();                          /* 1  إبطال الجيل */
     abortFetch();                              /* 2  AbortController.abort */
     clearAllTimers();                          /* 3  مؤقتات الحركة كلها */
@@ -3880,12 +3883,30 @@
     followLock = true;
     restoreTo(state.current);
     window.setTimeout(function () { followLock = false; }, 250);
+    /* تركيز الكيبورد لا يسقط إلى body: من خرج بزره يعود إلى عنوان
+       الصفحة التي كان عليها، فيكمل Tab من موضعه. */
+    if (focusOrigin && el.returnBlock && el.returnBlock.contains(focusOrigin)) {
+      var heading = document.querySelector('.lesson-page[data-current] h2') ||
+        document.querySelector('.page-lesson h1');
+      if (heading) {
+        if (!heading.hasAttribute('tabindex')) { heading.setAttribute('tabindex', '-1'); }
+        try { heading.focus({ preventScroll: true }); } catch (err) { reportSoft(err); }
+      }
+    }
   }
 
   function onToggleMode() {
     /* Unlock AudioContext synchronously from the user gesture (Chrome requirement). */
     if (!NARRATION_MODE) { try { Sound.unlock(); } catch (err) { reportSoft(err); } }
     if (state.phase === 'FULL') { enterInteractive(); return; }
+    returnToFull(null);
+  }
+
+  /* زر أسفل الصفحة المفردة يقول فعلًا واحدًا: الرجوع إلى القراءة. لا
+     يُمرّ بـonToggleMode الذي يدخل العرض لو اختلفت الحالتان. */
+  function onReturnReading() {
+    if (!NARRATION_MODE) { try { Sound.unlock(); } catch (err) { reportSoft(err); } }
+    if (state.phase === 'FULL') { return; }
     returnToFull(null);
   }
 
@@ -4482,7 +4503,7 @@
       });
       el.play.addEventListener('click', onPlayPause);
       el.mode.addEventListener('click', onToggleMode);
-      if (el.returnReading) { el.returnReading.addEventListener('click', onToggleMode); }
+      if (el.returnReading) { el.returnReading.addEventListener('click', onReturnReading); }
       el.replay.addEventListener('click', onReplay);
       el.skip.addEventListener('click', onSkip);
       for (var rb = 0; rb < el.rates.length; rb += 1) {

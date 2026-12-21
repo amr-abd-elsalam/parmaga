@@ -2594,11 +2594,13 @@ summary:focus-visible {
    ارتفاع ثابت يسع سطرين في كل عرض يجعل ارتفاع الشيت لا يعتمد على الحالة
    ولا على عدد أسطر اللفظ. */
 .page-lesson #viewer-panel-nav [data-viewer-mode] {
-  min-block-size: 62px;
+  /* الارتفاع يسع سطرين بمقياس الخط نفسه لا برقم مقيس مرة واحدة:
+     اللفظان يتبادلان بين الحالتين، وارتفاع اللوحة لا يتبدّل معهما. */
+  line-height: 1.35;
+  min-block-size: calc(2.7em + 2 * var(--pg-space-2));
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  text-align: center;
 }
 
 .page-lesson #viewer-panel-nav .viewer-picker__list {
@@ -2719,7 +2721,6 @@ summary:focus-visible {
   pointer-events: auto;
 }
 .page-lesson .lesson-return-btn {
-  min-block-size: var(--pg-touch-target);
   min-inline-size: var(--pg-touch-target);
   padding-inline: var(--pg-space-6);
 }

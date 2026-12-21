@@ -567,7 +567,7 @@ class TestSpeedContract(SourceTestCase):
         self.assertIn('data-viewer-return-reading', self.html)
         self.assertIn('class="lesson-return" data-viewer-return>', self.template)
         self.assertIn(
-            "el.returnReading.addEventListener('click', onToggleMode);", self.js
+            "el.returnReading.addEventListener('click', onReturnReading);", self.js
         )
         self.assertIn(".page-lesson .lesson-return { display: none; }", self.css)
         self.assertIn('[data-viewer-stage="on"] .lesson-return', self.css)
