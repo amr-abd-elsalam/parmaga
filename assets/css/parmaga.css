@@ -2246,6 +2246,15 @@ summary:focus-visible {
   }
   .page-lesson .viewer-sheet .viewer-speed { grid-column: 1 / -1; justify-content: center; }
 
+  /* الورقة تطفو فوق الشريط ولا تكبّر صندوقه: الصفّان يبقيان في مكانهما. */
+  .page-lesson .lesson-viewer-controls .viewer-sheet:not([hidden]) {
+    position: fixed;
+    inset-inline: 12px;
+    inset-block-end: calc(96px + env(safe-area-inset-bottom, 0px));
+    max-block-size: calc(100vh - 160px);
+    overflow: auto;
+  }
+
   .page-lesson .lesson-viewer-controls .viewer-sheet:not([hidden]) {
     display: grid;
     grid-template-columns: 1fr 1fr;
