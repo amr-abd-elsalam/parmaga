@@ -3827,9 +3827,11 @@
   }
 
   function markJumpCurrent() {
-    var total = (state.pages && state.pages.length) ? state.pages.length : 0;
+    /* الحبّة تعرض رقم الصفحة وحده: العدد الكلي مكتوب في سطر الحالة، وتكراره
+       هنا يجعل الحبّة أعرض من الرقم الذي تعنيه. قرار المالك، تباعد مقصود عن
+       النموذج المرجعي. */
     if (el.jumpValue) {
-      el.jumpValue.textContent = state.current + ' من ' + total;
+      el.jumpValue.textContent = String(state.current);
     }
     var opts = jumpOptions();
     for (var i = 0; i < opts.length; i += 1) {

@@ -424,6 +424,18 @@ class TestSpeedContract(SourceTestCase):
             r'<p class="lesson-eyebrow">الدرس [^<—]+ — [^<]+</p>',
         )
 
+    def test_the_page_pill_shows_the_number_alone(self):
+        """الحبّة تعرض رقم الصفحة وحده، لا «1 من 49».
+
+        قرار المالك: العدد الكلي في سطر الحالة، وتكراره في الحبّة يجعلها
+        أعرض من الرقم الذي تعنيه. تباعد مقصود عن النموذج المرجعي، ويبقى
+        الرقم في شبكة الصفحات كما هو. والشبكة تعرض الأرقام وحدها أصلًا.
+        """
+        self.assertIn('data-viewer-jump-value>1</span>', self.html)
+        self.assertNotIn('data-viewer-jump-value>1 من 49', self.html)
+        self.assertIn("el.jumpValue.textContent = String(state.current);", self.js)
+        self.assertNotIn("' من ' + total", self.js)
+
     def test_progress_row_is_a_real_range_control(self):
         # تغيير عقد مقصود (B6): النموذج يجعل صفّ التقدّم مدىً حقيقيًا يُسحب
         # ويُنقر، ويقود خط الزمن. كان الاختبار يمنع السحب؛ صار يطلبه.
