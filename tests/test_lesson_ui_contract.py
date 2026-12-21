@@ -569,7 +569,7 @@ class TestSpeedContract(SourceTestCase):
         self.assertNotIn("data-viewer-reading", self.js)
         self.assertNotIn("onReadingMode", self.js)
         # الزر الواحد يبدّل لفظه بين الحالتين.
-        self.assertIn("'الرجوع للقراءة'", self.js)
+        self.assertIn("'الرجوع لوضع قراءة الدرس كاملًا'", self.js)
         self.assertIn("'تشغيل العرض التفاعلي لهذه الصفحة'", self.js)
         self.assertIn(
             "el.fullLesson.addEventListener('click', onFullLesson);", self.js
@@ -1102,7 +1102,7 @@ class TestEntryButtonPromise(SourceTestCase):
         # الصفحة»، والخروج «الرجوع للقراءة» بدل «عرض الدرس كاملًا» الذي لم
         # يكن يقول ما يفعله الزر.
         self.assertIn("'تشغيل العرض التفاعلي لهذه الصفحة'", self.js)
-        self.assertIn("'الرجوع للقراءة'", self.js)
+        self.assertIn("'الرجوع لوضع قراءة الدرس كاملًا'", self.js)
 
     def test_loading_disables_entry_and_motion_buttons(self):
         # النموذج يضيف انتظار الصوت إلى انتظار الصفحة، ويُبقي التعطيل معلنًا.
