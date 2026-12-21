@@ -2091,9 +2091,10 @@ summary:focus-visible {
 
 /* شريط الدرس السفلي: صفّ تشغيل فوق صفّ أدوات، بعرض الشاشة، كما في النموذج. */
 @media screen {
-  .page-lesson { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .page-lesson { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
 
-  .page-lesson .lesson-viewer-controls {
+  /* سطح ورقي واحد يمتد من الحافة إلى الحافة ويحمل الصفّين معًا. */
+  .page-lesson .lesson-viewer-controls:not([hidden]) {
     position: fixed;
     z-index: 30;
     display: flex;
@@ -2101,9 +2102,13 @@ summary:focus-visible {
     gap: 4px;
     inset-inline: 0;
     inset-block-end: 0;
-    padding: 5px 8px 8px;
+    inline-size: 100%;
+    max-inline-size: none;
+    margin: 0;
+    padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px));
     background: var(--pg-paper);
     border-block-start: 1px solid var(--pg-rule);
+    box-shadow: 0 -6px 14px rgb(60 40 20 / 8%);
   }
 
   /* محرّك الشرح يبقى، وشريطه الخاص يخرج: الشريط السفلي هو الواجهة. */
@@ -2229,6 +2234,18 @@ summary:focus-visible {
   }
 
   /* شبكة بلاطات كما في النموذج: عمودان، و«بورد» و«إخفاء القلم» في الصف الأخير. */
+  .page-lesson .viewer-tile { flex-direction: column; gap: 6px; min-block-size: 72px; }
+  .page-lesson .viewer-tile-icon { font-size: 20px; line-height: 1; color: var(--pg-navy-700); }
+  .page-lesson .viewer-tile-wide { grid-column: 1 / -1; }
+  .page-lesson .viewer-sheet .viewer-speed,
+  .page-lesson .viewer-sheet [data-viewer-slower],
+  .page-lesson .viewer-sheet [data-viewer-faster] {
+    grid-column: auto;
+    min-block-size: 44px;
+    border-radius: 999px;
+  }
+  .page-lesson .viewer-sheet .viewer-speed { grid-column: 1 / -1; justify-content: center; }
+
   .page-lesson .lesson-viewer-controls .viewer-sheet:not([hidden]) {
     display: grid;
     grid-template-columns: 1fr 1fr;
