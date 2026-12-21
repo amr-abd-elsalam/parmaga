@@ -1784,6 +1784,7 @@ summary:focus-visible {
     background: var(--pg-paper);
     border-block-end: var(--pg-border-width) solid var(--pg-rule);
     box-shadow: 0 6px 12px rgb(60 40 20 / 8%);
+    transition: transform .2s ease-out;
   }
 
   /* كل ما يمرّر صفحة إلى الأعلى يترك حدّها العلوي تحت الشريط لا خلفه: تحميل
@@ -1845,9 +1846,16 @@ summary:focus-visible {
   color: var(--pg-paper);
 }
 
-.lesson-switch-open:active .page-lesson .lesson-switch-caret { color: var(--pg-paper); }
+.page-lesson .lesson-switch-open:active .lesson-switch-caret { color: var(--pg-paper); }
 
-.page-lesson[data-lesson-stage="on"] .page-lesson .lesson-switch { display: none; }
+/* الشريط ينسحب بإزاحة، فيبقى في التدفّق ولا يقفز المحتوى تحته. */
+.page-lesson .lesson-switch.is-hidden { transform: translateY(-100%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-lesson .lesson-switch { transition: none; }
+}
+
+.page-lesson[data-lesson-stage="on"] .lesson-switch { display: none; }
 
 /* لوحة الدروس: قائمة واحدة، الدرس الحالي معلَّم بحدّ وتظليل. */
 .page-lesson .viewer-sheet {

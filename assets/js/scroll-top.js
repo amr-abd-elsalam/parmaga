@@ -54,10 +54,7 @@
     var chrome = document.querySelector('.viewer-bar') || document.querySelector('.lesson-viewer-controls');
     if (!chrome) { return; }
     var top = chrome.getBoundingClientRect().top;
-    /* شريط الشرح يقف فوق شريط الأدوات، فزر الصعود يقف فوقهما معًا: الارتفاع
-       يصل من الشريط نفسه عبر متغيّر، لا من رقم مكتوب هنا. */
-    var audio = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--pg-audio-h')) || 0;
-    var offset = Math.max(0, Math.round(window.innerHeight - top + 12 + audio));
+    var offset = Math.max(0, Math.round(window.innerHeight - top + 12));
     btn.style.insetBlockEnd = offset + 'px';
   }
 
@@ -91,7 +88,6 @@
     }
   });
 
-  document.addEventListener('pg:audio-bar', place);
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', place);
   window.addEventListener('orientationchange', place);

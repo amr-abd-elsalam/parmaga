@@ -460,6 +460,14 @@ def build_lesson_strip(path, root):
 
     def step(entry, relation, arrow):
         if entry is None:
+            # الدرس الأول: السهم الخلفي ليس زرًا ميتًا بل طريق إلى الرئيسة،
+            # رابط حقيقي rel="up" يتبعه الزاحف ويخرج به القارئ من أعلى الدرس.
+            if relation == "prev":
+                return (
+                    '<a class="lesson-switch-step" rel="up" data-lesson-up href="/" '
+                    'aria-label="الصفحة الرئيسية"><span aria-hidden="true" dir="ltr">%s</span></a>'
+                    % arrow
+                )
             return (
                 '<span class="lesson-switch-step" aria-hidden="true" data-lesson-%s>'
                 '<span dir="ltr">%s</span></span>' % (relation, arrow)
