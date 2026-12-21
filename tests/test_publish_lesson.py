@@ -230,101 +230,122 @@ class ToolInventoryTests(unittest.TestCase):
         self.assertEqual(sorted(found), self.RECORDED)
 
 
-class PublishedFooterTests(unittest.TestCase):
-    """Gate A checks every published footer against the current home order."""
+class PublishedNavigationTests(unittest.TestCase):
+    """Gate A: every published page carries its neighbours and the way home.
+
+    The footer was removed and the navigation now lives in the strip above the
+    lesson, so the gate checks the page itself instead of one block of generated
+    markup: exactly one rel=next pointing at the next published lesson, exactly
+    one rel=prev pointing at the previous one, exactly one link home, and no
+    footer. The second test is the staleness check: a page left un-rendered
+    after the published order changed must not still carry the old arrows.
+    """
+
+    class _Links(html.parser.HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.links = []
+            self.footers = 0
+
+        def handle_starttag(self, tag, attrs):
+            attributes = dict(attrs)
+            if tag == "footer" and attributes.get("class") == "lesson-foot":
+                self.footers += 1
+            elif tag == "a":
+                self.links.append((attributes.get("rel"), attributes.get("href")))
 
     @staticmethod
     def _page(root, href):
         return os.path.join(root, href[1:], "index.html")
 
-    def _write_page(self, root, href, published):
+    @staticmethod
+    def _card(href, title):
+        return (
+            '<li class="home-lesson-card"><p class="home-lesson-title">'
+            '<a class="action-link" href="%s">'
+            '<span class="home-lesson-sr-title">%s. </span>'
+            '<span class="home-lesson-question">سؤال الدرس</span>'
+            "</a></p></li>" % (href, title)
+        )
+
+    @staticmethod
+    def _hub(entries):
+        """entries: [(href, title)] in published order, all in one unit."""
+        return (
+            '<section id="lessons"><h3>الترم الأول</h3>'
+            '<h4 class="home-unit-title"><span class="home-unit-label">الوحدة الأولى:</span> وحدة</h4>'
+            '<ul class="home-lesson-grid">%s</ul></section>'
+            % "".join(PublishedNavigationTests._card(href, title) for href, title in entries)
+        )
+
+    def _write_page(self, root, href):
         page = self._page(root, href)
         os.makedirs(os.path.dirname(page), exist_ok=True)
-        nav = publish_lesson.build_lesson_nav(href, published)
+        publish_lesson.write_with_ending(page, "<!doctype html>\n", "crlf")
+
+    def _write_hub(self, root, entries):
         publish_lesson.write_with_ending(
-            page, '<footer class="lesson-foot">\n%s\n</footer>\n' % nav, "crlf")
+            os.path.join(root, "index.html"), self._hub(entries), "crlf")
 
-    def _stale(self, root):
-        published = publish_lesson.published_lesson_paths(root)
-        stale = []
-        for href in published:
-            html = publish_lesson.read_text(self._page(root, href))
-            nav = publish_lesson.build_lesson_nav(href, published).replace("\n", "\r\n")
-            expected = '<footer class="lesson-foot">\r\n%s\r\n</footer>' % nav
-            if html.count('<footer class="lesson-foot">') != 1 or html.count(expected) != 1:
-                stale.append(href)
-        return stale
+    def _parse(self, root, href):
+        parser = self._Links()
+        parser.feed(publish_lesson.read_text(self._page(root, href)))
+        parser.close()
+        return parser
 
-    def test_every_published_footer_matches_home_order(self):
+    def test_every_published_page_carries_prev_home_next(self):
         published = publish_lesson.published_lesson_paths(REPO_ROOT)
         self.assertTrue(published)
-        self.assertEqual(self._stale(REPO_ROOT), [])
-
-        class FooterLinks(html.parser.HTMLParser):
-            def __init__(self):
-                super().__init__()
-                self.in_nav = False
-                self.nav_count = 0
-                self.links = []
-
-            def handle_starttag(self, tag, attrs):
-                attrs = dict(attrs)
-                if tag == "nav" and attrs.get("class") == "lesson-nav":
-                    self.in_nav = True
-                    self.nav_count += 1
-                elif tag == "a" and self.in_nav:
-                    self.links.append((attrs.get("rel"), attrs.get("href")))
-
-            def handle_endtag(self, tag):
-                if tag == "nav":
-                    self.in_nav = False
-
         for index, href in enumerate(published):
             with self.subTest(href=href):
-                parser = FooterLinks()
-                parser.feed(publish_lesson.read_text(self._page(REPO_ROOT, href)))
-                parser.close()
-                expected = []
-                if index > 0:
-                    expected.append(("prev", published[index - 1]))
-                expected.append((None, "/"))
-                if index + 1 < len(published):
-                    expected.append(("next", published[index + 1]))
-                self.assertEqual(parser.nav_count, 1)
-                self.assertEqual(parser.links, expected)
+                parsed = self._parse(REPO_ROOT, href)
+                self.assertEqual(parsed.footers, 0, "the footer is gone")
+                next_links = [link for rel, link in parsed.links if rel == "next"]
+                prev_links = [link for rel, link in parsed.links if rel == "prev"]
+                home_links = [link for rel, link in parsed.links if link == "/"]
+                expected_next = [published[index + 1]] if index + 1 < len(published) else []
+                expected_prev = [published[index - 1]] if index > 0 else []
+                self.assertEqual(next_links, expected_next)
+                self.assertEqual(prev_links, expected_prev)
+                self.assertEqual(home_links, ["/"])
 
-    def test_root_promotion_leaves_both_neighbors_and_new_lesson_stale(self):
-        config = publish_lesson.load_config(os.path.join(CONFIG_DIR, "lesson-02.json"))
+    def test_published_arrows_match_the_current_published_order(self):
+        """A page left un-rendered after a re-order keeps stale arrows."""
+        published = publish_lesson.published_lesson_paths(REPO_ROOT)
+        for index, href in enumerate(published):
+            with self.subTest(href=href):
+                parsed = self._parse(REPO_ROOT, href)
+                next_links = [link for rel, link in parsed.links if rel == "next"]
+                prev_links = [link for rel, link in parsed.links if rel == "prev"]
+                expected_next = [published[index + 1]] if index + 1 < len(published) else []
+                expected_prev = [published[index - 1]] if index > 0 else []
+                self.assertEqual(next_links, expected_next, "stale next arrow")
+                self.assertEqual(prev_links, expected_prev, "stale prev arrow")
+
+    def test_arrows_follow_the_published_order(self):
         base = "/courses/programming-ai-baccalaureate-2/term-1/chapter-01/"
-        first, new, third, fourth = (
-            base + "lesson-%02d/" % number for number in range(1, 5)
-        )
-        old = (first, third, fourth)
-        label = "%s — %s" % (config["displayNumber"], config["displayTitleAr"])
-        home = (
-            '<section id="lessons"><a href="%s">1</a><p>%s</p>'
-            '<a href="%s">3</a><a href="%s">4</a></section>'
-            % (first, label, third, fourth)
-        )
+        first, third, fourth = (base + "lesson-%02d/" % n for n in (1, 3, 4))
+        second = base + "lesson-02/"
+        titles = {first: "الدرس الأول", second: "الدرس الثاني", third: "الدرس الثالث", fourth: "الدرس الرابع"}
         with tempfile.TemporaryDirectory() as root:
-            home_path = os.path.join(root, "index.html")
-            publish_lesson.write_with_ending(home_path, home, "crlf")
-            for href in old:
-                self._write_page(root, href, old)
-            self.assertEqual(self._stale(root), [])
+            for href in (first, third, fourth):
+                self._write_page(root, href)
+            self._write_hub(root, [(href, titles[href]) for href in (first, third, fourth)])
+            strip = publish_lesson.build_lesson_strip(first, root)
+            self.assertIn('rel="next" data-lesson-next href="%s"' % third, strip)
+            self.assertNotIn('rel="prev"', strip)
 
-            # Same order as `all`: create the page, then promote its home link.
-            self._write_page(root, new, old)
-            self.assertEqual(self._stale(root), [])
-            patched, status = publish_lesson._patch_root_html(config, home)
-            self.assertEqual(status, "patched")
-            publish_lesson.write_with_ending(home_path, patched, "crlf")
-            self.assertEqual(self._stale(root), [first, new, third])
-
-            published = publish_lesson.published_lesson_paths(root)
-            for href in self._stale(root):
-                self._write_page(root, href, published)
-            self.assertEqual(self._stale(root), [])
+            # A new lesson is published between the first and the third.
+            self._write_page(root, second)
+            self._write_hub(root, [(href, titles[href]) for href in (first, second, third, fourth)])
+            self.assertIn('rel="next" data-lesson-next href="%s"' % second,
+                          publish_lesson.build_lesson_strip(first, root))
+            middle = publish_lesson.build_lesson_strip(second, root)
+            self.assertIn('rel="prev" data-lesson-prev href="%s"' % first, middle)
+            self.assertIn('rel="next" data-lesson-next href="%s"' % third, middle)
+            # And the page that used to follow the first is now stale until re-rendered.
+            committed = self._parse(root, first)
+            self.assertEqual([link for rel, link in committed.links if rel == "next"], [])
 
     def test_rejects_invalid_duplicate_missing_and_out_of_order_destinations(self):
         base = "/courses/programming-ai-baccalaureate-2/term-1/chapter-01/"
@@ -332,7 +353,7 @@ class PublishedFooterTests(unittest.TestCase):
         second = base + "lesson-02/"
         with tempfile.TemporaryDirectory() as root:
             for href in (first, second):
-                self._write_page(root, href, ())
+                self._write_page(root, href)
             cases = (
                 ((first, first), "duplicate"),
                 ((first, base + "lesson-03/"), "missing"),

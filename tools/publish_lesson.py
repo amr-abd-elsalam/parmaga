@@ -528,42 +528,21 @@ def build_lesson_strip(path, root):
         '<ol class="lesson-picker-list" data-lesson-list role="list">',
         "\n".join(rows),
         "</ol>",
+        # التذييل أُزيل من الصفحة، فالرابط إلى الرئيسة يعيش في اللوحة: وسم حقيقي
+        # يعمل بلا سكربت ويتبعه الزاحف، وفي مكان لا يزاحم عنوان اللوحة.
+        '<p class="lesson-picker-home-row"><a class="lesson-picker-home" href="/">الرئيسية</a></p>',
         "</dialog>",
     ])
     return "\n".join(parts)
-
-
-def build_lesson_nav(path, published):
-    def neighbor(href, relation, label, arrow):
-        icon = '<span aria-hidden="true" dir="ltr">%s</span>' % arrow
-        content = (label + " " + icon) if relation == "next" else (icon + " " + label)
-        return (
-            '<a class="action-link lesson-nav-%s" rel="%s" href="%s">'
-            '<span>%s</span></a>'
-            % (relation, relation, html_escape(href, quote=True), content)
-        )
-
-    links = ['<nav class="lesson-nav" aria-label="التنقل بين الدروس">']
-    index = published.index(path) if path in published else None
-    if index is not None and index > 0:
-        links.append(neighbor(published[index - 1], "prev", "الدرس السابق", "&#8594;"))
-    links.append('<a class="action-link lesson-nav-home" href="/">الرئيسية</a>')
-    if index is not None and index + 1 < len(published):
-        links.append(neighbor(published[index + 1], "next", "الدرس التالي", "&#8592;"))
-    links.append("</nav>")
-    return "\n".join(links)
 
 
 def build_html(config, manifest):
     tmpl = read_text(os.path.join(TOOLS_DIR, "templates", "lesson-page.html.tmpl"))
     tmpl = tmpl.replace("\r\n", "\n")
     path = "/" + lesson_html_relpath_for(config).replace(os.sep, "/").removesuffix("index.html")
-    tmpl = tmpl.replace("{{LESSON_NAV}}", build_lesson_nav(path, published_lesson_paths(REPO_ROOT)))
     tmpl = tmpl.replace("{{LESSON_STRIP}}", build_lesson_strip(path, REPO_ROOT))
-    # سطر الترويسة يقول «الدرس الثاني» كما يقول الشريط، لا «2-1»: الرمز للروابط
-    # وحدها. ولو لم يكن الدرس في ترتيب المنشور يبقى الرمز كما هو.
+    # سطر الترويسة أُزيل: الشريط وحده يقول أي درس، والوصف يحمل الترتيب كلمات.
     ordinal = lesson_ordinal_for(path, REPO_ROOT) or ("الدرس " + config["displayNumber"])
-    tmpl = tmpl.replace("{{LESSON_ORDINAL_AR}}", html_escape(ordinal, quote=True))
     tmpl = tmpl.replace("{{LESSON_ID}}", html_escape(path, quote=True))
     # مقاطع الشرح تُقرأ بمسار مطلق: صفحة الدرس تعيش تحت /courses/...، فالمسار
     # النسبي إليها لا يصل إلى /audio. ولا يُعلن المسار إلا إذا كان للدرس شرح
