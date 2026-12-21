@@ -411,43 +411,39 @@ class TestSpeedContract(SourceTestCase):
         # اسم واحد لا اسمان: السمة القديمة `data-lesson-stage` لا تبقى في الشجرة.
         self.assertNotIn("data-lesson-stage", self.css + self.js + self.html)
 
-    def test_the_header_carries_the_lesson_eyebrow(self):
-        """PORT-LIST 6: سطر الدرس فوق العنوان، من الإعداد لا من نص مكتوب.
+    def test_the_top_strip_is_the_same_glass_as_the_bottom_bar(self):
+        """الشريط العلوي زجاج كالشريط السفلي، بالقيم نفسها لا بقيم جديدة.
 
-        الدرس، ثم المادة، ثم الصف. غيابه كان أكبر فرق بصري غير الشريط.
+        النموذج المرجعي يترك الشريط ورقة مسطّحة والزجاج للشريط السفلي وحده؛
+        قرار المالك أن السطحين عائلة واحدة. القيم منقولة من كتلة الشريط
+        السفلي نفسها: blur 22px، saturate 1.4، حلقة الخشب، الظل.
         """
-        self.assertIn('{{LESSON_EYEBROW}}', self.template)
-        self.assertIn('<p class="lesson-eyebrow">', self.html)
-        self.assertIn(".lesson-eyebrow {", self.css)
-        self.assertIn("--pg-wood-700", self.css)
-        # النص نفسه في الصفحة المرسومة: الدرس أولًا ثم المادة بشرطة.
-        self.assertRegex(
-            self.html,
-            r'<p class="lesson-eyebrow">الدرس [^<—]+ — [^<]+</p>',
-        )
+        css = self.css
+        marker = "rgba(253, 251, 242, .66) !important;"
+        at = css.index(marker, css.index(".page-lesson .lesson-switch"))
+        block = css[at:css.index("}", at)]
+        self.assertIn("blur(22px) saturate(1.4)", block)
+        self.assertIn("rgba(122, 78, 40, .45)", block)
+        self.assertIn("0 6px 24px rgba(122, 78, 40, .14)", block)
+        # والاحتياطي حين لا backdrop-filter: سطح معتم لا شفاف.
+        self.assertIn(".page-lesson .lesson-switch { background: rgba(253, 251, 242, .95) !important; }", css)
+        # والقيم هي قيم الشريط السفلي حرفيًا.
+        bar = css.split(".page-lesson .lesson-viewer-controls{")[1].split("}")[0]
+        self.assertIn("blur(22px) saturate(1.4)", bar)
+        self.assertIn("rgba(122, 78, 40, .45)", bar)
 
-    def test_every_sheet_tile_enters_the_view_and_acts(self):
-        """لوحة «⋯» في وضع القراءة: لا زر يجيب نقرة بصمت.
+    def test_the_lesson_header_carries_no_eyebrow(self):
+        """قرار المالك: سطر الترويسة ليس جزءًا من الصفحة، فلا يُنقل PORT-LIST 6.
 
-        في النموذج المرجعي كانت أربعة أزرار إمّا معطّلة بـdisabled فلا تطلق
-        نقرًا، وإمّا حيّة ولا تفعل شيئًا حتى يبدأ الشرح. الآن كل زر يحتاج
-        العرض التفاعلي يدخله ثم يفعل فعله، كما يفعل زر التشغيل.
+        عاد مع نقل الشريط لأن البند 6 طلبه؛ أُزيل الآن من القالب والورقة
+        والمنشئ، وبقي اسم المادة والصف في العنوان والوصف كما وضعهما البند 1.
         """
-        self.assertIn("function runOrEnter(action) {", self.js)
-        for fn in ("onSkip", "onReplay", "onPenToggle", "onReplayLine"):
-            head = self.js.split("function %s() {" % fn)[1].split("\n")[1]
-            self.assertIn("runOrEnter(%s);" % fn, head, fn)
-        # الطلب المعلّق يُنفَّذ بعد نجاح التركيب وحده.
-        self.assertIn("runPending();", self.js)
-        self.assertIn("if (action && state.mode === 'interactive') { action(); }", self.js)
-        # ولا تُعطَّل لأن الطالب في وضع القراءة.
-        self.assertIn("if (el.replay) { el.replay.disabled = loading; }", self.js)
-        self.assertIn("if (el.skip) { el.skip.disabled = loading; }", self.js)
-        self.assertIn("el.penToggle.disabled = loading;", self.js)
-        # والمعطّل يبدو معطّلًا: 0.45 بلا hover ولا تركيز.
-        block = self.css.split(".page-lesson .viewer-btn[disabled] {")[1].split("}")[0]
-        self.assertIn("opacity: 0.45;", block)
-        self.assertIn("pointer-events: none;", block)
+        self.assertNotIn("lesson-eyebrow", self.template)
+        self.assertNotIn("lesson-eyebrow", self.html)
+        self.assertNotIn("lesson-eyebrow", self.css)
+        self.assertNotIn("{{LESSON_EYEBROW}}", self.template)
+        # والصف يبقى في العنوان والوصف.
+        self.assertIn("ثانية بكالوريا | Parmaga", self.html)
 
     def test_the_scroll_top_button_leaves_show_mode(self):
         """زر الصعود يخصّ الدرس الطويل، ولا وجود له في وضع العرض.

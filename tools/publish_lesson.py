@@ -557,13 +557,9 @@ def build_html(config, manifest):
     tmpl = tmpl.replace("\r\n", "\n")
     path = "/" + lesson_html_relpath_for(config).replace(os.sep, "/").removesuffix("index.html")
     tmpl = tmpl.replace("{{LESSON_STRIP}}", build_lesson_strip(path, REPO_ROOT))
-    # سطر الترويسة (PORT-LIST 6): الدرس، ثم المادة، ثم الصف. كان محذوفًا
-    # والنموذج المرجعي يعرضه فوق العنوان. النص من الإعداد لا من نصّ مكتوب هنا،
-    # والفاصلة العربية في courseLabelAr تصير شرطة كما في النموذج.
+    # سطر الترويسة ليس جزءًا من الصفحة: قرار المالك بإزالته، فلا يُنقل
+    # PORT-LIST 6. اسم المادة والصف يبقيان في العنوان والوصف (البند 1).
     ordinal = lesson_ordinal_for(path, REPO_ROOT) or ("الدرس " + config["displayNumber"])
-    eyebrow_course = re.sub(r"\s*\u060C\s*", " — ", config.get("courseLabelAr") or "").strip()
-    eyebrow = ordinal + ((" — " + eyebrow_course) if eyebrow_course else "")
-    tmpl = tmpl.replace("{{LESSON_EYEBROW}}", html_escape(eyebrow, quote=True))
     tmpl = tmpl.replace("{{LESSON_ID}}", html_escape(path, quote=True))
     # مقاطع الشرح تُقرأ بمسار مطلق: صفحة الدرس تعيش تحت /courses/...، فالمسار
     # النسبي إليها لا يصل إلى /audio. ولا يُعلن المسار إلا إذا كان للدرس شرح

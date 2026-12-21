@@ -1832,6 +1832,23 @@ summary:focus-visible {
     transition: transform .2s ease-out;
   }
 
+  /* الشريط العلوي زجاج كالشريط السفلي: القيم نفسها (blur 22px، saturate 1.4،
+     حلقة الخشب، الظل) مُكيَّفة لارتفاع الشريط وحافته السفلية وحدها. السطحان
+     يُقرآن عائلة واحدة لا ورقتين مختلفتين. */
+  .page-lesson .lesson-switch {
+    background: rgba(253, 251, 242, .66) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    backdrop-filter: blur(22px) saturate(1.4);
+    border-block-end: 1.5px solid rgba(122, 78, 40, .45) !important;
+    border-end-start-radius: 16px;
+    border-end-end-radius: 16px;
+    box-shadow: 0 6px 24px rgba(122, 78, 40, .14) !important;
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .page-lesson .lesson-switch { background: rgba(253, 251, 242, .95) !important; }
+  }
+
   /* كل ما يمرّر صفحة إلى الأعلى يترك حدّها العلوي تحت الشريط لا خلفه: تحميل
      #page-N والعودة إلى موضع محفوظ. */
   .page-lesson:not([data-viewer-stage="on"]) .lesson-page {
@@ -2637,23 +2654,6 @@ summary:focus-visible {
 /* مساحة تمرير أسفل الصفحة في وضع العرض، فتستطيع آخر أسطر الصفحة أن تصعد
    فوق الشريط بدل أن يقف التمرير عند آخر المستند. */
 .page-lesson[data-viewer-stage="on"] .lesson-stage { margin-block-end: 55vh; }
-
-/* سطر البيانات فوق العنوان (PORT-LIST 6): الدرس، ثم المادة، ثم الصف.
-   13px/700 بالذهبي، كسطر رقم الدرس في اللوحة. */
-.lesson-eyebrow {
-  margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-2);
-  color: var(--pg-wood-700);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 18px;
-  text-wrap: balance;
-}
-
-/* السطر كاملًا ٣٠٩٫٧px على ٣٩٠؛ وعلى ٣٢٠ المتاح ٣٠٤ فقط، فينكسر
-   «الذكاء الاصطناعي» بين سطرين. خطوة ١٢px كما يفعل شريط الدرس تحت ٣٦٠. */
-@media screen and (max-width: 360px) {
-  .lesson-eyebrow { font-size: 12px; }
-}
 
 @media print {
   body {
