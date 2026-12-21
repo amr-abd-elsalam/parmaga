@@ -51,6 +51,35 @@
     state.gapRow = row ? (state.row.y - (state.button.y + state.button.h)) : null;
     return state;
   }
+  /* الحبس: اللوحة <dialog> تُفتح بـshowModal، فيصير العنصر modal ويصير ما خلفه
+     غير قابل للتركيز — وهذا هو الحبس نفسه، يفرضه المتصفح لا شيفرتنا.
+     و`close()` على لوحة modal تعيد التركيز إلى من فتحها بحكم المواصفة.
+     القياس هنا للحالة (modal؟ فُتحت؟ أُغلقت؟)، وإعادة التركيز مقيسة في
+     متصفح حقيقي عبر CDP: بعد Escape عاد التركيز إلى زر «⋯». */
+  function focusCheck(win, report) {
+    var doc = win.document;
+    var btns = [].slice.call(doc.querySelectorAll('[data-viewer-disclosure="motion"]'));
+    var btn = btns.filter(function (b) { return b.getClientRects().length > 0; })[0] || btns[0];
+    var dlg = doc.querySelector('dialog[data-viewer-panel="motion"]');
+    if (!btn || !dlg) { report({ ok: false, why: 'missing trigger or dialog' }); return; }
+    btn.click();
+    win.setTimeout(function () {
+      var modal = null;
+      try { modal = dlg.matches(':modal'); } catch (e) { modal = 'err'; }
+      var opened = !!dlg.open;
+      var focusInside = dlg.contains(doc.activeElement);
+      try { dlg.close(); } catch (e) {}
+      win.setTimeout(function () {
+        report({
+          ok: opened && modal === true && !dlg.open,
+          opened: opened,
+          modal: modal,
+          focusInside: focusInside,
+          closed: !dlg.open
+        });
+      }, 150);
+    }, 300);
+  }
   function done(payload) { out.textContent = 'GEOMETRY ' + JSON.stringify(payload); }
   function fail(message) { out.textContent = 'PROBE-ERROR ' + message; }
 
@@ -61,8 +90,13 @@
     var marked = /data-audio-base="[^"]*"/;
     if (!marked.test(html)) { throw new Error('no data-audio-base attribute in page'); }
     var patched = html.replace(marked, 'data-audio-base="' + AUDIO_BASE + '"');
-    var win = window.open('about:blank', 'lesson-geometry', 'width=390,height=844');
-    if (!win) { fail('popup blocked'); return; }
+    /* إطار بمقاس ثابت لا نافذة منبثقة: مقاس النافذة في المتصفحات عديمة الواجهة
+       لا يتبع features، فيتغيّر المقاس بين تشغيل وآخر ويصير القياس عشوائيًا. */
+    var frame = document.createElement('iframe');
+    frame.setAttribute('title', 'lesson geometry');
+    frame.style.cssText = 'position:fixed;left:0;top:0;width:390px;height:844px;border:0';
+    document.body.appendChild(frame);
+    var win = frame.contentWindow;
     win.document.open();
     win.document.write(patched);
     win.document.close();
@@ -87,9 +121,12 @@
         var chromeEl = doc2.querySelector('[data-viewer-controls]') || doc2.querySelector('.lesson-viewer-controls');
         if (chromeEl) { chromeEl.hidden = true; chromeEl.style.setProperty('display', 'none', 'important'); }
         win.dispatchEvent(new win.Event('resize'));
-        var withoutBar = measure(win, true);
-        if (!withoutBar) { fail('missing button with no toolbar'); return; }
-        done({ state: final, withoutBar: withoutBar, samples: samples });
+        var finish = function (focus) {
+          var withoutBar = measure(win, true);
+          if (!withoutBar) { fail('missing button with no toolbar'); return; }
+          done({ state: final, withoutBar: withoutBar, focus: focus, samples: samples });
+        };
+        focusCheck(win, finish);
       } catch (err) { fail(String(err && err.message || err)); }
     }, 250);
   }).catch(function (err) { fail(String(err && err.message || err)); });

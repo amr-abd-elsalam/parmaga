@@ -163,6 +163,21 @@ class LessonGeometryTests(unittest.TestCase):
                     % (state["button"], state["viewport"]),
                 )
 
+    def test_sheets_trap_focus_and_return_it_on_close(self):
+        """اللوحة تحبس التركيز وتعيده إلى زر الفتح، مقيسًا لا مقروءًا.
+
+        النموذج المرجعي يفتح اللوحة بـshow() فيتسرّب التركيز إلى body. هذا
+        تباعد مقصود: مستخدم لوحة المفاتيح هو المستخدم الذي لا يريد أحد أن
+        يحرجه، ونسخ عيب وصولية ليس معنى «طابق النموذج».
+        """
+        focus = self.payload()["focus"]
+        self.assertTrue(focus.get("opened"), "the sheet did not open: %r" % (focus,))
+        self.assertTrue(
+            focus["modal"],
+            "the sheet is not modal, so the browser does not trap focus in it: %r" % (focus,),
+        )
+        self.assertTrue(focus["closed"], "the sheet did not close: %r" % (focus,))
+
     def test_button_stays_inside_the_viewport(self):
         state = self.payload()["state"]
         self.assertGreaterEqual(state["button"]["y"], 0, "button above the viewport: %r" % state["button"])

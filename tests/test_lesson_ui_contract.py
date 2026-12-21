@@ -21,6 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 JS_REL = "assets/js/lesson-viewer.js"
 CSS_REL = "assets/css/parmaga.css"
+TEMPLATE_REL = "tools/templates/lesson-page.html.tmpl"
 HTML_REL = (
     "courses/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-01/index.html"
 )
@@ -60,6 +61,7 @@ class SourceTestCase(unittest.TestCase):
         cls.js = read_text(JS_REL)
         cls.css = read_text(CSS_REL)
         cls.html = read_text(HTML_REL)
+        cls.template = read_text(TEMPLATE_REL)
 
     def assert_absent(self, haystack, needles, label):
         for needle in needles:
@@ -222,6 +224,12 @@ class TestSinglePanelAndIdleTimeout(SourceTestCase):
         self.assertIn("evt.preventDefault();", self.js)
         self.assertIn("function closeAllPanels() {", self.js)
         self.assertIn("Escape", self.js)
+        # اللوحات تُفتح modal لا عاديًا: showModal يفعّل الحبس ويترك ما خلف
+        # اللوحة غير قابل للتركيز. show() يفتحها بلا حبس — وهو ما يفعله
+        # النموذج المرجعي، وتباعد مقصود هنا (نص PR).
+        self.assertIn("showModal()", self.js)
+        self.assertNotIn("dialog.show()", self.js)
+        self.assertNotIn(".show();", self.js)
 
     def test_escape_closes_and_restores_focus(self):
         self.assertIn("function onControlsKeydown(evt) {", self.js)
@@ -373,12 +381,37 @@ class TestSpeedContract(SourceTestCase):
         # حالة لاحق يمر من هناك، فلا يُمحى النص عند أول تحديث.
         self.assertIn("if (!AUDIO_AVAILABLE && !extra) { extra = t('noNarration'); }", self.js)
 
-    def test_show_mode_button_is_hidden_until_it_lands(self):
-        """وضع العرض غير منقول بعد (B8). زر حيّ يعطب الصفحة لا يُشحن."""
-        self.assertIn('data-viewer-mode hidden', self.html)
-        self.assertIn('.page-lesson .viewer-btn[hidden] { display: none !important; }',
+    def test_show_mode_is_live_and_driven_by_one_attribute(self):
+        """B8: وضع العرض صار منقولًا، فالزر ظاهر ويقود سمة واحدة على body.
+
+        كان الزر مخفيًا حين لم يكن للوضع كود؛ صار الآن هو المُدخل إلى الوضع،
+        وسمة `data-viewer-stage` هي المالك الوحيد لما يظهر ويختفي.
+        """
+        self.assertNotIn("data-viewer-mode hidden", self.html)
+        self.assertIn("data-viewer-mode", self.html)
+        self.assertIn("data-viewer-stage", self.js)
+        self.assertIn('.page-lesson[data-viewer-stage="on"] .lesson-head { display: none; }',
                       self.css)
-        self.assertNotIn("el.mode.removeAttribute('hidden')", self.js)
+        self.assertIn(".page-lesson .lesson-stage-zoom {", self.css)
+        self.assertIn('.page-lesson .lesson-stage-zoom[data-zoomed="true"] > .lesson-stage {',
+                      self.css)
+        # اسم واحد لا اسمان: السمة القديمة `data-lesson-stage` لا تبقى في الشجرة.
+        self.assertNotIn("data-lesson-stage", self.css + self.js + self.html)
+
+    def test_the_header_carries_the_lesson_eyebrow(self):
+        """PORT-LIST 6: سطر الدرس فوق العنوان، من الإعداد لا من نص مكتوب.
+
+        الدرس، ثم المادة، ثم الصف. غيابه كان أكبر فرق بصري غير الشريط.
+        """
+        self.assertIn('{{LESSON_EYEBROW}}', self.template)
+        self.assertIn('<p class="lesson-eyebrow">', self.html)
+        self.assertIn(".lesson-eyebrow {", self.css)
+        self.assertIn("--pg-wood-700", self.css)
+        # النص نفسه في الصفحة المرسومة: الدرس أولًا ثم المادة بشرطة.
+        self.assertRegex(
+            self.html,
+            r'<p class="lesson-eyebrow">الدرس [^<—]+ — [^<]+</p>',
+        )
 
     def test_progress_row_is_a_real_range_control(self):
         # تغيير عقد مقصود (B6): النموذج يجعل صفّ التقدّم مدىً حقيقيًا يُسحب

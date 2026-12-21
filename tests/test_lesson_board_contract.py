@@ -419,18 +419,27 @@ class TestStyles(unittest.TestCase):
             self.assertNotIn(token, self.code, token)
 
     def test_only_adr_approved_pixel_literals_are_used(self):
+        # قائمة مغلقة، لا مفتوحة: كل بكسلة في هذه الطبقة معتمدة صراحةً.
+        # `430px` و`800px` حدّا استعلام وسائط، و`0px` احتياطي env() — ولا
+        # يقبل أيٌّ منها متغيّرًا. التفصيل في ADR-0021 تعديل 1.
         measurements = re.findall(
             r"(?<![-\w])\d+(?:\.\d+)?px",
             self.code,
         )
-        self.assertEqual(measurements, ["0px", "800px"])
+        self.assertEqual(sorted(set(measurements)), ["0px", "430px", "800px"])
+        self.assertEqual(measurements.count("430px"), 1)
         self.assertEqual(
             self.section.count("@media screen and (min-width: 800px)"),
             1,
         )
         self.assertEqual(
-            self.section.count("env(safe-area-inset-bottom, 0px)"),
+            self.section.count("@media screen and (max-width: 430px)"),
             1,
+        )
+        # اثنان: الحافة السفلية في اللوحة، والحافة السفلية في شريط الهاتف.
+        self.assertEqual(
+            self.section.count("env(safe-area-inset-bottom, 0px)"),
+            2,
         )
 
     def test_touch_targets_use_existing_token(self):

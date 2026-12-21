@@ -1576,6 +1576,23 @@ summary:focus-visible {
     max-block-size: calc(100% - (var(--pg-space-1) * 2));
   }
 
+  /* B10: على الهاتف يقف شريط أدوات اللوحة على الحافة اليسرى لا اليمنى،
+     فلا يزاحم يد المستخدم على الحافة التي يمسك بها الجهاز، ويأخذ عرضًا
+     أقصى يترك للرسم مساحة. من النموذج المرجعي، 16 سطرًا. */
+  @media screen and (max-width: 430px) {
+    .pg-lesson-board-toolbar {
+      inset-inline-end: auto;
+      inset-inline-start: max(var(--pg-space-1), env(safe-area-inset-left, 0px));
+      inset-block-start: max(var(--pg-space-1), env(safe-area-inset-top, 0px));
+      max-inline-size: calc(100% - (var(--pg-space-1) * 2) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+      max-block-size: calc(100% - (var(--pg-space-1) * 2) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    }
+    .pg-lesson-board-button {
+      max-inline-size: 100%;
+      white-space: nowrap;
+    }
+  }
+
   .pg-lesson-board-tools {
     display: flex;
     flex-direction: column;
@@ -1803,7 +1820,7 @@ summary:focus-visible {
 
   /* كل ما يمرّر صفحة إلى الأعلى يترك حدّها العلوي تحت الشريط لا خلفه: تحميل
      #page-N والعودة إلى موضع محفوظ. */
-  .page-lesson:not([data-lesson-stage="on"]) .lesson-page {
+  .page-lesson:not([data-viewer-stage="on"]) .lesson-page {
     scroll-margin-block-start: calc(var(--pg-strip-h) + 4px);
   }
 }
@@ -1869,7 +1886,7 @@ summary:focus-visible {
   .page-lesson .lesson-switch { transition: none; }
 }
 
-.page-lesson[data-lesson-stage="on"] .lesson-switch { display: none; }
+.page-lesson[data-viewer-stage="on"] .lesson-switch { display: none; }
 
 /* لوحة الدروس: قائمة واحدة، الدرس الحالي معلَّم بحدّ وتظليل. */
 .page-lesson .viewer-sheet {
@@ -2570,6 +2587,50 @@ summary:focus-visible {
 /* زر الوضع مخفي حتى يُنقل وضع العرض كاملًا (B8): لا زر حيّ يعطب الصفحة. */
 .page-lesson .viewer-btn[hidden] { display: none !important; }
 
+
+/* B8: وضع العرض والتكبير، منقولين من النموذج المرجعي. السمة الوحيدة هي
+   data-viewer-stage على body، يضعها العارض وحده عند التركيب التفاعلي. */
+.page-lesson[data-viewer-stage="on"] .lesson-head { display: none; }
+
+.page-lesson[data-viewer-stage="on"] .lesson-next,
+.page-lesson[data-viewer-stage="on"] .lesson-foot { display: none; }
+
+/* غلاف الصفحة: تمرير أفقي داخله وحده، والتكبير يوسّع الصفحة بداخله.
+   touch-action: manipulation يمنع تكبير المتصفح بالنقرة المزدوجة. */
+.page-lesson .lesson-stage-zoom {
+  position: relative;
+  direction: ltr;
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: manipulation;
+  -webkit-overflow-scrolling: touch;
+}
+.page-lesson .lesson-stage-zoom > .lesson-stage { margin-inline: auto; }
+.page-lesson .lesson-stage-zoom[data-zoomed="true"] > .lesson-stage {
+  inline-size: 200%;
+  max-inline-size: none;
+  margin-inline: 0;
+}
+/* مساحة تمرير أسفل الصفحة في وضع العرض، فتستطيع آخر أسطر الصفحة أن تصعد
+   فوق الشريط بدل أن يقف التمرير عند آخر المستند. */
+.page-lesson[data-viewer-stage="on"] .lesson-stage { margin-block-end: 55vh; }
+
+/* سطر البيانات فوق العنوان (PORT-LIST 6): الدرس، ثم المادة، ثم الصف.
+   13px/700 بالذهبي، كسطر رقم الدرس في اللوحة. */
+.lesson-eyebrow {
+  margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-2);
+  color: var(--pg-wood-700);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  text-wrap: balance;
+}
+
+/* السطر كاملًا ٣٠٩٫٧px على ٣٩٠؛ وعلى ٣٢٠ المتاح ٣٠٤ فقط، فينكسر
+   «الذكاء الاصطناعي» بين سطرين. خطوة ١٢px كما يفعل شريط الدرس تحت ٣٦٠. */
+@media screen and (max-width: 360px) {
+  .lesson-eyebrow { font-size: 12px; }
+}
 
 @media print {
   body {
