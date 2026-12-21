@@ -648,6 +648,18 @@
   /* الشريط يقف على الحافة التي يقرأ منها الطالب، فيغطي أول حروف كل سطر.
      يُطوى إلى مقبض واحد عند الخمول ويُفتح باللمس؛ فلا يبقى فوق النص إلا زر
      واحد في الزاوية، ويبقى التصميم والحافة كما هما. */
+  /* مؤقّت الطيّ لا يطوي الشريط تحت تركيز قارئ الشاشة: ما دام التركيز داخل
+     المجموعة يُعاد التسليح بدل الطيّ، فيبقى الشريط مفتوحًا حتى يخرج التركيز
+     (نقرة على اللوحة أو Tab إلى زر الإغلاق). */
+  function armRailTimer() {
+    if (railTimer) { window.clearTimeout(railTimer); railTimer = null; }
+    railTimer = window.setTimeout(function () {
+    railTimer = null;
+    if (railTools && railTools.contains(document.activeElement)) { armRailTimer(); return; }
+    setRail(false);
+    }, 6000);
+  }
+
   function setRail(open) {
     if (!railHandle || !railTools) { return; }
     if (railTimer) { window.clearTimeout(railTimer); railTimer = null; }
@@ -655,8 +667,11 @@
     railTools.hidden = !open;
     railHandle.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open) {
-    railTimer = window.setTimeout(function () { setRail(false); }, 6000);
+    armRailTimer();
     try { drawButton.focus({ preventScroll: true }); } catch (error) { drawButton.focus(); }
+    } else if (railTools.contains(document.activeElement)) {
+    /* الطيّ لا يُسقط التركيز إلى body: يعود إلى المقبض الظاهر مكانه. */
+    try { railHandle.focus({ preventScroll: true }); } catch (error) { railHandle.focus(); }
     }
   }
 

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>board rail self-check</title>
+<link rel="stylesheet" href="/assets/css/parmaga.css">
+</head>
+<body class="page-lesson">
+<main>
+  <div class="lesson-viewer-controls">
+    <button type="button" data-viewer-mode aria-label="تشغيل العرض التفاعلي">mode</button>
+    <button type="button" data-viewer-play aria-label="تشغيل العرض">play</button>
+    <button type="button" data-viewer-lang aria-label="العربية">ع</button>
+    <button type="button" data-board-open aria-label="فتح البورد">BD</button>
+  </div>
+</main>
+<pre id="selfcheck">RUNNING</pre>
+<script src="/assets/js/lesson-board.js"></script>
+<script>
+(function () {
+  var out = [];
+  function check(ok, name, detail) {
+    out.push((ok ? 'PASS: ' : 'FAIL: ') + name + (detail ? ' | ' + detail : ''));
+  }
+  function shown(el) {
+    return !!(el && !el.hidden && getComputedStyle(el).display !== 'none');
+  }
+  function wait(ms) {
+    return new Promise(function (resolve) { window.setTimeout(resolve, ms); });
+  }
+  function state() {
+    var handle = document.querySelector('.pg-lesson-board-handle');
+    var tools = document.querySelector('.pg-lesson-board-tools');
+    return {
+      handle: handle, tools: tools,
+      handleShown: shown(handle), toolsShown: shown(tools),
+      expanded: handle ? handle.getAttribute('aria-expanded') : null
+    };
+  }
+  function report() {
+    document.getElementById('selfcheck').textContent = out.join('\n');
+  }
+  window.addEventListener('load', function () {
+    (async function () {
+      var open = document.querySelector('[data-board-open]');
+      if (!open) { check(false, 'the board open button exists'); report(); return; }
+      open.click();
+      await wait(200);
+      var s = state();
+      check(!!s.handle && !!s.tools, 'the board builds its handle and tools');
+      check(s.handleShown && !s.toolsShown && s.expanded === 'false',
+            'the board opens with the rail collapsed',
+            'handle=' + s.handleShown + ' tools=' + s.toolsShown + ' aria-expanded=' + s.expanded);
+
+      s.handle.click();
+      await wait(200);
+      s = state();
+      check(!s.handleShown && s.toolsShown && s.expanded === 'true',
+            'the handle tap expands the rail',
+            'handle=' + s.handleShown + ' tools=' + s.toolsShown + ' aria-expanded=' + s.expanded);
+
+      var firstTool = s.tools.querySelector('button');
+      firstTool.focus();
+      await wait(6600);
+      s = state();
+      check(s.toolsShown && !s.handleShown && s.expanded === 'true',
+            'the idle timer does not collapse the rail under focus',
+            'tools=' + s.toolsShown + ' aria-expanded=' + s.expanded);
+      check(document.activeElement === firstTool,
+            'focus stays on the tool while the timer defers',
+            'active=' + (document.activeElement ? document.activeElement.tagName : 'null'));
+
+      document.activeElement.blur();
+      await wait(6600);
+      s = state();
+      check(s.handleShown && !s.toolsShown && s.expanded === 'false',
+            'the rail collapses once focus has left it',
+            'handle=' + s.handleShown + ' tools=' + s.toolsShown + ' aria-expanded=' + s.expanded);
+
+      s.handle.click();
+      await wait(200);
+      s = state();
+      var tool = s.tools.querySelector('button');
+      tool.focus();
+      tool.click();
+      await wait(300);
+      s = state();
+      check(s.handleShown && !s.toolsShown && s.expanded === 'false',
+            'picking a tool collapses the rail',
+            'handle=' + s.handleShown + ' tools=' + s.toolsShown);
+      check(document.activeElement === s.handle,
+            'the collapse returns focus to the handle',
+            'active=' + (document.activeElement ? document.activeElement.className : 'null'));
+      report();
+    })().catch(function (err) {
+      check(false, 'the scenario ran without throwing', String(err));
+      report();
+    });
+  });
+})();
+</script>
+</body>
+</html>
