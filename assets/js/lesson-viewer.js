@@ -2423,6 +2423,14 @@
     try { el.stage.scrollIntoView(); } catch (err) { reportSoft(err); }
   }
 
+  /* الصفحة المعروضة تُعلن حدثًا واحدًا لكل تغيير: شريط الشرح يتبعها به،
+     فلا يُعاد حساب الصفحة من DOM ولا يعرف أحد الصفحة من مصدرين. */
+  function announcePage() {
+    try {
+      document.dispatchEvent(new window.CustomEvent('pg:viewer-page', { detail: { page: state.current } }));
+    } catch (err) { reportSoft(err); }
+  }
+
   function statusLine(extra) {
     var base = 'الصفحة ' + state.current + ' من ' + state.pages.length;
     if (state.reduced) { base += ' — وضع تقليل الحركة: الحركة متاحة بالطلب'; }
@@ -2505,6 +2513,7 @@
     teardownStage();
 
     state.current = n;
+    announcePage();
     state.mounted = false;
     setPhase('INTERACTIVE_LOADING');
     markActive();
@@ -2600,6 +2609,7 @@
       markActive();
       updateButtons();
       setStatus(statusLine(''));
+      announcePage();
       var page = pageByIndex(n);
       if (page && page.li) {
         try { page.li.scrollIntoView(); } catch (err) { reportSoft(err); }

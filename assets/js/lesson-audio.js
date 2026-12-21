@@ -137,6 +137,16 @@
     else { el.pause(); }
   }
 
+  /* اتباع الصفحة: يُحمّل مقطعها، ويواصل التشغيل إن كان يعمل أو إن كان
+     الانتقال من نهاية مقطع. صفحة بلا شرح تُنظّف المقطع وتُعلن السبب. */
+  var advancing = false;
+
+  function follow(pageNumber, force) {
+    var wasPlaying = !!force || advancing || (el && !el.paused);
+    load(pageNumber);
+    if (wasPlaying && hasClip(pageNumber)) { play(); }
+  }
+
   function nextPage() {
     var next = document.querySelector('[data-viewer-next]');
     if (next && !next.disabled) { next.click(); return true; }
@@ -164,10 +174,13 @@
       setPlaying(false);
       stopLoop();
       paint();
-      /* نهاية المقطع: الصفحة التالية إن وُجد شرح لها، وإلا يتوقّف بهدوء. */
+      /* نهاية المقطع: الصفحة التالية إن وُجد شرح لها، وإلا يتوقّف بهدوء.
+         الانتقال نفسه يعلن الصفحة الجديدة، فالتشغيل المتصل يبدأ من هناك. */
       var pageNumber = page + 1;
       if (!hasClip(pageNumber)) { return; }
-      if (nextPage()) { window.setTimeout(function () { load(currentPage()); play(); }, 400); }
+      advancing = true;
+      nextPage();
+      advancing = false;
     });
     document.body.appendChild(el);
 
@@ -186,14 +199,13 @@
       });
     }
 
-    var select = document.querySelector('[data-viewer-jump]');
-    if (select) {
-      select.addEventListener('change', function () {
-        var wasPlaying = el && !el.paused;
-        load(currentPage());
-        if (wasPlaying) { play(); }
-      });
-    }
+    /* تبديل الصفحة من العارض (زر أو قائمة أو نهاية مقطع) يبدّل المقطع:
+       الصفحة التي عليها الطالب هي التي تُسمع، بلغتها المختارة. */
+    document.addEventListener('pg:viewer-page', function (evt) {
+      var wanted = evt && evt.detail ? parseInt(evt.detail.page, 10) : 0;
+      if (!wanted || wanted === page) { return; }
+      follow(wanted);
+    });
 
     /* الارتفاع يُقاس على الشريط السفلي نفسه: الشريط يقف فوقه تمامًا. */
     var chrome = document.querySelector('[data-viewer-controls]') ||
