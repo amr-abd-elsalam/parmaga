@@ -849,10 +849,12 @@ summary:focus-visible {
   background-color: var(--pg-paper);
 }
 
+/* صفحة المنهج لافتة لا صفحة عنوان: العنوان أصغر من عنوان غلاف الدرس (48px)،
+   وقائمة الدروس هي ما يملأ الصفحة. */
 .page-hub main h1 {
   margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-4);
-  font-size: var(--pg-font-size-heading-1);
-  line-height: var(--pg-line-height-heading-1);
+  font-size: clamp(1.5rem, 3.2vw, 2rem);
+  line-height: 1.25;
   color: var(--pg-navy-700);
 }
 

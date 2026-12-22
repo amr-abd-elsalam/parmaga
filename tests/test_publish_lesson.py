@@ -419,6 +419,13 @@ class AllNewLessonTests(unittest.TestCase):
             target = os.path.join(self.root, rel)
             os.makedirs(os.path.dirname(target), exist_ok=True)
             shutil.copy2(os.path.join(REPO_ROOT, rel), target)
+        # صفحات المنهج الست جزء من المستودع، فنسخة الاختبار تعكسها: بلاها يخرج
+        # صف التنقل في النسخة ناقصًا فيفشل الاختبار على المنشئ السليم.
+        for hub_path, _html in publish_lesson.build_hub_pages():
+            rel = os.path.join(hub_path[1:], "index.html")
+            target = os.path.join(self.root, rel)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copy2(os.path.join(REPO_ROOT, rel), target)
         patcher = mock.patch.multiple(
             publish_lesson, REPO_ROOT=self.root, cmd_verify=lambda _config_path: 0)
         patcher.start()
