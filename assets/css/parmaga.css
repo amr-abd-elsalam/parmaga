@@ -774,6 +774,46 @@ summary:focus-visible {
   line-height: var(--pg-line-height-body);
 }
 
+/* «المنهج كامل — الوحدات والدروس» wears the term bar's shape, homepage only: same
+   fill, same text colour, same size and weight, same padding, same gold start-edge
+   accent, same rhythm, full content width, no radius. The accent is not a frame: it is
+   the bar's own inline-start rule, and matching the reference means carrying it. */
+.page-home .home-course-link {
+  margin-block: var(--pg-space-9) var(--pg-space-7);
+}
+
+.page-home .home-course-link > a.action-link {
+  display: block;
+  box-sizing: border-box;
+  inline-size: var(--pg-size-full);
+  min-height: 0;
+  padding: var(--pg-space-3) var(--pg-space-4);
+  border: 0;
+  border-inline-start: var(--pg-border-width-strong) solid var(--pg-gold-500);
+  border-radius: 0;
+  background: var(--pg-navy-700);
+  color: var(--pg-paper);
+  font-size: var(--pg-font-size-heading-3);
+  font-weight: 700;
+  line-height: var(--pg-line-height-body);
+  text-align: start;
+  justify-content: flex-start;
+  text-decoration: none;
+}
+
+.page-home .home-course-link > a.action-link:hover {
+  background: var(--pg-navy-900);
+  color: var(--pg-paper);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.page-home .home-course-link > a.action-link:focus-visible {
+  outline: var(--pg-focus-width) solid var(--pg-navy-700);
+  outline-offset: var(--pg-focus-offset);
+  box-shadow: 0 0 0 var(--pg-focus-offset) var(--pg-paper);
+}
+
 /* Keep the continuous notebook ruling on main.
    Local measured ruling is intentionally disabled. */
 
