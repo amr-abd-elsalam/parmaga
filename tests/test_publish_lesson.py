@@ -645,3 +645,25 @@ class StructuredDataTests(unittest.TestCase):
                 self.assertNotIn("BreadcrumbList", types)
                 self.assertEqual(types, ["LearningResource"])
 
+class CacheBusterTests(unittest.TestCase):
+    """كل صفحة مخدومة تربط الورقة ببصمة تساوي بصمة الملف الآن.
+
+    الاختبار يمشي على الصفحات المولّدة نفسها لا على قائمة يحتفظ بها إنسان:
+    القائمة هي الطريقة التي نسي بها رابطان البصمة اليوم.
+    """
+
+    def test_every_served_page_carries_the_current_stylesheet_hash(self):
+        root = pathlib.Path(REPO_ROOT)
+        version = publish_lesson.css_version()
+        self.assertTrue(version)
+        pages = sorted(root.glob("**/index.html"))
+        pages = [p for p in pages if ".git" not in p.parts]
+        self.assertGreaterEqual(len(pages), 22)
+        for path in pages:
+            with self.subTest(page=str(path.relative_to(root))):
+                text = path.read_text(encoding="utf-8")
+                links = re.findall(r'href="/assets/css/parmaga\.css(\?v=[0-9a-f]+)?"', text)
+                self.assertTrue(links, "no stylesheet link")
+                for query in links:
+                    self.assertEqual(query, "?v=%s" % version)
+

@@ -106,6 +106,36 @@ def lesson_meta_description(config, grade_label):
 SCHEMA_BLOCKS_PATH = os.path.join(TOOLS_DIR, "schema_blocks.json")
 
 
+CSS_LINK_RE = re.compile(r'href="/assets/css/parmaga\.css(?:\?v=[0-9a-f]+)?"')
+
+
+def css_version():
+    """بصمة ورقة الأنماط: مصدر واحد لكل صفحة تربطها، فلا تُنسى صفحة."""
+    path = Path(REPO_ROOT) / "assets" / "css" / "parmaga.css"
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:8] if path.is_file() else ""
+
+
+def stamp_css_version(html, version=None):
+    """يضع البصمة الحالية في كل رابط للورقة، ويصلح رابطًا بلا بصمة أو ببصمة قديمة."""
+    version = version or css_version()
+    return CSS_LINK_RE.sub('href="/assets/css/parmaga.css?v=%s"' % version, html)
+
+
+def stamp_static_pages():
+    """يختم الصفحات المكتوبة بيد: الرئيسة وصفحة الشروط، فلا تعود بلا بصمة."""
+    stamped = []
+    for rel in ("index.html", "terms/index.html"):
+        path = os.path.join(REPO_ROOT, rel)
+        if not os.path.isfile(path):
+            continue
+        before = read_text(path)
+        after = stamp_css_version(before)
+        if after != before:
+            safe_write(path, after, "crlf", force=True)
+            stamped.append(rel)
+    return stamped
+
+
 def schema_blocks():
     """كتل JSON-LD لكل مسار، كما وردت منقّاة ومتحقَّقًا منها في المواصفة."""
     with open(SCHEMA_BLOCKS_PATH, encoding="utf-8") as handle:
@@ -910,6 +940,12 @@ def cmd_patch(config_path, output_dir, force=False, in_place=False):
     return 0
 
 
+def _stamp_after_write():
+    """الصفحات المكتوبة بيد تُختم في كل مسار كتابة، فلا تبقى بلا بصمة."""
+    for rel in stamp_static_pages():
+        print("stamp: %s" % rel)
+
+
 
 # ---------------------------------------------------------------------------
 # صفحات المنهج (hub): المنهج، الترم، وأربع وحدات. النصوص من مواصفة SEO النهائية
@@ -1080,6 +1116,8 @@ def cmd_hubs(in_place=False, output_dir=None, force=False):
         sitemap = sitemap.replace("</urlset>", block + "</urlset>")
     safe_write(sitemap_path, sitemap, "lf", force=True)
     print("hubs: sitemap updated")
+    for rel in stamp_static_pages():
+        print("hubs: stamped %s" % rel)
     return 0
 
 def cmd_verify(config_path):
@@ -1125,6 +1163,7 @@ def cmd_all(config_path, output_dir, force=False, in_place=False):
         return rc
 
     # 4. verify
+    _stamp_after_write()
     return cmd_verify(config_path)
 
 
