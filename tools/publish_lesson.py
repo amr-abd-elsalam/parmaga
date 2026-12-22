@@ -1140,6 +1140,26 @@ def build_hub_pages():
                 '<span class="home-unit-label">الترم الأول:</span> أربع وحدات، أربعة عشر درسًا.</h2>\n'
                 '<div class="hub-measure">\n<ol class="lesson-picker-list" role="list">\n'
                 + "\n".join(items) + '\n</ol>\n</div>\n</section>')
+    # الترم الثاني في الصفحة نفسها، بالشكل نفسه وبلا رابط: صفوفه نص لا هدف نقر،
+    # فلا href ولا بديل ولا حالة تحويم ولا مؤشر يد. الغلاف يحمل الصنف نفسه فيأخذ
+    # الحدّ والحشو والمقاس ذاتهما، ويُضاف cursor: default وحده في الورقة.
+    term2_items = []
+    for chapter, unit_h1, _t, _d, _i, _c in TERM2_UNIT_COPY:
+        count = len(TERM2_LESSONS[chapter])
+        term2_items.append(
+            '<li class="lesson-picker-item">'
+            '<span class="lesson-picker-link lesson-picker-link--static">'
+            '<span class="lesson-picker-head">'
+            '<span class="lesson-picker-code">%s &#183; %d دروس</span>'
+            '<span class="lesson-picker-title">%s</span>'
+            '</span></span></li>'
+            % (html_escape(unit_h1.split(": ", 1)[0]), count,
+               html_escape(unit_h1.split(": ", 1)[-1])))
+    sections += ('\n<section class="page-section hub-index" aria-labelledby="term-2">\n'
+                 '<h2 id="term-2" class="home-unit-title">'
+                 '<span class="home-unit-label">الترم الثاني:</span> ثلاث وحدات، تسعة دروس.</h2>\n'
+                 '<div class="hub-measure">\n<ol class="lesson-picker-list" role="list">\n'
+                 + "\n".join(term2_items) + '\n</ol>\n</div>\n</section>')
     pages.append(render(COURSE_PATH, course["title"], course["h1"], course["desc"],
                         course["intro"], sections,
                         _crumb([("الرئيسية", "/"), ("المنهج", None)])))
