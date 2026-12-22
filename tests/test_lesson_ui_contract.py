@@ -575,6 +575,20 @@ class TestSpeedContract(SourceTestCase):
         self.assertIn('[data-viewer-stage="on"] .lesson-return', self.css)
         self.assertIn("min-block-size: var(--pg-touch-target);", self.css)
 
+    def test_a_seek_carries_its_time_into_the_narration_load(self):
+        """القفزة داخل المقطع تصل إلى الصوت بعد تحميل بياناته، لا قبله.
+
+        كتابة currentTime قبل loadedmetadata تُسقطها إعادة تحميل المصدر،
+        فكان السحب يعيد الصفحة والمقطع إلى الصفر. والمؤشر يُقرأ بعد حساب
+        نوافذ السطور، وإلا قرأ نوافذ الخطة السابقة فعاد إلى أول سطر.
+        """
+        self.assertIn("function startNarration(gen, at)", self.js)
+        self.assertIn("startNarration(gen, fromTime);", self.js)
+        self.assertIn("function applyPendingSeek(a)", self.js)
+        self.assertIn("applyPendingSeek(a); paintProgress();", self.js)
+        self.assertIn("if (fromTime > 0) { fromIdx = queueIndexAt(fromTime); }", self.js)
+        self.assertNotIn("try { narration.el.currentTime = fromTime; }", self.js)
+
     def test_the_sheet_has_one_mode_entry_and_nothing_else(self):
         """زر وضع واحد لكل حالة، ولا زر ثانٍ بجانبه.
 
