@@ -1051,10 +1051,11 @@ def build_hub_pages():
             '<li class="lesson-picker-item" data-unit-id="%s%s/">'
             '<a class="lesson-picker-link" href="%s%s/">'
             '<span class="lesson-picker-head">'
-            '<span class="lesson-picker-code">الوحدة %s &#183; %d دروس</span>'
+            '<span class="lesson-picker-code">%s &#183; %d دروس</span>'
             '<span class="lesson-picker-title">%s</span>'
             '</span></a></li>'
-            % (TERM_PATH, chapter, TERM_PATH, chapter, arabic_ordinal(i), count,
+            % (TERM_PATH, chapter, TERM_PATH, chapter,
+               html_escape(unit_h1.split(": ", 1)[0]), count,
                html_escape(unit_h1.split(": ", 1)[-1])))
     # Variant B: the picker's own rows as content on the page, no bar, no dialog.
     sections = ('<section class="page-section hub-index" aria-labelledby="term-1">\n'
