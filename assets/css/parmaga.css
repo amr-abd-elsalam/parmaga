@@ -3216,33 +3216,23 @@ body:not(.page-lesson) .site-footer {
    the sections, no hairline above them, no panel around the contents.
    ========================================================================== */
 
+/* مسار التصفح في صفحة الشروط هو مكوّن الفهارس نفسه. وقواعد .page-terms ol تلي
+   .hub-crumb ol في الملف فتمنح قائمة المسار هامشًا سفليًّا وحشيًّا لم يطلبها،
+   فيرتفع الشريط 64px بدل 46 وينزاح عن موضعه. هذا المحدِّد أخصّ فيعيد للقائمة
+   هامشها الصفري وحشوها، فيقف الشريط حيث يقف في صفحة الكورس والترم. */
+.page-terms .hub-crumb ol {
+  margin: var(--pg-space-0);
+  padding: var(--pg-space-0) var(--pg-space-3);
+}
+
 .page-terms main > * {
   max-inline-size: 38rem;
   margin-inline: auto;
   text-align: start;
 }
 
-/* في الأعلى رابط هادئ حيث يصل القارئ؛ وفي الأسفل زر واضح حيث يغادر.
-   هذا التفاوت مقصود: واحد يدخل، وواحد يخرج. */
-.terms-nav {
-  display: flex;
-  justify-content: flex-start;
-}
-
-.terms-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--pg-touch-target);
-  padding-inline-end: var(--pg-space-3);
-  color: var(--pg-navy-700);
-  font-size: .95rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
 /* على الزجاج يصير الرابط والنص بلون واحد، فالعُرف وحده يميّز الرابط:
    خط تحت الكلمة، بلا إطار ولا خلفية. */
-.terms-nav a,
 .terms-contents a {
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -3250,7 +3240,6 @@ body:not(.page-lesson) .site-footer {
   text-decoration-color: currentColor;
 }
 
-.terms-nav a:hover,
 .terms-contents a:hover {
   text-decoration-thickness: 2px;
 }
@@ -3342,7 +3331,6 @@ body:not(.page-lesson) .site-footer {
 .page-terms main,
 .page-terms p,
 .page-terms li,
-.terms-nav a,
 .terms-contents a,
 .terms-foot a,
 .terms-doc h2 {
