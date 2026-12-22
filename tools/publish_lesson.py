@@ -83,17 +83,25 @@ def lesson_page_title(config, grade_label):
 def lesson_meta_description(config, grade_label):
     """وصف الصفحة: سؤال الدرس أولًا، ثم ذيل رتبته المسجّلة."""
     code = config["displayNumber"]
+    # الرتبة المسجّلة تحكم حيث وُجدت، فلا تتغيّر وصفًا منشورًا. ودرس جديد بلا
+    # رتبة يأخذ أول رتبة يتّسع لها الوصف: الجدول اليدوي يتأخر دائمًا عن الدروس
+    # الجديدة، وتوقّف النشر لأجله عطل لا حارس.
     tier = DESCRIPTION_TIERS.get(code)
-    if tier is None:
-        raise SystemExit(
-            "build: no description tier recorded for lesson %s; "
-            "add one to DESCRIPTION_TIERS" % code)
     tails = {
         1: " \u2014 الدرس %s، %s، %d صفحة بالعربية والإنجليزية."
            % (code, grade_label, config["declaredPageCount"]),
         2: " \u2014 الدرس %s، %s." % (code, grade_label),
         3: " (الدرس %s)" % code,
     }
+    if tier is None:
+        for candidate in (1, 2, 3):
+            if len(config["pivotQuestionAr"] + tails[candidate]) <= META_DESCRIPTION_MAX:
+                tier = candidate
+                break
+        else:
+            raise SystemExit(
+                "build: no description tier fits lesson %s within %d chars"
+                % (code, META_DESCRIPTION_MAX))
     text = config["pivotQuestionAr"] + tails[tier]
     if len(text) > META_DESCRIPTION_MAX:
         raise SystemExit(
@@ -1148,15 +1156,30 @@ def build_hub_pages():
     # بأنه قابل للنقر ويقود إلى 404. تُبنى الصفحة الآن ليكون للترم عنوان دائم
     # قبل أن يصل أول درس، وتُضاف البطاقات وحدها عند النشر.
     term2_units = []
-    for chapter, unit_h1, _t, _d, _i, _c in TERM2_UNIT_COPY:
+    for chapter, unit_h1, unit_title, unit_desc, unit_intro, _c in TERM2_UNIT_COPY:
+        published = lessons.get(chapter, [])
+        published_codes = {entry["code"] for entry in published}
+        cards = _unit_block(unit_h1, published, chapter, heading=False) if published else ""
         rows = "\n".join('<p>%s — %s</p>' % (html_escape(code), html_escape(title))
-                         for code, title in TERM2_LESSONS[chapter])
+                         for code, title in TERM2_LESSONS[chapter]
+                         if code not in published_codes)
         term2_units.append(
             '<section class="page-section" aria-labelledby="%s">\n'
-            '<h2 id="%s" class="home-unit-title">%s</h2>\n%s\n</section>'
-            % (chapter, chapter, html_escape(unit_h1), rows))
+            '<h2 id="%s" class="home-unit-title">%s</h2>\n%s%s\n</section>'
+            % (chapter, chapter, html_escape(unit_h1), rows, cards))
+        # صفحة الوحدة تُبنى حين يوجد درس منشور فيها وحده: صفحة وحدة بلا درس
+        # منشور صفحة رقيقة بلا مضمون، ومكانها في صفحة الترم حتى يُنشر أول درس.
+        if published:
+            pages.append(render(TERM2_PATH + chapter + "/", unit_title, unit_h1, unit_desc,
+                                [unit_intro],
+                                _unit_block(unit_h1, published, "lessons", heading=False),
+                                _crumb([("الرئيسية", "/"), ("المنهج", COURSE_PATH),
+                                        ("الترم الثاني", TERM2_PATH),
+                                        (unit_h1.split(": ", 1)[0], None)])))
     term2_sections = ('<p class="home-unpublished-note">دروس هذا الترم لم تُنشر بعد.</p>\n'
-                      + "\n".join(term2_units))
+                      if not any(lessons.get(c[0]) for c in TERM2_UNIT_COPY)
+                      else '')
+    term2_sections += "\n".join(term2_units)
     pages.append(render(TERM2_PATH, TERM2_COPY["title"], TERM2_COPY["h1"], TERM2_COPY["desc"],
                         TERM2_COPY["intro"], term2_sections,
                         _crumb([("الرئيسية", "/"), ("المنهج", COURSE_PATH), ("الترم الثاني", None)])))
