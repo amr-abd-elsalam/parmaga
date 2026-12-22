@@ -39,6 +39,7 @@ TOOLS_DIR = os.path.join(REPO_ROOT, "tools")
 if TOOLS_DIR not in sys.path:
     sys.path.insert(0, TOOLS_DIR)
 
+import normalize_rtl_svg  # noqa: E402
 import verify_lesson  # noqa: E402
 
 # السنة الدراسية التي تظهر في العناوين: ثابت واحد يقرأه كل نص يطبع سنة.
@@ -232,6 +233,16 @@ def lesson_html_relpath_for(config):
 def scan_svg(svg_abs_path):
     with open(svg_abs_path, "rb") as f:
         raw = f.read()
+    # بوابة التطبيع: صفحة SVG لم تُطبَّع تُرسم معكوسة الأسطر على WebKit/iOS.
+    # النشر يقيس ما في القرص، فالصفحة غير المطبَّعة تفشل بصوت عالٍ بدل أن تُنشر.
+    # التطبيع فعل صريح: tools/normalize_rtl_svg.py.
+    text = raw.decode("utf-8")
+    if normalize_rtl_svg.normalize(text) != text:
+        raise SystemExit(
+            "un-normalised RTL page SVG: %s\n"
+            "run: python3 tools/normalize_rtl_svg.py --stdout %s > /tmp/p.svg && mv /tmp/p.svg %s"
+            % (svg_abs_path, svg_abs_path, svg_abs_path)
+        )
     sha = hashlib.sha256(raw).hexdigest()
     n_bytes = len(raw)
     root = ET.fromstring(raw)

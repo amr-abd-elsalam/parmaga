@@ -147,11 +147,9 @@
 </g>
 
 <!-- Paragraph: TLS definition -->
-<text x="950" y="154" direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c">
-  <tspan x="950" dy="0">&#x200F;<tspan font-weight="bold" fill="#c0392b">TLS</tspan> (Transport Layer Security)&#x200E;</tspan>
-  <tspan x="950" dy="40">أمان طبقة النقل: بروتوكول أمان يقدم</tspan>
-  <tspan x="950" dy="40"><tspan font-weight="bold" fill="#17457f">ثلاث حمايات:</tspan></tspan>
-</text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="154"><tspan x="950">&#x200F;<tspan font-weight="bold" fill="#c0392b">TLS</tspan> (Transport Layer Security)&#x200E;</tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="194"><tspan x="950">أمان طبقة النقل: بروتوكول أمان يقدم</tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="234"><tspan x="950"><tspan font-weight="bold" fill="#17457f">ثلاث حمايات:</tspan></tspan></text>
 <text x="120" y="274" direction="ltr" unicode-bidi="plaintext" text-anchor="start" font-family="Segoe Print, Comic Sans MS, Arial, sans-serif" font-size="29" fill="#152b42">
   <tspan x="120" dy="0"><tspan font-weight="bold" fill="#c0392b">TLS</tspan> (Transport Layer Security): a</tspan>
   <tspan x="120" dy="40">security protocol that gives</tspan>
@@ -159,31 +157,25 @@
 </text>
 
 <!-- Bullet 1: Confidentiality -->
-<text x="950" y="434" direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c">
-  <tspan x="950" dy="0"><tspan font-weight="bold" fill="#c0392b">السرية</tspan> Confidentiality: <tspan font-weight="bold" fill="#17457f">تُشفَّر</tspan> البيانات،</tspan>
-  <tspan x="950" dy="40">فلا يقرؤها المتجسس.</tspan>
-</text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="434"><tspan x="950"><tspan font-weight="bold" fill="#c0392b">السرية</tspan> Confidentiality: <tspan font-weight="bold" fill="#17457f">تُشفَّر</tspan> البيانات،</tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="474"><tspan x="950">فلا يقرؤها المتجسس.</tspan></text>
 <text x="132" y="514" direction="ltr" unicode-bidi="plaintext" text-anchor="start" font-family="Segoe Print, Comic Sans MS, Arial, sans-serif" font-size="29" fill="#152b42">
   <tspan x="132" dy="0"><tspan font-weight="bold" fill="#c0392b">Confidentiality:</tspan> the data is <tspan font-weight="bold" fill="#17457f">encrypted,</tspan></tspan>
   <tspan x="132" dy="40">so an eavesdropper cannot read it.</tspan>
 </text>
 
 <!-- Bullet 2: Integrity -->
-<text x="950" y="594" direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c">
-  <tspan x="950" dy="0"><tspan font-weight="bold" fill="#c0392b">السلامة</tspan> Integrity: إذا عدّل أحد البيانات</tspan>
-  <tspan x="950" dy="40">في الطريق، <tspan font-weight="bold" fill="#2e7d32">يُكتشف التعديل.</tspan></tspan>
-</text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="594"><tspan x="950"><tspan font-weight="bold" fill="#c0392b">السلامة</tspan> Integrity: إذا عدّل أحد البيانات</tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="634"><tspan x="950">في الطريق، <tspan font-weight="bold" fill="#2e7d32">يُكتشف التعديل.</tspan></tspan></text>
 <text x="132" y="674" direction="ltr" unicode-bidi="plaintext" text-anchor="start" font-family="Segoe Print, Comic Sans MS, Arial, sans-serif" font-size="29" fill="#152b42">
   <tspan x="132" dy="0"><tspan font-weight="bold" fill="#c0392b">Integrity:</tspan> if someone changes the data</tspan>
   <tspan x="132" dy="40">on the way, <tspan font-weight="bold" fill="#2e7d32">the change is detected.</tspan></tspan>
 </text>
 
 <!-- Bullet 3: Authentication -->
-<text x="950" y="754" direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c">
-  <tspan x="950" dy="0"><tspan font-weight="bold" fill="#c0392b">المصادقة</tspan> Authentication: تتأكد أنك تتصل</tspan>
-  <tspan x="950" dy="40">بالخادم الحقيقي، عن طريق <tspan font-weight="bold" fill="#17457f">الشهادة الرقمية</tspan></tspan>
-  <tspan x="950" dy="40">التي يقدمها.</tspan>
-</text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="754"><tspan x="950"><tspan font-weight="bold" fill="#c0392b">المصادقة</tspan> Authentication: تتأكد أنك تتصل</tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="794"><tspan x="950">بالخادم الحقيقي، عن طريق <tspan font-weight="bold" fill="#17457f">الشهادة الرقمية</tspan></tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="834"><tspan x="950">التي يقدمها.</tspan></text>
 <text x="132" y="874" direction="ltr" unicode-bidi="plaintext" text-anchor="start" font-family="Segoe Print, Comic Sans MS, Arial, sans-serif" font-size="29" fill="#152b42">
   <tspan x="132" dy="0"><tspan font-weight="bold" fill="#c0392b">Authentication:</tspan> you make sure you are</tspan>
   <tspan x="132" dy="40">talking to the real server, through the</tspan>

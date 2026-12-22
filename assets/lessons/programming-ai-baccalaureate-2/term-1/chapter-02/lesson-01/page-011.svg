@@ -181,12 +181,10 @@
   <polygon points="26,4 31.29,18.72 46.92,19.2 34.56,28.78 38.93,43.8 26,35 13.07,43.8 17.44,28.78 5.08,19.2 20.71,18.72" fill="#ffd24a" stroke="#22303f" stroke-width="2.5" stroke-linejoin="round"/>
 </g>
 
-<text x="950" y="154" direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c">
-  <tspan x="950" dy="0">التشفير بالمفتاح العام Public-key (Asymmetric):</tspan>
-  <tspan x="950" dy="40">يستخدم زوجًا من المفاتيح المرتبطة رياضيًا:</tspan>
-  <tspan x="950" dy="40"><tspan font-weight="bold" fill="#17457f">مفتاحًا عامًا</tspan> يُنشر للجميع، <tspan font-weight="bold" fill="#17457f">ومفتاحًا خاصًا</tspan></tspan>
-  <tspan x="950" dy="40">لا يغادر صاحبه أبدًا.</tspan>
-</text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="154"><tspan x="950">التشفير بالمفتاح العام Public-key (Asymmetric):</tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="194"><tspan x="950">يستخدم زوجًا من المفاتيح المرتبطة رياضيًا:</tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="234"><tspan x="950"><tspan font-weight="bold" fill="#17457f">مفتاحًا عامًا</tspan> يُنشر للجميع، <tspan font-weight="bold" fill="#17457f">ومفتاحًا خاصًا</tspan></tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="274"><tspan x="950">لا يغادر صاحبه أبدًا.</tspan></text>
 <text x="120" y="314" direction="ltr" unicode-bidi="plaintext" text-anchor="start" font-family="Segoe Print, Comic Sans MS, Arial, sans-serif" font-size="29" fill="#152b42">
   <tspan x="120" dy="0">Public-key (asymmetric) cryptography: it</tspan>
   <tspan x="120" dy="40">uses a pair of mathematically linked keys:</tspan>
@@ -194,20 +192,16 @@
   <tspan x="120" dy="40"><tspan font-weight="bold" fill="#17457f">private key</tspan> that never leaves its owner.</tspan>
 </text>
 
-<text x="950" y="514" direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c">
-  <tspan x="950" dy="0">ما يُشفَّر <tspan font-weight="bold" fill="#17457f">بالمفتاح العام</tspan></tspan>
-  <tspan x="950" dy="40">لا يفكه إلا <tspan font-weight="bold" fill="#17457f">المفتاح الخاص</tspan> المقابل له.</tspan>
-</text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="514"><tspan x="950">ما يُشفَّر <tspan font-weight="bold" fill="#17457f">بالمفتاح العام</tspan></tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="554"><tspan x="950">لا يفكه إلا <tspan font-weight="bold" fill="#17457f">المفتاح الخاص</tspan> المقابل له.</tspan></text>
 <text x="120" y="594" direction="ltr" unicode-bidi="plaintext" text-anchor="start" font-family="Segoe Print, Comic Sans MS, Arial, sans-serif" font-size="29" fill="#152b42">
   <tspan x="120" dy="0">What is encrypted with the <tspan font-weight="bold" fill="#17457f">public key</tspan></tspan>
   <tspan x="120" dy="40">can only be decrypted by</tspan>
   <tspan x="120" dy="40">its matching <tspan font-weight="bold" fill="#17457f">private key</tspan>.</tspan>
 </text>
 
-<text x="950" y="754" direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c">
-  <tspan x="950" dy="0"><tspan font-weight="bold" fill="#2e7d32">ميزته:</tspan> لا يحتاج إلى سر مشترك مسبقًا.</tspan>
-  <tspan x="950" dy="40"><tspan font-weight="bold" fill="#17457f">وعيبه:</tspan> أبطأ بكثير من التشفير المتماثل.</tspan>
-</text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="754"><tspan x="950"><tspan font-weight="bold" fill="#2e7d32">ميزته:</tspan> لا يحتاج إلى سر مشترك مسبقًا.</tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="794"><tspan x="950"><tspan font-weight="bold" fill="#17457f">وعيبه:</tspan> أبطأ بكثير من التشفير المتماثل.</tspan></text>
 <text x="120" y="834" direction="ltr" unicode-bidi="plaintext" text-anchor="start" font-family="Segoe Print, Comic Sans MS, Arial, sans-serif" font-size="29" fill="#152b42">
   <tspan x="120" dy="0"><tspan font-weight="bold" fill="#2e7d32">Its strength:</tspan> it needs no shared secret</tspan>
   <tspan x="120" dy="40">in advance. <tspan font-weight="bold" fill="#17457f">Its drawback:</tspan> it is much</tspan>

@@ -140,10 +140,8 @@
 <text x="540" y="154" direction="ltr" unicode-bidi="plaintext" text-anchor="middle" font-family="Segoe Print, Comic Sans MS, Arial, sans-serif" font-size="28" font-weight="normal" fill="#152b42">Exam Traps</text>
 
 <!-- Key sentence strip text -->
-<text x="935" y="234" direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" font-weight="bold" fill="#17457f">
-  <tspan x="935" dy="0">أي خيار فيه «وحده» أو «فقط» أو «جميع»</tspan>
-  <tspan x="935" dy="40">أو «لا داعي للتحقق»، راجعه مرتين.</tspan>
-</text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" font-weight="bold" fill="#17457f" x="935" y="234"><tspan x="935">أي خيار فيه «وحده» أو «فقط» أو «جميع»</tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" font-weight="bold" fill="#17457f" x="935" y="274"><tspan x="935">أو «لا داعي للتحقق»، راجعه مرتين.</tspan></text>
 <text x="140" y="314" direction="ltr" unicode-bidi="plaintext" text-anchor="start" font-family="Segoe Print, Comic Sans MS, Arial, sans-serif" font-size="29" font-weight="bold" fill="#17457f">
   <tspan x="140" dy="0">Any option with "alone," "only,"</tspan>
   <tspan x="140" dy="40">"all," or "no need to verify" —</tspan>
@@ -151,30 +149,24 @@
 </text>
 
 <!-- Warning card: item 1 -->
-<text x="935" y="474" direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" font-weight="normal" fill="#225f9c">
-  <tspan x="935" dy="0">× <tspan font-weight="bold" fill="#17457f">جدار الحماية</tspan> <tspan font-weight="bold" fill="#c0392b">وحده</tspan> كافٍ:</tspan>
-  <tspan x="935" dy="40">لا يرى الفيروس في الاتصال المسموح.</tspan>
-</text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" font-weight="normal" fill="#225f9c" x="935" y="474"><tspan x="935">× <tspan font-weight="bold" fill="#17457f">جدار الحماية</tspan> <tspan font-weight="bold" fill="#c0392b">وحده</tspan> كافٍ:</tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" font-weight="normal" fill="#225f9c" x="935" y="514"><tspan x="935">لا يرى الفيروس في الاتصال المسموح.</tspan></text>
 <text x="140" y="554" direction="ltr" unicode-bidi="plaintext" text-anchor="start" font-family="Segoe Print, Comic Sans MS, Arial, sans-serif" font-size="29" font-weight="normal" fill="#152b42">
   <tspan x="140" dy="0">× A <tspan font-weight="bold" fill="#17457f">firewall</tspan> <tspan font-weight="bold" fill="#c0392b">alone</tspan> is enough:</tspan>
   <tspan x="140" dy="40">it misses viruses in allowed traffic.</tspan>
 </text>
 
 <!-- Warning card: item 2 -->
-<text x="935" y="674" direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" font-weight="normal" fill="#225f9c">
-  <tspan x="935" dy="0">× الـ VPN <tspan font-weight="bold" fill="#c0392b">تحذف</tspan> الفيروسات:</tspan>
-  <tspan x="935" dy="40">هي تحمي الطريق، والحذف <tspan font-weight="bold" fill="#17457f">لبرنامج المكافحة.</tspan></tspan>
-</text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" font-weight="normal" fill="#225f9c" x="935" y="674"><tspan x="935">× الـ VPN <tspan font-weight="bold" fill="#c0392b">تحذف</tspan> الفيروسات:</tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" font-weight="normal" fill="#225f9c" x="935" y="714"><tspan x="935">هي تحمي الطريق، والحذف <tspan font-weight="bold" fill="#17457f">لبرنامج المكافحة.</tspan></tspan></text>
 <text x="140" y="754" direction="ltr" unicode-bidi="plaintext" text-anchor="start" font-family="Segoe Print, Comic Sans MS, Arial, sans-serif" font-size="29" font-weight="normal" fill="#152b42">
   <tspan x="140" dy="0">× A VPN <tspan font-weight="bold" fill="#c0392b">deletes</tspan> viruses: it protects</tspan>
   <tspan x="140" dy="40">the road; <tspan font-weight="bold" fill="#17457f">antivirus</tspan> deletes them.</tspan>
 </text>
 
 <!-- Warning card: item 3 -->
-<text x="935" y="874" direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" font-weight="normal" fill="#225f9c">
-  <tspan x="935" dy="0">× الـ DMZ تعرّض <tspan font-weight="bold" fill="#c0392b">جميع</tspan> الخوادم:</tspan>
-  <tspan x="935" dy="40">تعرّض <tspan font-weight="bold" fill="#17457f">الخوادم العامة</tspan> فقط، وتعزلها.</tspan>
-</text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" font-weight="normal" fill="#225f9c" x="935" y="874"><tspan x="935">× الـ DMZ تعرّض <tspan font-weight="bold" fill="#c0392b">جميع</tspan> الخوادم:</tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" font-weight="normal" fill="#225f9c" x="935" y="914"><tspan x="935">تعرّض <tspan font-weight="bold" fill="#17457f">الخوادم العامة</tspan> فقط، وتعزلها.</tspan></text>
 <text x="140" y="954" direction="ltr" unicode-bidi="plaintext" text-anchor="start" font-family="Segoe Print, Comic Sans MS, Arial, sans-serif" font-size="29" font-weight="normal" fill="#152b42">
   <tspan x="140" dy="0">× A DMZ exposes <tspan font-weight="bold" fill="#c0392b">all</tspan> servers:</tspan>
   <tspan x="140" dy="40">it exposes only <tspan font-weight="bold" fill="#17457f">public servers,</tspan></tspan>
