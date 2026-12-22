@@ -9,7 +9,7 @@
 - مسار الأصول: `/assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-03/lesson-02/`
 - Course: `programming-ai-baccalaureate-2` — البرمجة والذكاء الاصطناعي، ثانية بكالوريا
 - Term: `term-1` — ترم أول
-- العنوان العربي: طرق الاتصال في تطبيقات الوب
+- العنوان العربي: طرق الاتصال في تطبيقات الويب
 - العنوان الإنجليزي: Web Application Communication Methods
 - السؤال المحوري: كيف يتواصل العميل والخادم لتشغيل تطبيق الويب، وما القواعد والرسائل التي يستخدمانها؟
 
