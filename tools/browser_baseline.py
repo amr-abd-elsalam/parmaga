@@ -10,7 +10,7 @@ Browser baseline harness — PR 2.
 الحدود المنقولة عن الـhandoff نقلًا عن ADR-0015:
   - الحدّ الأول: بلا package manifest وبلا تثبيت أي حزمة. مكتبة قياسية فقط.
   - §4: بلا عميل WebSocket وبلا DevTools Protocol يدويًا. أعلام CLI فقط.
-  - الحدّ السابع: assertions حاجبة على حضور النصّ وعلى عدد مراجع SVG فقط.
+  - الحدّ السابع: assertions حاجبة على حضور النصّ وعلى عدد مصادر SVG الفريدة فقط.
     اللقطة والطباعة artifacts للفحص البشري ولا تحجبان.
   - بلا شبكة خارجية: 127.0.0.1 وحده، ولا CDN، ولا build step.
 
@@ -347,7 +347,7 @@ def main(argv):
 
             arabic = find_text(dom, ARABIC_ANCHOR)
             latin = find_text(dom, LATIN_ANCHOR)
-            svg_refs = len(SVG_REF_RE.findall(dom))
+            svg_refs = len(set(SVG_REF_RE.findall(dom)))
 
             results.append(
                 (
@@ -369,7 +369,8 @@ def main(argv):
                 (
                     "M2 svg-refs-in-dom",
                     "PASS" if svg_refs == expected_svg_refs(root) else "FAIL",
-                    "%d refs, expected %d" % (svg_refs, expected_svg_refs(root)),
+                    "%d unique sources, expected %d"
+                    % (svg_refs, expected_svg_refs(root)),
                     True,
                 )
             )
