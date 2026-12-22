@@ -1056,31 +1056,15 @@ def build_hub_pages():
             '</span></a></li>'
             % (TERM_PATH, chapter, TERM_PATH, chapter, arabic_ordinal(i), count,
                html_escape(unit_h1.split(": ", 1)[-1])))
-    bar = ('<nav class="lesson-switch" data-lesson-switch aria-label="التنقل بين الوحدات">\n'
-           '<button type="button" class="lesson-switch-open" data-lesson-picker '
-           'aria-haspopup="dialog" aria-expanded="false" aria-controls="lesson-picker" '
-           'aria-label="الوحدات">\n'
-           '<span class="lesson-switch-code" data-lesson-here>الوحدات الأربع</span>\n'
-           '<span class="lesson-switch-caret" aria-hidden="true">&#9662;</span>\n'
-           '</button>\n</nav>\n'
-           '<dialog class="viewer-sheet lesson-picker" id="lesson-picker" '
-           'data-lesson-picker-dialog aria-label="الوحدات">\n'
-           '<div class="viewer-sheet-head">'
-           '<p class="viewer-sheet-title">الوحدات</p>'
-           '<button type="button" class="viewer-sheet-close" data-lesson-picker-close '
-           'aria-label="إغلاق">&#10005;</button></div>\n'
-           '<ol class="lesson-picker-list" data-lesson-list role="list">\n'
-           + "\n".join(items) + '\n</ol>\n'
-           '<p class="lesson-picker-home-row"><a class="lesson-picker-home" href="/">الرئيسية</a></p>\n'
-           '</dialog>')
+    # Variant B: the picker's own rows as content on the page, no bar, no dialog.
     sections = ('<section class="page-section hub-index" aria-labelledby="term-1">\n'
                 '<h2 id="term-1" class="home-unit-title">'
                 '<span class="home-unit-label">الترم الأول:</span> أربع وحدات، أربعة عشر درسًا.</h2>\n'
-                + bar + '\n</section>')
+                '<ol class="lesson-picker-list" role="list">\n'
+                + "\n".join(items) + '\n</ol>\n</section>')
     pages.append(render(COURSE_PATH, course["title"], course["h1"], course["desc"],
                         course["intro"], sections,
-                        _crumb([("الرئيسية", "/"), ("المنهج", None)]),
-                        script='<script src="/assets/js/lesson-nav.js" defer></script>'))
+                        _crumb([("الرئيسية", "/"), ("المنهج", None)])))
 
     # الترم: الوحدات الأربع، كل وحدة عنوانها ثم بطاقات دروسها
     term = HUB_COPY[TERM_PATH]
