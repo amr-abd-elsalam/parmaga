@@ -814,6 +814,12 @@ summary:focus-visible {
   box-shadow: 0 0 0 var(--pg-focus-offset) var(--pg-paper);
 }
 
+/* اسم المالك في سطر الحقوق بلون بنّي من عائلة النص البرتقالي: تمييز باللون وحده،
+   بلا وزن ولا مقاس ولا خطّ. النسبة على الورق 5.14:1، فوق حدّ 4.5:1 لنص 13.6px. */
+.site-footer .footer-name {
+  color: var(--pg-orange-text);
+}
+
 /* Keep the continuous notebook ruling on main.
    Local measured ruling is intentionally disabled. */
 
