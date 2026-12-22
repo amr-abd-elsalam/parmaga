@@ -41,7 +41,7 @@
 </nav>
 <dialog class="viewer-sheet lesson-picker" id="lesson-picker" data-lesson-picker-dialog aria-label="الدروس">
 <div class="viewer-sheet-head">
-<h2 class="viewer-sheet-title">الدروس</h2>
+<p class="viewer-sheet-title">الدروس</p>
 <button type="button" class="viewer-sheet-close" data-lesson-picker-close aria-label="إغلاق">&#10005;</button>
 </div>
 <p class="lesson-picker-note">الترم الأول</p>
@@ -84,7 +84,7 @@
 <span class="viewer-group viewer-nav-start" role="group" data-a11y="groupLangNav" aria-label="لغة الشرح والتنقل">
 <span class="viewer-lang" role="group" data-a11y="groupLangAudio" aria-label="لغة الشرح الصوتي">
 <button type="button" class="viewer-bar-btn viewer-lang-btn" data-viewer-lang="ar" aria-pressed="true" aria-label="العربية">ع</button>
-<button type="button" class="viewer-bar-btn viewer-lang-btn" data-viewer-lang="en" aria-pressed="false" aria-label="الإنجليزية">EN</button>
+<button type="button" class="viewer-bar-btn viewer-lang-btn" data-viewer-lang="en" aria-pressed="false" aria-label="الإنجليزية EN">EN</button>
 </span>
 <span class="viewer-divider" aria-hidden="true"></span>
 <button type="button" class="viewer-bar-btn" data-viewer-next aria-label="الصفحة التالية"><span aria-hidden="true">&#8594;</span></button>
@@ -100,11 +100,12 @@
 <input class="viewer-range" data-viewer-range type="range" min="0" max="100" step="0.1" value="0" aria-label="موضع التشغيل في المقطع">
 <span class="viewer-time" data-viewer-total>0:00</span>
 </div>
+<p class="viewer-sr" id="board-help">ارسم بإصبعك أو بالمؤشر داخل مربع البورد. أزرار الشريط تختار اللون وتتراجع وتعيد وتفتح صفحة جديدة، ومفتاح Escape يغلق البورد.</p>
 <dialog class="viewer-sheet" id="viewer-panel-nav" data-viewer-panel="nav" data-a11y="dialogNav" aria-label="اختيار الصفحة">
 <div class="viewer-sheet-head"><h2 class="viewer-sheet-title">الصفحات</h2><button type="button" class="viewer-sheet-close" data-viewer-close data-a11y="close" aria-label="إغلاق">✕</button></div>
 <p class="viewer-jump-label viewer-sr" id="viewer-page-label">الصفحة</p>
 <div class="viewer-picker">
-<button type="button" class="viewer-picker__button" id="viewer-page-select" data-viewer-jump role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="viewer-page-listbox" aria-labelledby="viewer-page-label"><span class="viewer-picker__value" data-viewer-jump-value>1 من 42</span><span class="viewer-picker__chev" aria-hidden="true">▾</span></button>
+<button type="button" class="viewer-picker__button" id="viewer-page-select" data-viewer-jump role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="viewer-page-listbox" aria-labelledby="viewer-page-label viewer-page-value"><span class="viewer-picker__value" id="viewer-page-value" data-viewer-jump-value>1 من 42</span><span class="viewer-picker__chev" aria-hidden="true">▾</span></button>
 <ul class="viewer-picker__list" id="viewer-page-listbox" data-viewer-jump-list role="listbox" aria-labelledby="viewer-page-label" hidden></ul>
 </div>
 <button type="button" class="viewer-btn" data-viewer-mode>العرض التفاعلي لهذه الصفحة</button>
@@ -140,11 +141,11 @@
 
 <li class="lesson-page" id="page-1" data-page-index="1">
 <h2>الصفحة 1 من 42</h2>
-<img class="lesson-page-image" data-page-image src="/assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-03/page-001.svg" width="1080" height="1350" alt="الدرس ‎3-1‎">
+<img class="lesson-page-image" data-page-image src="/assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-03/page-001.svg" width="1080" height="1350" fetchpriority="high" alt="الوحدة الأولى ـ الدرس الثالث">
 <details class="lesson-transcript">
 <summary>نص الصفحة 1</summary>
 <div class="transcript-body">
-<p lang="ar" dir="rtl">الدرس ‎3-1‎</p>
+<p lang="ar" dir="rtl">الوحدة الأولى ـ الدرس الثالث</p>
 <p lang="ar" dir="rtl">الذكاء الاصطناعي في الحياة اليومية والصناعة</p>
 <p lang="en" dir="ltr">Lesson 1-3</p>
 <p lang="en" dir="ltr">AI in Daily Life and Industry</p>

@@ -3118,7 +3118,10 @@
       if (focusFirst) { try { focusFirst.focus(); } catch (err2) { reportSoft(err2); } }
     }
     applyDisclosure();
-    if (rescue && !rescue.hidden) {
+    /* بورد مفتوح: التركيز ملكه، ولا يُسحب منه إلى زر «⋯» عند إغلاق
+       اللوحة التي فُتح منها. */
+    var boardOpen = !!document.querySelector('.pg-lesson-board-dialog[open]');
+    if (rescue && !rescue.hidden && !boardOpen) {
       try { rescue.focus(); } catch (err) { reportSoft(err); }
     }
     armPanelTimer();
@@ -3311,8 +3314,8 @@
     prev: { ar: 'الصفحة السابقة', en: 'Previous page' },
     pick: { ar: 'اختيار الصفحة', en: 'Choose page' },
     more: { ar: 'المزيد', en: 'More' },
-    langAr: { ar: 'العربية', en: 'Arabic' },
-    langEn: { ar: 'الإنجليزية', en: 'English' },
+    langAr: { ar: 'العربية ع', en: 'Arabic ع' },
+    langEn: { ar: 'الإنجليزية EN', en: 'English EN' },
     slider: { ar: 'موضع التشغيل في المقطع', en: 'Playback position in the clip' },
     noteError: { ar: 'تعذّر تحميل صوت هذه الصفحة', en: 'The audio for this page could not be loaded' },
     paused: { ar: 'موقوف مؤقتًا', en: 'Paused' },
@@ -3352,7 +3355,7 @@
     };
     set('[data-viewer-next]', t('next'));
     set('[data-viewer-prev]', t('prev'));
-    set('[data-viewer-disclosure="nav"]', t('pick'));
+    markCountLabel();
     set('[data-viewer-disclosure="motion"]', t('more'));
     set('[data-viewer-lang="ar"]', t('langAr'));
     set('[data-viewer-lang="en"]', t('langEn'));
@@ -3390,6 +3393,13 @@
     return extra ? base + ' — ' + extra : base;
   }
 
+  /* الاسم يحمل الرقم الظاهر: قارئ الشاشة وأمر الصوت يجدان «1» في الاسم،
+     لا وصفًا مجرّدًا بلا رقم. مصدر واحد للاسم مع تغيّر الصفحة واللغة. */
+  function markCountLabel() {
+    var tile = el.count ? el.count.closest('[data-viewer-disclosure="nav"]') : null;
+    if (tile) { tile.setAttribute('aria-label', t('pick') + ' ' + state.current); }
+  }
+
   function updateButtons() {
     var interactive = (state.mode === 'interactive');
     var loading = (state.phase === 'INTERACTIVE_LOADING') || !!state.audioStarting;
@@ -3409,6 +3419,7 @@
     if (el.count) {
       el.count.textContent = String(state.current);
     }
+    markCountLabel();
     if (el.play) {
       /* اسم الفعل التالي لا وصف الحالة الحالية، والأيقونة تتبعه. وأثناء
          تحميل صفحة جديدة يبقى الزر على حالته السابقة: لا يقفز إلى «متوقف». */
@@ -3924,6 +3935,26 @@
     return !!(el.jumpList && !el.jumpList.hidden);
   }
 
+  /* عدد خلايا الصف الأول كما رُسم: الصف الواحد هو كل خلية تشاركه أعلى
+     حدوده. لا ثابت 6 هنا، فالعمود يتغيّر مع العرض. */
+  function jumpColumns() {
+    var opts = jumpOptions();
+    if (!opts.length) { return 1; }
+    var top = Math.round(opts[0].getBoundingClientRect().top);
+    var n = 0;
+    for (var i = 0; i < opts.length; i += 1) {
+      if (Math.round(opts[i].getBoundingClientRect().top) !== top) { break; }
+      n += 1;
+    }
+    return n || 1;
+  }
+
+  function jumpRtl() {
+    var node = el.jumpList || el.jump;
+    if (!node) { return true; }
+    return getComputedStyle(node).direction !== 'ltr';
+  }
+
   function markJumpCurrent() {
     /* حبّة شيت الصفحات تعرض الرقم والإجمالي كما في النموذج المرجعي. حبّة
        الشريط السفلي وحدها تعرض الرقم بلا إجمالي: قرار المالك هناك لاختصار
@@ -4391,6 +4422,15 @@
       el.langBtns = controls.querySelectorAll('[data-viewer-lang]');
       el.panelNav = controls.querySelector('[data-viewer-panel="nav"]');
       el.panelMotion = controls.querySelector('[data-viewer-panel="motion"]');
+      /* Escape قد يُغلق الحوار بـcancel قبل أن يصل المفتاح إلى معالج
+         الشريط، فيبقى state.openPanel وaria-expanded على «مفتوح». */
+      var panelList = [el.panelNav, el.panelMotion];
+      for (var pn = 0; pn < panelList.length; pn += 1) {
+        if (!panelList[pn]) { continue; }
+        panelList[pn].addEventListener('cancel', function () {
+          if (state.openPanel !== null) { setOpenPanel(null); }
+        });
+      }
       el.fabNav = controls.querySelector('[data-viewer-disclosure="nav"]');
       el.fabMotion = controls.querySelector('[data-viewer-disclosure="motion"]');
 
@@ -4457,11 +4497,18 @@
           if (k === 'ArrowDown' || k === 'ArrowUp') { ev.preventDefault(); openJump(); }
           return;
         }
-        if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Home' || k === 'End' || k === 'PageDown' || k === 'PageUp') {
+        if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'ArrowLeft' || k === 'ArrowRight' ||
+            k === 'Home' || k === 'End' || k === 'PageDown' || k === 'PageUp') {
           el.jumpList.setAttribute('data-kbd', 'true');
         }
-        if (k === 'ArrowDown') { ev.preventDefault(); setJumpIndex(jumpIndex + 1, true); }
-        else if (k === 'ArrowUp') { ev.preventDefault(); setJumpIndex(jumpIndex - 1, true); }
+        /* الشبكة مصفوفة: السهم الرأسي ينتقل صفًّا كاملًا، والأفقي خلية
+           واحدة في اتجاه RTL. عدد الأعمدة يُقاس من الصف المرسوم لا من
+           رقم ثابت، فيبقى صحيحًا عند 5 أعمدة تحت 364px. */
+        var cols = jumpColumns();
+        if (k === 'ArrowDown') { ev.preventDefault(); setJumpIndex(jumpIndex + cols, true); }
+        else if (k === 'ArrowUp') { ev.preventDefault(); setJumpIndex(jumpIndex - cols, true); }
+        else if (k === 'ArrowLeft') { ev.preventDefault(); setJumpIndex(jumpIndex + (jumpRtl() ? 1 : -1), true); }
+        else if (k === 'ArrowRight') { ev.preventDefault(); setJumpIndex(jumpIndex + (jumpRtl() ? -1 : 1), true); }
         else if (k === 'Home') { ev.preventDefault(); setJumpIndex(0, true); }
         else if (k === 'End') { ev.preventDefault(); setJumpIndex(jumpOptions().length - 1, true); }
         else if (k === 'PageDown') { ev.preventDefault(); setJumpIndex(jumpIndex + 5, true); }
