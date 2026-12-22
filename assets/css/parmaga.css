@@ -842,9 +842,31 @@ summary:focus-visible {
 }
 
 .page-hub main {
-  max-width: 72ch;
+  width: var(--pg-size-full);
+  max-width: var(--pg-content-width);
   margin: var(--pg-space-0) auto;
-  padding: var(--pg-space-4) var(--pg-space-3);
+  padding: var(--pg-space-6) var(--pg-space-4);
+  background-color: var(--pg-paper);
+}
+
+.page-hub main h1 {
+  margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-4);
+  font-size: var(--pg-font-size-heading-1);
+  line-height: var(--pg-line-height-heading-1);
+  color: var(--pg-navy-700);
+}
+
+.page-hub main h2 {
+  margin: var(--pg-space-5) var(--pg-space-0) var(--pg-space-3);
+  font-size: var(--pg-font-size-heading-3);
+  line-height: var(--pg-line-height-heading-3);
+  color: var(--pg-navy-700);
+}
+
+.hub-crumb {
+  background-color: var(--pg-paper);
+  max-width: var(--pg-content-width);
+  margin: var(--pg-space-0) auto;
 }
 
 .hub-crumb ol {
