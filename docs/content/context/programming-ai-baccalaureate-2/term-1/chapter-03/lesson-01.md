@@ -9,7 +9,7 @@
 - مسار الأصول: `/assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-03/lesson-01/`
 - Course: `programming-ai-baccalaureate-2` — البرمجة والذكاء الاصطناعي، ثانية بكالوريا
 - Term: `term-1` — ترم أول
-- العنوان العربي: البنية العامة لتطبيقات الوب
+- العنوان العربي: البنية العامة لتطبيقات الويب
 - العنوان الإنجليزي: The Overall Structure of Web Applications
 - السؤال المحوري: كيف يُبنى تطبيق الويب، وكيف تعمل طبقاته الثلاث معًا للاستجابة لما يفعله المستخدم؟
 

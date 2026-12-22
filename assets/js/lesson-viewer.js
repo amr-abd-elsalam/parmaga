@@ -437,7 +437,7 @@
      (currentTime) فلا يتراكم انحراف المؤقتات ولا الـjitter.
      sync.done وsync.total بالوحدات غير المقيسة نفسها التي تمرّ على scaled(). */
   var PACE_MIN = 0.5, PACE_MAX = 2.5, RATE_MIN = 0.5, RATE_MAX = 2.5, LINE_PACE_MAX = 6;
-  var sync = { on: false, factor: 1, total: 0, done: 0, timer: 0, timelineOn: false, segFactor: {} };
+  var sync = { on: false, factor: 1, total: 0, done: 0, timer: 0, paint: 0, timelineOn: false, segFactor: {} };
 
   function clampNum(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
@@ -2027,7 +2027,7 @@
 
   var LANG_LIST = ['ar', 'en'];
   /* narration.gen هو حارس الجيل نفسه: أي callback بعده يُسقط نفسه. */
-  var narration = { el: null, gen: -1, page: 0, lang: 'ar', index: null, timelines: { ar: null, en: null } };
+  var narration = { el: null, gen: -1, page: 0, lang: 'ar', index: null, timelines: { ar: null, en: null }, tlWait: { ar: null, en: null } };
 
   /* ذاكرة الجلسة وحدها: لا يُقرأ ولا يُكتب خارج الصفحة. */
   function readLang() {
@@ -2064,14 +2064,17 @@
 
   /* خطوط الزمن: audio/timeline-<lang>.json. الصفحة بلا مدخل تعمل كما هي اليوم. */
   function loadTimeline(lang) {
-    if (!NARRATION_MODE || !AUDIO_AVAILABLE || typeof window.fetch !== 'function') { return; }
-    if (narration.timelines[lang] !== null) { return; }
+    if (!NARRATION_MODE || !AUDIO_AVAILABLE || typeof window.fetch !== 'function') { return null; }
+    if (narration.timelines[lang] !== null) { return narration.tlWait[lang]; }
     narration.timelines[lang] = {};
-    window.fetch(AUDIO_BASE + 'timeline-' + lang + '.json').then(function (res) {
+    /* الوعد يُحفظ مع الطلب: من يعيد بناء الخطة بعد تبديل اللغة ينتظره، وإلا
+       قرأ applyLineWindows خط زمن فارغًا فبقي كل سطر بلا نافذة. */
+    narration.tlWait[lang] = window.fetch(AUDIO_BASE + 'timeline-' + lang + '.json').then(function (res) {
       return res.ok ? res.json() : null;
     }).then(function (data) {
       narration.timelines[lang] = (data && typeof data === 'object') ? data : {};
     }).catch(function () { narration.timelines[lang] = {}; });
+    return narration.tlWait[lang];
   }
 
   function timelineFor(page, lang) {
@@ -2189,7 +2192,7 @@
     /* ملف تالف أو مفقود: صمت بلا استثناء وبلا rejection. */
     a.addEventListener('error', onAudioError);
     a.addEventListener('ended', onAudioEnded);
-    a.addEventListener('loadedmetadata', function () { audioNote(''); paintProgress(); });
+    a.addEventListener('loadedmetadata', function () { audioNote(''); applyPendingSeek(a); paintProgress(); });
     a.addEventListener('durationchange', function () { paintProgress(); });
     /* الواجهة تتبع العنصر لا نيّةً داخلية: تشغيل/إيقاف/انتظار/جاهز */
     a.addEventListener('play', function () {
@@ -2341,7 +2344,7 @@
     state.running = false; state.paused = false; state.resume = null; state.inProg = null;
     setPhase('INTERACTIVE_IDLE');
     setStatus(statusLine(t('completed')));
-    paintProgress(); updateButtons();
+    stopPaint(); paintProgress(); updateButtons();
     if (wasRunning) { return; }        /* القلم ما زال يكتب: finish() يتولى الانتقال */
     scheduleAdvance();
   }
@@ -2353,7 +2356,7 @@
     state.running = false; state.paused = false;
     audioNote(true);
     setStatus(statusLine(t('audioError')));
-    updateButtons(); paintProgress();
+    stopPaint(); updateButtons(); paintProgress();
   }
 
   /* انتقال واحد فقط: لا يتضاعف من نهاية الصوت ومن نهاية القلم معًا. */
@@ -2404,7 +2407,7 @@
   }
 
   /* play=false: تحميل بلا تشغيل، وهو ما يحتاجه تبديل اللغة أثناء الإيقاف. */
-  function loadNarration(gen, page, lang, play) {
+  function loadNarration(gen, page, lang, play, at) {
     var n = page || state.current;
     var lg = (lang === 'ar' || lang === 'en') ? lang : narration.lang;
     narration.lang = lg;
@@ -2420,14 +2423,27 @@
     narration.page = n;
     narration.gen = gen;
     a.src = narrationSrc(n, lg);
+    pendingSeek = (at > 0) ? at : 0;
     try { a.currentTime = 0; } catch (err) { /* قبل تحميل البيانات */ }
     try { a.playbackRate = effRate(); } catch (err) { /* تجاهل */ }
     armSync(a);
+    applyPendingSeek(a);
     if (play) { playNarration(gen); }
     return true;
   }
 
-  function startNarration(gen) { return loadNarration(gen, state.current, narration.lang, true); }
+  /* قفزة داخل المقطع: الموضع يُحفظ هنا ويُطبَّق بعد أن تحمل البيانات، لأن
+     الكتابة على currentTime قبل loadedmetadata تُسقطها إعادة تحميل المصدر. */
+  var pendingSeek = 0;
+
+  function applyPendingSeek(a) {
+    if (!pendingSeek || !a || !isFinite(a.duration) || a.duration <= 0) { return; }
+    var at = clampNum(pendingSeek, 0, Math.max(0, a.duration - 0.05));
+    pendingSeek = 0;
+    try { a.currentTime = at; } catch (err) { reportSoft(err); }
+  }
+
+  function startNarration(gen, at) { return loadNarration(gen, state.current, narration.lang, true, at); }
 
   /* ---------- حساب المزامنة: عامل الصفحة ثم حلقة التصحيح ---------- */
 
@@ -2463,8 +2479,25 @@
 
   function stopSync() {
     if (sync.timer) { window.clearInterval(sync.timer); sync.timer = 0; }
+    stopPaint();
     sync.on = false;
     sync.factor = 1;
+  }
+
+  /* نبض الواجهة: الشريط والزمن والمعلَن تتقدّم مع المقطع بلا اعتماد على مسار
+     الخطة. نبض syncTick وحده يكفي حين تُبنى الخطة بنوافذ، وينقطع حين تُبنى
+     بلا نوافذ فيتجمد الزمن على حالته الأولى. */
+  function armPaint() {
+    if (sync.paint) { return; }
+    sync.paint = window.setInterval(function () {
+      /* نبض syncTick يتولى الرسم حين تعمل المزامنة؛ هذا النبض لما لا نبض له. */
+      if (state.paused || sync.on) { return; }
+      paintProgress();
+    }, 200);
+  }
+
+  function stopPaint() {
+    if (sync.paint) { window.clearInterval(sync.paint); sync.paint = 0; }
   }
 
   function fmtTime(sec) {
@@ -2506,6 +2539,7 @@
   function armSync(a) {
     var set = function () {
       if (!isFinite(a.duration) || a.duration <= 0) { return; }
+      armPaint();
       if (sync.timelineOn) {
         sync.on = true;
         paintProgress();
@@ -2556,13 +2590,21 @@
     applyLang();
     applyAriaLang();
     setStatus(statusLine(''));
-    loadTimeline(lang);
+    var ready = loadTimeline(lang);
     if (!NARRATION_MODE || !page) { return; }
     /* نفس الصفحة ومن البداية: تعمل الآن إن كان العرض يعمل، وإلا تُحمَّل فقط. */
     if (playing && state.mounted && activeRoot && activePlan) {
       /* تبديل اللغة اثناء الجريان: الصفحة تعيد من الصفر مع المقطع الجديد حتى
-         يبدا القلم والصوت الجديد معا. وفي الايقاف او بعد الانتهاء: تحميل فقط. */
-      startAnimation();
+         يبدا القلم والصوت الجديد معا. وفي الايقاف او بعد الانتهاء: تحميل فقط.
+         وإعادة البناء تنتظر خط الزمن الجديد، فهو مصدر نوافذ السطور. */
+      var gen = state.generation;
+      var rebuild = function () {
+        if (narration.lang !== lang || state.generation !== gen) { return; }
+        if (!(state.running && !state.paused)) { return; }
+        if (!state.mounted || !activeRoot || !activePlan) { return; }
+        startAnimation();
+      };
+      if (ready && typeof ready.then === 'function') { ready.then(rebuild); } else { rebuild(); }
       return;
     }
     loadNarration(state.generation, page, lang, false);
@@ -3760,11 +3802,15 @@
     sync.total = planWork(effRate());
     sync.done = 0;
     applyLineWindows();
+    /* نوافذ السطور تُحسب هنا، فمؤشر القفزة يُقرأ بعدها لا قبلها: قراءته
+       قبل applyLineWindows تجد النوافذ القديمة فتعيد الصفحة إلى أول سطر. */
+    if (fromTime > 0) { fromIdx = queueIndexAt(fromTime); }
     prepare();
     if (state.penVisible) { ensurePen(activeRoot); }
     if (NARRATION_MODE) {
-      /* الشرح المسجل يبدأ مع أول حرف، من إيماءة Play نفسها. */
-      startNarration(gen);
+      /* الشرح المسجل يبدأ مع أول حرف، من إيماءة Play نفسها. ويبدأ من
+         موضع القفزة نفسه: بلا تمريره هنا يعود الصوت إلى الصفر. */
+      startNarration(gen, fromTime);
     } else {
       try { Sound.unlock(); } catch (err) { reportSoft(err); }
       Sound.resume();
@@ -3783,9 +3829,7 @@
       }
       state.at = fromIdx;
     }
-    if (fromTime > 0 && narration.el) {
-      try { narration.el.currentTime = fromTime; } catch (err2) { reportSoft(err2); }
-    }
+    if (fromTime > 0 && narration.el) { applyPendingSeek(narration.el); }
     next(gen);
   }
 
@@ -4184,7 +4228,10 @@
       paintProgress(true);
       return;
     }
-    /* أثناء السحب: الصوت والشريط يتحركان مع الإصبع، والصفحة تلحق عند الإفلات. */
+    /* أثناء السحب: الصوت والشريط يتحركان مع الإصبع، والصفحة تلحق عند الإفلات.
+       الشريط ملك الإصبع حتى الإفلات: بلا هذا القفل يكتب paintProgress قيمة
+       التقدّم الحالية فوق قيمة السحب، فيصل حدث change بـ0 ويقفز إلى الصفر. */
+    rangeBusy = true;
     seekToFraction(f);
   }
 
@@ -4285,7 +4332,8 @@
     var target = clampNum(f * a.duration, 0, a.duration);
     try { a.currentTime = target; } catch (err) { reportSoft(err); }
     if (sync.total > 0) { sync.done = f * sync.total; }
-    paintProgress(true);
+    /* بلا force: الشريط الذي تحت الإصبع لا يُكتب من التقدّم. */
+    paintProgress();
   }
 
   /* فهرس أول عنصر لم يكتمل عند زمن معيّن: ما قبله مكتوب، وما بعده لم يُكتب. */
