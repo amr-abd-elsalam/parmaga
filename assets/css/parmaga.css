@@ -2821,6 +2821,239 @@ summary:focus-visible {
 .site-footer a {
   color: inherit;
 }
+
+/* ==========================================================================
+   Terms page — the sheet becomes glass
+   Same surface as the homepage cards: the tokens below are the ones defined for
+   that treatment, not new ones. The wood reads through the panel. Body text
+   sits on it, so the alpha is the one that clears 4.5:1 at the darkest point of
+   the wood behind the panel — measured, not assumed. The comment beside the
+   value carries the measurement.
+   ========================================================================== */
+
+/* الزجاج الحقيقي: التوكن المشترك نفسه، 0.50. النص يتحمّل عليه لأنه navy-900:
+   قيس على البكسل المركّب عند أغمق نقطة من الخشب خلف اللوحة، 4.90:1 للنص
+   وللعناوين، على 1440 و390. */
+.page-terms main {
+  background-color: var(--pg-glass-bg);
+  background-image: none;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--pg-glass-ring), var(--pg-glass-shadow);
+}
+
+/* A browser without backdrop-filter gets a near-opaque panel instead of text on
+   wood: the same pattern the lesson viewer uses. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .page-terms main {
+    background-color: rgb(253 251 242 / 96%);
+  }
+}
+
+/* ==========================================================================
+   Terms page
+   A document, not a designed object. One title, one measure, headings that are
+   headings, and a way back to the site. No rules under the title, no numbers on
+   the sections, no hairline above them, no panel around the contents.
+   ========================================================================== */
+
+.page-terms main > * {
+  max-inline-size: 38rem;
+  margin-inline: auto;
+  text-align: start;
+}
+
+/* في الأعلى رابط هادئ حيث يصل القارئ؛ وفي الأسفل زر واضح حيث يغادر.
+   هذا التفاوت مقصود: واحد يدخل، وواحد يخرج. */
+.terms-nav {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.terms-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--pg-touch-target);
+  padding-inline-end: var(--pg-space-3);
+  color: var(--pg-navy-700);
+  font-size: .95rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* على الزجاج يصير الرابط والنص بلون واحد، فالعُرف وحده يميّز الرابط:
+   خط تحت الكلمة، بلا إطار ولا خلفية. */
+.terms-nav a,
+.terms-contents a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: currentColor;
+}
+
+.terms-nav a:hover,
+.terms-contents a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.terms-foot {
+  display: flex;
+  justify-content: center;
+  margin-block-start: var(--pg-space-10);
+  padding-block: var(--pg-space-8) var(--pg-space-4);
+}
+
+/* زر الخروج في آخر الصفحة: هيئة الموقع نفسها، معرّف لا رابط عابر. */
+.terms-foot a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--pg-touch-target);
+  min-inline-size: 12rem;
+  padding: var(--pg-space-3) var(--pg-space-7);
+  border: 0;
+  border-radius: 12px;
+  background: var(--pg-glass-bg-hover);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--pg-glass-ring), var(--pg-glass-shadow);
+  color: var(--pg-navy-700);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.terms-foot a:hover {
+  box-shadow: var(--pg-glass-ring-hover), var(--pg-glass-shadow-hover);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .terms-foot a {
+    background: rgb(253 251 242 / 96%);
+  }
+}
+
+/* قائمة محتويات عادية: عناوين الصفحة نفسها، بلا إطار ولا أرقام. */
+.terms-contents {
+  margin-block: var(--pg-space-7) 0;
+}
+
+.terms-contents-label {
+  margin: 0 0 var(--pg-space-2);
+  color: var(--pg-slate-600);
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+.terms-contents ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 800px) {
+  .terms-contents ul {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--pg-space-6);
+  }
+}
+
+.terms-contents li {
+  margin: 0;
+}
+
+.terms-contents a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  color: var(--pg-navy-700);
+  font-size: .93rem;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+
+.page-terms h1 {
+  font-size: clamp(1.7rem, 3.2vw, 2.2rem);
+  line-height: 1.25;
+}
+
+.page-terms main,
+.page-terms p,
+.page-terms li,
+.terms-nav a,
+.terms-contents a,
+.terms-foot a,
+.terms-doc h2 {
+  color: var(--pg-navy-900);
+}
+
+.terms-updated,
+.terms-updated strong,
+.terms-contents-label {
+  color: var(--pg-navy-900);
+  opacity: .82;
+}
+
+.terms-doc {
+  margin-block-start: var(--pg-space-8);
+}
+
+.terms-doc h2 {
+  margin-block: var(--pg-space-7) var(--pg-space-2);
+}
+
+.terms-doc h2:first-child {
+  margin-block-start: 0;
+}
+
+.terms-doc p,
+.terms-doc li {
+  line-height: 1.85;
+}
+
+/* ==========================================================================
+   Terms page — structure a reader can navigate without a mouse
+   A skip link that appears on the first Tab, a visible focus ring on every
+   control, and sections that a screen reader announces by their heading.
+   Logical properties only, so the Arabic document and the English block inside
+   it behave the same way.
+   ========================================================================== */
+
+.skip-link {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  z-index: 20;
+  padding: var(--pg-space-3) var(--pg-space-5);
+  border: var(--pg-border-width-strong) solid var(--pg-navy-700);
+  background-color: var(--pg-paper);
+  color: var(--pg-navy-900);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translate(-50%, -120%);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translate(-50%, 0);
+}
+
+.page-terms :where(a, button, [tabindex]):focus-visible {
+  outline: 3px solid var(--pg-orange-text);
+  outline-offset: 3px;
+}
+
+.terms-section {
+  scroll-margin-block-start: var(--pg-space-5);
+}
+
+#terms-main:focus {
+  outline: none;
+}
+
 @media print {
   body {
     padding: var(--pg-space-0);
@@ -2920,4 +3153,14 @@ summary:focus-visible {
     background: none;
     box-shadow: none;
   }
+  .terms-bar,
+  .terms-contents,
+  .skip-link {
+    display: none;
+  }
+
+  .terms-body {
+    display: block;
+  }
+
 }
