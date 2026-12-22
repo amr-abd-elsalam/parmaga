@@ -11,7 +11,10 @@ from __future__ import annotations
 import contextlib
 import html.parser
 import io
+import json
 import os
+import pathlib
+import re
 import shutil
 import sys
 import tempfile
@@ -600,4 +603,45 @@ class SeoTitlesTests(unittest.TestCase):
         self.assertIn("\u0645\u0639 \u062a\u0633\u062c\u064a\u0644 \u0635\u0648\u062a\u064a", with_audio)
         self.assertNotIn("\u0645\u0639 \u062a\u0633\u062c\u064a\u0644 \u0635\u0648\u062a\u064a", without)
 
+class StructuredDataTests(unittest.TestCase):
+    """JSON-LD: 24 كتلة على 22 صفحة، كلها تُحلَّل، ولا BreadcrumbList على درس.
+
+    الكتل مصدرها `tools/schema_blocks.json`، والصفحات المخدومة تُقارن به، فلا
+    تدخل كتلة إلى صفحة بغير ما ورد في المواصفة، ولا تسقط كتلة بصمت.
+    """
+
+    def _pages(self):
+        root = pathlib.Path(REPO_ROOT)
+        pages = {"/": root / "index.html", "/terms/": root / "terms" / "index.html"}
+        for path in sorted(root.glob("courses/**/index.html")):
+            url = "/" + str(path.relative_to(root)).replace("\\", "/")[:-len("index.html")]
+            pages[url] = path
+        return pages
+
+    def _blocks(self, path):
+        text = path.read_text(encoding="utf-8")
+        return re.findall(r'<script type="application/ld\+json">(.*?)</script>', text, flags=re.S)
+
+    def test_every_page_parses_and_the_total_is_twenty_four(self):
+        expected = publish_lesson.schema_blocks()
+        pages = self._pages()
+        self.assertEqual(sorted(pages), sorted(expected))
+        total = 0
+        for url, path in pages.items():
+            with self.subTest(url=url):
+                raw = self._blocks(path)
+                parsed = [json.loads(item.replace("<\\/", "</")) for item in raw]
+                self.assertEqual(parsed, expected[url])
+                total += len(parsed)
+        self.assertEqual(total, 24)
+
+    def test_lesson_pages_carry_no_breadcrumblist(self):
+        for url, path in self._pages().items():
+            if "/lesson-" not in url:
+                continue
+            with self.subTest(url=url):
+                types = [json.loads(item.replace("<\\/", "</"))["@type"]
+                         for item in self._blocks(path)]
+                self.assertNotIn("BreadcrumbList", types)
+                self.assertEqual(types, ["LearningResource"])
 

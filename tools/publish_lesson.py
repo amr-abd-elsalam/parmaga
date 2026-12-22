@@ -103,6 +103,29 @@ def lesson_meta_description(config, grade_label):
     return text
 
 
+SCHEMA_BLOCKS_PATH = os.path.join(TOOLS_DIR, "schema_blocks.json")
+
+
+def schema_blocks():
+    """كتل JSON-LD لكل مسار، كما وردت منقّاة ومتحقَّقًا منها في المواصفة."""
+    with open(SCHEMA_BLOCKS_PATH, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def schema_for_path(path):
+    """وسوم <script type="application/ld+json"> لمسار واحد، أو فراغ."""
+    blocks = schema_blocks().get(path)
+    if not blocks:
+        return ""
+    tags = []
+    for block in blocks:
+        payload = json.dumps(block, ensure_ascii=False, indent=1)
+        # </script> داخل البيانات ينهي الوسم مبكرًا؛ لا يقع اليوم، ويُحرس.
+        payload = payload.replace("</", "<\\/")
+        tags.append('<script type="application/ld+json">\n%s\n</script>' % payload)
+    return "\r\n".join(tags)
+
+
 def build_lesson_lede(config, subject, has_audio):
     """السطر تحت h1: مكان الدرس، ثم سؤاله، ثم ما تحمله كل صفحة."""
     tail = "\u060C مع تسجيل صوتي" if has_audio else ""
@@ -725,6 +748,7 @@ def build_html(config, manifest):
     html = html.replace("{{DISPLAY_NUMBER}}", config["displayNumber"])
     html = html.replace("{{DECLARED_PAGE_COUNT}}", str(config["declaredPageCount"]))
     html = html.replace("{{PAGES_LIST}}", pages_list)
+    html = html.replace("{{JSONLD}}", schema_for_path(path))
     # صورة الغلاف هي عنصر LCP: تُحمَّل مسبقًا بالمسار نفسه الذي يكتبه
     # render_page_block، فلا مسار ثانٍ يُصان هنا.
     first_image = "/assets/lessons/%s/%s/%s/%s/%s.svg" % (
@@ -990,6 +1014,7 @@ def build_hub_pages():
         html = html.replace("{{HUB_SECTIONS}}", sections)
         html = html.replace("{{HUB_CRUMB}}", crumb)
         html = html.replace("{{CSS_VERSION}}", css_version)
+        html = html.replace("{{JSONLD}}", schema_for_path(path))
         return path, html.replace("\n", "\r\n")
 
     # المنهج: رابط الترم وذكر الترم الثاني نصًّا
