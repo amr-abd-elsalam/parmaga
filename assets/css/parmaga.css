@@ -905,6 +905,14 @@ body:not(.page-lesson) .site-footer {
   color: var(--pg-slate-600);
 }
 
+/* على الشاشات الضيقة يسقط الفاصل: حين يلتف المسار إلى سطر ثانٍ يبدأ الفاصل
+   السطر وحده، فيقرأ الزائر نقطة معلّقة بلا معنى. المسافة تكفي للفصل. */
+@media (max-width: 640px) {
+  .hub-crumb li + li::before {
+    content: none;
+  }
+}
+
 .page-hub ul {
   list-style: none;
   margin: var(--pg-space-0);
