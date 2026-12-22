@@ -774,6 +774,30 @@ summary:focus-visible {
   line-height: var(--pg-line-height-body);
 }
 
+/* «الترم الأول» صار رابطًا: الرابط يملأ الشريط كله ولا يغيّر صندوقه، فيبقى
+   1150x58 كما هو. الحبر والحجم والوزن موروثة، والخطّ لا يظهر إلا عند التحويم
+   والتركيز، فلا يقرأ زائرًا مختلفًا عن الشريطين المجرّدين حتى يقترب منه. */
+.page-home #lessons > h3 > a {
+  display: block;
+  margin: calc(-1 * var(--pg-space-3)) calc(-1 * var(--pg-space-4));
+  padding: var(--pg-space-3) var(--pg-space-4);
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
+
+.page-home #lessons > h3 > a:hover,
+.page-home #lessons > h3 > a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.page-home #lessons > h3 > a:focus-visible {
+  outline: var(--pg-focus-width) solid var(--pg-paper);
+  outline-offset: calc(-1 * var(--pg-focus-width));
+}
+
 /* «المنهج كامل — الوحدات والدروس» wears the term bar's shape, homepage only: same
    fill, same text colour, same size and weight, same padding, same gold start-edge
    accent, same rhythm, full content width, no radius. The accent is not a frame: it is

@@ -396,6 +396,7 @@ class _PublishedLessonLinks(HTMLParser):
         self.count = 0
         self.hrefs = []
         self.bar = 0
+        self.heading = 0
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -407,7 +408,9 @@ class _PublishedLessonLinks(HTMLParser):
         # فجمعه مع الدروس يوقف الأداة بلا سبب. يُستثنى الشريط وحده.
         elif tag == "p" and "home-course-link" in (attrs.get("class") or "") and any(self.sections):
             self.bar += 1
-        elif tag == "a" and any(self.sections) and not self.bar:
+        elif tag == "h3" and any(self.sections):
+            self.heading += 1
+        elif tag == "a" and any(self.sections) and not self.bar and not self.heading:
             self.hrefs.append(attrs.get("href"))
 
     def handle_endtag(self, tag):
@@ -415,6 +418,8 @@ class _PublishedLessonLinks(HTMLParser):
             self.sections.pop()
         elif tag == "p" and self.bar:
             self.bar -= 1
+        elif tag == "h3" and self.heading:
+            self.heading -= 1
 
 
 def published_lesson_paths(root):
