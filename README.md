@@ -29,6 +29,8 @@ Parmaga منصة تعليمية تستهدف السوق المصري وطلاب 
 ```text
 .
 ├── .gitattributes
+├── .gitignore
+├── 2b4ddd3a1d174db31bfa02279b6b64b0.txt
 ├── 404.html
 ├── CNAME
 ├── PROJECT_VISION.md
@@ -46,11 +48,18 @@ Parmaga منصة تعليمية تستهدف السوق المصري وطلاب 
 ├── assets/
 │   ├── css/
 │   │   └── parmaga.css
+│   ├── fonts/
+│   │   ├── Cairo-400.woff2
+│   │   ├── Cairo-700.woff2
+│   │   └── OFL.txt
 │   ├── js/
 │   │   ├── lesson-board.js
+│   │   ├── lesson-nav.js
 │   │   ├── lesson-viewer.js
-│   │   └── pwa-install.js
+│   │   ├── pwa-install.js
+│   │   └── scroll-top.js
 │   ├── images/
+│   │   ├── amr-abdelsalam-ad-1080.webp
 │   │   ├── amr-abdelsalam-ad-1536.webp
 │   │   ├── amr-abdelsalam-ad-768.webp
 │   │   ├── amr-abdelsalam-ad.png
@@ -76,7 +85,8 @@ Parmaga منصة تعليمية تستهدف السوق المصري وطلاب 
 │   ├── ai/
 │   │   ├── AI_ARCHITECT_PROTOCOL.md
 │   │   ├── AI_EXECUTOR_PROTOCOL.md
-│   │   └── ARCHITECT_EVIDENCE_LEDGER.md
+│   │   ├── ARCHITECT_EVIDENCE_LEDGER.md
+│   │   └── rtl-normalization.json
 │   ├── content/
 │   │   ├── CONTENT_INTAKE.md
 │   │   ├── context/
@@ -103,9 +113,11 @@ Parmaga منصة تعليمية تستهدف السوق المصري وطلاب 
 │       ├── ADR-0007-lesson-page-and-progressive-viewer.md
 │       ├── ADR-0008-mobile-lesson-viewer-ux-ui.md
 │       ├── ADR-0009-floating-viewer-controls-and-user-initiated-motion.md
+│       ├── ADR-0010-amendment-1-audio-seek.md
 │       ├── ADR-0010-canonical-lesson-ui-and-back-to-top.md
 │       ├── ADR-0011-lesson-print-contract.md
 │       ├── ADR-0012-full-view-default-and-unified-floating-controls.md
+│       ├── ADR-0013-amendment-1-continuous-playback.md
 │       ├── ADR-0013-viewer-conformance-and-single-gesture-motion.md
 │       ├── ADR-0014-viewer-control-affordance.md
 │       ├── ADR-0015-dependency-scope-and-ci-tooling.md
@@ -114,20 +126,28 @@ Parmaga منصة تعليمية تستهدف السوق المصري وطلاب 
 │       ├── ADR-0018-brand-icons-and-web-manifest.md
 │       ├── ADR-0019-install-promotion-ui.md
 │       ├── ADR-0020-smart-install-banner-and-hero-cta.md
+│       ├── ADR-0021-amendment-1-phone-board-rail.md
+│       ├── ADR-0021-amendment-2-script-budget.md
+│       ├── ADR-0021-amendment-3-rail-handle.md
 │       ├── ADR-0021-lesson-board-overlay.md
 │       ├── ADR-0022-transparent-lesson-ink-overlay.md
 │       ├── ADR-0023-brand-image-refresh.md
 │       ├── ADR-0024-lesson-publication-tool.md
-│       └── ADR-0025-context-packet-cap.md
+│       ├── ADR-0025-context-packet-cap.md
+│       ├── ADR-0026-home-page-cairo-webfonts.md
+│       └── ADR-0027-rtl-svg-normalisation.md
 ├── courses/
 │   └── programming-ai-baccalaureate-2/
 │       ├── index.html
-│       └── term-1/
-│           ├── index.html
-│           ├── chapter-01/   (index.html, lesson-01/index.html, lesson-02/index.html, lesson-03/index.html, lesson-04/index.html)
-│           ├── chapter-02/   (index.html, lesson-01/index.html, lesson-02/index.html, lesson-03/index.html)
-│           ├── chapter-03/   (index.html, lesson-01/index.html, lesson-02/index.html, lesson-03/index.html)
-│           └── chapter-04/   (index.html, lesson-01/index.html, lesson-02/index.html, lesson-03/index.html, lesson-04/index.html)
+│       ├── term-1/
+│       │   ├── index.html
+│       │   ├── chapter-01/   (index.html, lesson-01/index.html, lesson-02/index.html, lesson-03/index.html, lesson-04/index.html)
+│       │   ├── chapter-02/   (index.html, lesson-01/index.html, lesson-02/index.html, lesson-03/index.html)
+│       │   ├── chapter-03/   (index.html, lesson-01/index.html, lesson-02/index.html, lesson-03/index.html)
+│       │   └── chapter-04/   (index.html, lesson-01/index.html, lesson-02/index.html, lesson-03/index.html, lesson-04/index.html)
+│       └── term-2/   (index.html)
+├── terms/
+│   └── index.html
 ├── tests/
 │   ├── test_board_rail_behaviour.py
 │   ├── test_browser_baseline_serve_scope.py
@@ -135,13 +155,21 @@ Parmaga منصة تعليمية تستهدف السوق المصري وطلاب 
 │   ├── test_lesson_board_contract.py
 │   ├── test_lesson_geometry.py
 │   ├── test_lesson_ui_contract.py
+│   ├── test_normalize_rtl_svg.py
 │   ├── test_publish_lesson.py
 │   ├── test_sitemap.py
 │   ├── test_verify_lesson.py
-│   └── test_workflow_checkout_contract.py
+│   ├── test_workflow_checkout_contract.py
+│   └── fixtures/
+│       ├── audio/
+│       │   └── manifest.json
+│       └── geometry-probe.html
 └── tools/
+    ├── _board_rail_selfcheck.html
     ├── browser_baseline.py
     ├── build_sitemap.py
+    ├── indexnow.py
+    ├── normalize_rtl_svg.py
     ├── publish_configs/
     │   └── programming-ai-baccalaureate-2/
     │       └── term-1/
@@ -153,6 +181,7 @@ Parmaga منصة تعليمية تستهدف السوق المصري وطلاب 
     ├── schema_blocks.json
     ├── templates/
     │   ├── context.md.tmpl
+    │   ├── hub-page.html.tmpl
     │   └── lesson-page.html.tmpl
     └── verify_lesson.py
 ```
