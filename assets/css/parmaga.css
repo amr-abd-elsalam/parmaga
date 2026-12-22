@@ -2008,7 +2008,8 @@ body:not(.page-lesson) .site-footer {
 .page-lesson .lesson-switch { display: none; }
 
 @media screen {
-  .page-lesson .lesson-switch {
+  .page-lesson .lesson-switch ,
+  .page-hub .lesson-switch {
     position: sticky;
     inset-block-start: 0;
     z-index: 20;
@@ -2027,7 +2028,8 @@ body:not(.page-lesson) .site-footer {
   /* الشريط العلوي زجاج كالشريط السفلي: القيم نفسها (blur 22px، saturate 1.4،
      حلقة الخشب، الظل) مُكيَّفة لارتفاع الشريط وحافته السفلية وحدها. السطحان
      يُقرآن عائلة واحدة لا ورقتين مختلفتين. */
-  .page-lesson .lesson-switch {
+  .page-lesson .lesson-switch ,
+  .page-hub .lesson-switch {
     background: rgba(253, 251, 242, .66) !important;
     -webkit-backdrop-filter: blur(22px) saturate(1.4);
     backdrop-filter: blur(22px) saturate(1.4);
@@ -2049,7 +2051,9 @@ body:not(.page-lesson) .site-footer {
 }
 
 .page-lesson .lesson-switch-step,
-.page-lesson .lesson-switch-open {
+.page-hub .lesson-switch-step,
+.page-lesson .lesson-switch-open ,
+.page-hub .lesson-switch-open {
   min-block-size: var(--pg-touch-target);
   border: var(--pg-border-width-strong, 2px) solid var(--pg-navy-700);
   border-radius: var(--pg-radius-control);
@@ -2059,7 +2063,8 @@ body:not(.page-lesson) .site-footer {
   cursor: pointer;
 }
 
-.page-lesson .lesson-switch-step {
+.page-lesson .lesson-switch-step ,
+.page-hub .lesson-switch-step {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -2071,7 +2076,8 @@ body:not(.page-lesson) .site-footer {
 }
 
 /* ما بين السهمين: اسم الوحدة والدرس، ويُلمس لفتح قائمة الدروس. */
-.page-lesson .lesson-switch-open {
+.page-lesson .lesson-switch-open ,
+.page-hub .lesson-switch-open {
   flex: 1 1 auto;
   display: flex;
   align-items: center;
@@ -2095,7 +2101,9 @@ body:not(.page-lesson) .site-footer {
 .page-lesson .lesson-switch-step:not([href]) { opacity: 0.4; cursor: default; }
 
 .page-lesson .lesson-switch-step[href]:active,
-.page-lesson .lesson-switch-open:active {
+.page-hub .lesson-switch-step[href]:active,
+.page-lesson .lesson-switch-open:active ,
+.page-hub .lesson-switch-open:active {
   background: var(--pg-navy-700);
   color: var(--pg-paper);
 }
@@ -2417,7 +2425,8 @@ body:not(.page-lesson) .site-footer {
 /* لوحة الدروس (14 درسًا بأسماء الوحدات) لا تتّسع في سقف 560px الذي كفى
    النموذج المرجعي بدرسين: قائمة الدروس تأخذ المتاح كله فوق الشريط، ويبقى
    التمرير الداخلي احتياطًا لا حاجة. */
-.page-lesson .viewer-sheet.lesson-picker {
+.page-lesson .viewer-sheet.lesson-picker ,
+.page-hub .viewer-sheet.lesson-picker {
   max-block-size: calc(100dvh - var(--viewer-bar-h, 106px) - 24px);
 }
 .page-lesson .viewer-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-block-end: 10px; }

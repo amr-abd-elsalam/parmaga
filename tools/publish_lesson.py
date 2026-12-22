@@ -1028,7 +1028,7 @@ def build_hub_pages():
     lessons = _hub_lessons()
     pages = []
 
-    def render(path, title, h1, desc, intro, sections, crumb):
+    def render(path, title, h1, desc, intro, sections, crumb, script=""):
         html = template
         html = html.replace("{{HUB_TITLE}}", html_escape(title, quote=True))
         html = html.replace("{{HUB_DESCRIPTION}}", html_escape(desc, quote=True))
@@ -1039,27 +1039,48 @@ def build_hub_pages():
         html = html.replace("{{HUB_CRUMB}}", crumb)
         html = html.replace("{{CSS_VERSION}}", css_version)
         html = html.replace("{{JSONLD}}", schema_for_path(path))
+        html = html.replace("{{HUB_SCRIPT}}", script)
         return path, html.replace("\n", "\r\n")
 
-    # المنهج: الترم، ثم فهرس الوحدات الأربع بلا بطاقات دروس — كل مستوى وله عمله
+    # المنهج: الترم، ثم الوحدات الأربع في شريط صفحة الدرس نفسه
     course = HUB_COPY[COURSE_PATH]
-    index_rows = []
-    for i, (chapter, unit_h1, _t, _d, _i, context) in enumerate(UNIT_COPY, 1):
+    items = []
+    for i, (chapter, unit_h1, _t, _d, _i, _context) in enumerate(UNIT_COPY, 1):
         count = len(lessons.get(chapter, []))
-        index_rows.append(
-            '<section class="hub-index-item" aria-labelledby="c-unit-%d">\n'
-            '<h3 id="c-unit-%d" class="home-unit-title">'
-            '<a href="%s%s/">%s</a></h3>\n'
-            '<p>%d دروس. %s</p>\n'
-            '</section>' % (i, i, TERM_PATH, chapter, html_escape(unit_h1), count,
-                            html_escape(context)))
+        items.append(
+            '<li class="lesson-picker-item" data-unit-id="%s%s/">'
+            '<a class="lesson-picker-link" href="%s%s/">'
+            '<span class="lesson-picker-head">'
+            '<span class="lesson-picker-code">الوحدة %s &#183; %d دروس</span>'
+            '<span class="lesson-picker-title">%s</span>'
+            '</span></a></li>'
+            % (TERM_PATH, chapter, TERM_PATH, chapter, arabic_ordinal(i), count,
+               html_escape(unit_h1.split(": ", 1)[-1])))
+    bar = ('<nav class="lesson-switch" data-lesson-switch aria-label="التنقل بين الوحدات">\n'
+           '<button type="button" class="lesson-switch-open" data-lesson-picker '
+           'aria-haspopup="dialog" aria-expanded="false" aria-controls="lesson-picker" '
+           'aria-label="الوحدات">\n'
+           '<span class="lesson-switch-code" data-lesson-here>الوحدات الأربع</span>\n'
+           '<span class="lesson-switch-caret" aria-hidden="true">&#9662;</span>\n'
+           '</button>\n</nav>\n'
+           '<dialog class="viewer-sheet lesson-picker" id="lesson-picker" '
+           'data-lesson-picker-dialog aria-label="الوحدات">\n'
+           '<div class="viewer-sheet-head">'
+           '<p class="viewer-sheet-title">الوحدات</p>'
+           '<button type="button" class="viewer-sheet-close" data-lesson-picker-close '
+           'aria-label="إغلاق">&#10005;</button></div>\n'
+           '<ol class="lesson-picker-list" data-lesson-list role="list">\n'
+           + "\n".join(items) + '\n</ol>\n'
+           '<p class="lesson-picker-home-row"><a class="lesson-picker-home" href="/">الرئيسية</a></p>\n'
+           '</dialog>')
     sections = ('<section class="page-section hub-index" aria-labelledby="term-1">\n'
                 '<h2 id="term-1" class="home-unit-title">'
                 '<span class="home-unit-label">الترم الأول:</span> أربع وحدات، أربعة عشر درسًا.</h2>\n'
-                + "\n".join(index_rows) + '\n</section>')
+                + bar + '\n</section>')
     pages.append(render(COURSE_PATH, course["title"], course["h1"], course["desc"],
                         course["intro"], sections,
-                        _crumb([("الرئيسية", "/"), ("المنهج", None)])))
+                        _crumb([("الرئيسية", "/"), ("المنهج", None)]),
+                        script='<script src="/assets/js/lesson-nav.js" defer></script>'))
 
     # الترم: الوحدات الأربع، كل وحدة عنوانها ثم بطاقات دروسها
     term = HUB_COPY[TERM_PATH]
