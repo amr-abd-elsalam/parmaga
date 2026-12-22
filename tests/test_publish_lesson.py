@@ -623,7 +623,7 @@ class StructuredDataTests(unittest.TestCase):
         text = path.read_text(encoding="utf-8")
         return re.findall(r'<script type="application/ld\+json">(.*?)</script>', text, flags=re.S)
 
-    def test_every_page_parses_and_the_total_is_twenty_four(self):
+    def test_every_page_parses_and_the_total_is_twenty_five(self):
         expected = publish_lesson.schema_blocks()
         pages = self._pages()
         self.assertEqual(sorted(pages), sorted(expected))
@@ -634,7 +634,7 @@ class StructuredDataTests(unittest.TestCase):
                 parsed = [json.loads(item.replace("<\\/", "</")) for item in raw]
                 self.assertEqual(parsed, expected[url])
                 total += len(parsed)
-        self.assertEqual(total, 24)
+        self.assertEqual(total, 25)
 
     def test_lesson_pages_carry_no_breadcrumblist(self):
         for url, path in self._pages().items():
