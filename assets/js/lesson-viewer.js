@@ -2985,25 +2985,6 @@
     var h = Math.round(el.controls.getBoundingClientRect().height);
     if (h > 0) { el.stage.style.marginBlockEnd = (h + 24) + 'px'; }
     watchReturnReveal(h);
-    fitStage(h);
-  }
-
-  /* الورقة تُقاس على المساحة المرئية الحقيقية: ارتفاع الشريط مقيس، والنسبة
-     تُقرأ من viewBox الـSVG نفسه. الرقم المكتوب في CSS احتياط قبل أول قياس. */
-  function fitStage(barHeight) {
-    if (!el.stage) { return; }
-    if (!document.body || document.body.getAttribute('data-viewer-stage') !== 'on') { return; }
-    var barH = (typeof barHeight === 'number') ? barHeight
-      : (el.controls ? Math.round(el.controls.getBoundingClientRect().height) : 0);
-    var avail = Math.round(window.innerHeight - barH - 8);
-    if (avail < 200) { return; }
-    var svg = el.stage.querySelector('svg');
-    var ratio = 0.8;
-    if (svg && svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.height > 0) {
-      ratio = svg.viewBox.baseVal.width / svg.viewBox.baseVal.height;
-    }
-    var width = Math.min(1080, Math.round(avail * ratio));
-    el.stage.style.maxInlineSize = width + 'px';
   }
 
   var returnObserver = null;
@@ -3355,15 +3336,6 @@
     var b = pen.getBoundingClientRect();
     if (!b || !b.height) { return; }
     var barH = el.controls ? el.controls.getBoundingClientRect().height : 0;
-    /* في وضع المسرح: إن كانت الورقة كلها داخل المساحة المرئية فالقلم داخل
-       الورقة، ولا شيء يستدعي تمريرًا. الشرط رؤية الورقة كاملة، لا نسبة ثابتة
-       من الشاشة يبلغها القلم في كل ورقة أطول من ثلثيها. */
-    if (el.stage && document.body.getAttribute('data-viewer-stage') === 'on') {
-      var stageRect = el.stage.getBoundingClientRect();
-      if (stageRect.top >= -1 && stageRect.bottom <= window.innerHeight - barH + 1) {
-        return;
-      }
-    }
     var limit = window.innerHeight - barH - 24;
     /* الهدف أعلى من الحد: خط القلم يبقى في الثلث الأوسط من المساحة المرئية،
        فيتّسع هامش بين نبضتين ولا يسبق القلم التمرير في الصفحات المزدحمة. */

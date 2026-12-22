@@ -353,42 +353,6 @@ def manifest_to_text(manifest):
     return dumps_canonical(manifest) + "\n"
 
 
-def transcript_rows(transcript):
-    """Return the transcript as (item, row_class) pairs.
-
-    A run of Arabic lines followed by a run of English lines of the same length
-    is paired line by line, so the two languages sit side by side in one row.
-    Anything that does not line up that way (a code line, a title block whose
-    runs differ in length) is marked solo and takes the whole row: pairing a
-    line with a translation that does not belong to it reads as deliberate and
-    is worse than no pairing at all.
-    """
-    rows = []
-    i = 0
-    count = len(transcript)
-    while i < count:
-        j = i
-        while j < count and transcript[j].get("lang") == "ar":
-            j += 1
-        k = j
-        while k < count and transcript[k].get("lang") == "en":
-            k += 1
-        arabic = transcript[i:j]
-        english = transcript[j:k]
-        if arabic and len(arabic) == len(english):
-            for arabic_item in arabic:
-                rows.append((arabic_item, "tr-ar"))
-            for english_item in english:
-                rows.append((english_item, "tr-en"))
-            i = k
-        else:
-            stop = k if k > i else i + 1
-            for item in transcript[i:stop]:
-                rows.append((item, "tr-solo"))
-            i = stop
-    return rows
-
-
 def render_page_block(page, transcript, total, is_first, config):
     n = page["order"]
     page_id = page["id"]
@@ -402,19 +366,15 @@ def render_page_block(page, transcript, total, is_first, config):
     lines = [
         '<li class="lesson-page" id="%s" data-page-index="%d">' % (html_id, n),
         "<h2>الصفحة %d من %d</h2>" % (n, total),
-        '<a class="lesson-page-zoom" href="%s" target="_blank" rel="noopener">' % src,
         '<img class="lesson-page-image" data-page-image src="%s" width="%s" height="%s"%s%s alt="%s">'
             % (src, page["width"], page["height"], lazy, priority, alt),
-        '<span class="lesson-page-zoom-label">تكبير الصفحة</span>',
-        "</a>",
-        '<details class="lesson-transcript" open>',
+        '<details class="lesson-transcript">',
         "<summary>نص الصفحة %d</summary>" % n,
         '<div class="transcript-body">',
     ]
-    for item, row_class in transcript_rows(transcript):
-        lines.append('<p lang="%s" dir="%s" class="%s">%s</p>'
-                     % (item["lang"], item["dir"], row_class,
-                        html_escape(item["text"], quote=True)))
+    for item in transcript:
+        lines.append('<p lang="%s" dir="%s">%s</p>'
+                     % (item["lang"], item["dir"], html_escape(item["text"], quote=True)))
     lines.append("</div>")
     lines.append("</details>")
     lines.append("</li>")
