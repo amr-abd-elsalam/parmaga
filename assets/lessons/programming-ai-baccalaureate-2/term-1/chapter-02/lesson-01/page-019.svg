@@ -278,12 +278,10 @@
 <text x="120" y="194" direction="ltr" unicode-bidi="plaintext" text-anchor="start" font-family="Segoe Print, Comic Sans MS, Arial, sans-serif" font-size="31" font-weight="bold" fill="#c0392b">The Armored Truck and the Motorbike</text>
 
 <!-- Paragraph -->
-<text x="950" y="234" direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c">
-  <tspan x="950" dy="0"><tspan font-weight="bold" fill="#c0392b">التشفير بالمفتاح العام</tspan> شاحنة مصفحة:</tspan>
-  <tspan x="950" dy="40">آمنة جدًا، لكنها بطيئة.</tspan>
-  <tspan x="950" dy="40"><tspan font-weight="bold" fill="#c0392b">والتشفير المتماثل</tspan> موتوسيكل دليفري:</tspan>
-  <tspan x="950" dy="40">سريع جدًا، لكنه يحتاج إلى مفتاح مشترك.</tspan>
-</text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="234"><tspan x="950"><tspan font-weight="bold" fill="#c0392b">التشفير بالمفتاح العام</tspan> شاحنة مصفحة:</tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="274"><tspan x="950">آمنة جدًا، لكنها بطيئة.</tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="314"><tspan x="950"><tspan font-weight="bold" fill="#c0392b">والتشفير المتماثل</tspan> موتوسيكل دليفري:</tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="950" y="354"><tspan x="950">سريع جدًا، لكنه يحتاج إلى مفتاح مشترك.</tspan></text>
 <text x="120" y="394" direction="ltr" unicode-bidi="plaintext" text-anchor="start" font-family="Segoe Print, Comic Sans MS, Arial, sans-serif" font-size="29" fill="#152b42">
   <tspan x="120" dy="0"><tspan font-weight="bold" fill="#c0392b">Public-key cryptography</tspan> is an armored</tspan>
   <tspan x="120" dy="40">truck: very safe, but slow. <tspan font-weight="bold" fill="#c0392b">Common-key</tspan></tspan>
@@ -292,10 +290,8 @@
 </text>
 
 <!-- Main idea box text -->
-<text x="935" y="594" direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c">
-  <tspan x="935" dy="0"><tspan font-weight="bold" fill="#17457f">الحل:</tspan> أرسل مفتاح الموتوسيكل <tspan font-weight="bold" fill="#17457f">مرة واحدة</tspan></tspan>
-  <tspan x="935" dy="40">في الشاحنة، ثم وزّع كل الطلبات بالموتوسيكل.</tspan>
-</text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="935" y="594"><tspan x="935"><tspan font-weight="bold" fill="#17457f">الحل:</tspan> أرسل مفتاح الموتوسيكل <tspan font-weight="bold" fill="#17457f">مرة واحدة</tspan></tspan></text>
+  <text direction="rtl" unicode-bidi="plaintext" text-anchor="start" font-family="Tahoma, Arial, Segoe UI, sans-serif" font-size="30" fill="#225f9c" x="935" y="634"><tspan x="935">في الشاحنة، ثم وزّع كل الطلبات بالموتوسيكل.</tspan></text>
 <text x="140" y="674" direction="ltr" unicode-bidi="plaintext" text-anchor="start" font-family="Segoe Print, Comic Sans MS, Arial, sans-serif" font-size="29" fill="#152b42">
   <tspan x="140" dy="0"><tspan font-weight="bold" fill="#17457f">The solution:</tspan> send the motorbike's key</tspan>
   <tspan x="140" dy="40"><tspan font-weight="bold" fill="#17457f">once</tspan> in the truck, then deliver all</tspan>
