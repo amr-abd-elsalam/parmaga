@@ -3020,6 +3020,13 @@ body:not(.page-lesson) .site-footer {
 .page-lesson[data-viewer-stage="on"] .lesson-next,
 .page-lesson[data-viewer-stage="on"] .lesson-foot { display: none; }
 
+/* التذييل يقف خلف شريط التشغيل السفلي حين يُفتح العارض، فلا يُقرأ ولا يُنقر.
+   يُخفى في تلك الحالة وحدها، بنفس مسار lesson-head وlesson-foot أعلاه: السمة
+   التي يضعها العارض على body، بلا راية جديدة وبلا سكربت إضافي. ويعود كما هو
+   لحظة الإغلاق، وبلا جافاسكربت لا تُوضع السمة أصلًا فيبقى ظاهرًا. والطباعة لا
+   تعرف هذه السمة، فما يُطبع من درس يبقى كما هو اليوم. */
+.page-lesson[data-viewer-stage="on"] .site-footer { display: none; }
+
 /* غلاف الصفحة: تمرير أفقي داخله وحده، والتكبير يوسّع الصفحة بداخله.
    touch-action: manipulation يمنع تكبير المتصفح بالنقرة المزدوجة. */
 .page-lesson .lesson-stage-zoom {
