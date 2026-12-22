@@ -11,8 +11,16 @@ IndexNow fetches to prove the domain is ours. This tool finds that file, reads
 the key from it, and refuses to submit if the file is not reachable at its own
 URL — a submission whose keyLocation 404s is rejected by the API.
 
+Routine use submits the pages that changed in the commit being published, not
+the whole site: IndexNow asks for additions, changes, redirects and removals, and
+a full rebroadcast on every publish teaches the endpoint to ignore us. A page
+counts as changed when its diff carries a line other than the stylesheet hash, the
+same rule sitemap lastmod uses — so a CSS restamp alone never resubmits a page.
+sitemap.xml is never a change signal: it changes on every publish by construction.
+
     python3 tools/indexnow.py --dry-run    # print the payload, send nothing
-    python3 tools/indexnow.py              # submit the 22 URLs
+    python3 tools/indexnow.py              # submit the pages changed in HEAD
+    python3 tools/indexnow.py --all        # the whole sitemap, one deliberate batch
 """
 
 import argparse
@@ -21,7 +29,10 @@ import os
 import re
 import sys
 import urllib.error
+import subprocess
 import urllib.request
+
+import build_sitemap
 
 ENDPOINT = "https://api.indexnow.org/indexnow"
 HOST = "parmaga.com"
@@ -60,6 +71,29 @@ def sitemap_urls(root):
     if not urls:
         raise SystemExit("indexnow: ERROR: sitemap.xml has no <loc> entries")
     return urls
+
+
+def git(root, args):
+    result = subprocess.run(["git"] + args, cwd=root, capture_output=True, text=True)
+    return result.stdout if result.returncode == 0 else None
+
+
+def changed_pages(root, rev_range):
+    """عناوين الصفحات التي تغيّر محتواها في المدى، لا التي تغيّرت بصمتها وحدها."""
+    names = git(root, ["diff", "--name-only", rev_range])
+    if names is None:
+        raise SystemExit("indexnow: ERROR: cannot read the diff for %s" % rev_range)
+    urls = []
+    for name in names.split():
+        if not name.endswith("index.html") or name.startswith(("docs/", "tools/", "tests/")):
+            continue
+        diff = git(root, ["diff", "--unified=0", rev_range, "--", name]) or ""
+        changed = [line for line in diff.splitlines()
+                   if (line.startswith("+") or line.startswith("-"))
+                   and not line.startswith(("+++", "---"))]
+        if [line for line in changed if not build_sitemap.HASH_LINE.search(line)]:
+            urls.append(build_sitemap.url_for(name))
+    return sorted(set(urls))
 
 
 def payload(key, urls):
@@ -105,12 +139,25 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Submit sitemap URLs to IndexNow.")
     parser.add_argument("root", nargs="?", default=REPO_ROOT, help="repository root")
     parser.add_argument("--dry-run", action="store_true", help="print the payload and send nothing")
+    parser.add_argument("--all", action="store_true",
+                        help="submit every sitemap loc: a deliberate one-off batch, not the routine")
+    parser.add_argument("--range", default="HEAD^..HEAD",
+                        help="git range to read changed pages from (default: the last commit)")
     args = parser.parse_args(argv)
     root = os.path.abspath(args.root)
 
     key_name, key_path = find_key_file(root)
     key = read_key(key_name, key_path)
-    urls = sitemap_urls(root)
+    inventory = sitemap_urls(root)
+    if args.all:
+        urls = inventory
+        print("indexnow: full batch over the sitemap, %d URLs" % len(urls))
+    else:
+        urls = changed_pages(root, args.range)
+        print("indexnow: %s changed %d page(s)" % (args.range, len(urls)))
+        if not urls:
+            print("indexnow: nothing changed, nothing sent")
+            return 0
     body = payload(key, urls)
 
     print("indexnow: key %s, %d URLs" % (key, len(urls)))
@@ -129,6 +176,7 @@ def main(argv=None):
     code, text = submit(body)
     print("indexnow: POST %s -> %s" % (ENDPOINT, code))
     print("indexnow: body: %s" % (text if text else "(empty)"))
+    print("indexnow: a 200 or 202 is a submission receipt, not proof of indexing")
     return 0 if code in (200, 202) else 1
 
 
