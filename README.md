@@ -201,7 +201,7 @@ python3 tools/build_sitemap.py . --check --live
 python3 tools/build_sitemap.py .
 ```
 
-ولتشغيل مجموعة الاختبارات كاملة، وهي 364 اختبارًا في عشرة ملفات تحت `tests/`:
+ولتشغيل مجموعة الاختبارات كاملة، وهي 366 اختبارًا في عشرة ملفات تحت `tests/`:
 
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py' -v

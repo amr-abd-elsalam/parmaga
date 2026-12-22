@@ -12,6 +12,7 @@ import datetime
 import os
 import pathlib
 import re
+import re
 import shutil
 import sys
 import tempfile
@@ -137,3 +138,57 @@ class PublishWritesLastmodTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class FooterYearTest(unittest.TestCase):
+    """سنة الحقوق في التذييل تُقرأ من الصفحة، ولا تتأخر عن السنة الجارية.
+
+    الحدّ الذي لا يُتجاوز: في أول أيام يناير تكون كل صفحة متأخرة بيوم واحد، وفحص
+    يُفشل كل طلب دمج لا علاقة له بالسنة في أول يناير فحصٌ يُعطَّل بعد أسبوع. فمن
+    1 يناير إلى GRACE_DAYS تُطبع ملاحظة ويمرّ الفحص، ومن بعدها يفشل. والسنة
+    المتقدّمة مسموحة: تدوين 2027 في ديسمبر سلوك مقصود لا خطأ.
+    """
+
+    GRACE_DAYS = 7
+
+    def pages(self):
+        found = []
+        for current, dirs, files in os.walk(REPO_ROOT):
+            dirs[:] = [d for d in dirs if d not in build_sitemap.SKIP_DIRS]
+            if "index.html" in files:
+                found.append(os.path.join(current, "index.html"))
+        return sorted(found)
+
+    def footer_years(self):
+        years = {}
+        for path in self.pages():
+            rel = os.path.relpath(path, REPO_ROOT)
+            with open(path, encoding="utf-8") as handle:
+                text = handle.read()
+            match = re.search(r"<footer class=\"site-footer\">.*?<p>(\d{4}) ©", text, re.S)
+            if match:
+                years[rel] = int(match.group(1))
+        return years
+
+    def test_every_page_that_has_a_footer_agrees_on_the_year(self):
+        years = self.footer_years()
+        self.assertTrue(years, "no page carries a footer")
+        distinct = sorted(set(years.values()))
+        self.assertEqual(len(distinct), 1,
+                         "footer years disagree: %s" % {y: [p for p, v in years.items() if v == y]
+                                                       for y in distinct})
+
+    def test_the_footer_year_is_not_behind_the_current_year(self):
+        years = self.footer_years()
+        if not years:
+            self.skipTest("no footer in the tree")
+        year = max(years.values())
+        today = datetime.date.today()
+        if year >= today.year:
+            return
+        grace_end = datetime.date(today.year, 1, 1) + datetime.timedelta(days=self.GRACE_DAYS)
+        if today < grace_end:
+            print("footer year %d is behind %d, inside the %d-day January grace window"
+                  % (year, today.year, self.GRACE_DAYS))
+            return
+        self.fail("footer year is %d but the year is %d; roll the footer" % (year, today.year))
+
