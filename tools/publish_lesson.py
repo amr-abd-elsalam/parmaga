@@ -992,6 +992,34 @@ def _crumb(items):
     return "\r\n".join(rows)
 
 
+def _lesson_card(entry):
+    """بطاقة درس بمكوّنات الرئيسة: معاينة الصفحة الأولى، ثم السؤال رابطًا."""
+    preview = entry["href"].replace("/courses/", "/assets/lessons/") + "page-001.svg"
+    return (
+        '<li class="home-lesson-card">\n'
+        '<img class="home-lesson-preview" src="%s" width="1080" height="1350" '
+        'loading="lazy" decoding="async" alt="">\n'
+        '<p class="home-lesson-title">\n'
+        '<a class="action-link" href="%s">\n'
+        '<span class="home-lesson-sr-title">%s. </span>\n'
+        '<span class="home-lesson-question" dir="rtl">%s</span>\n'
+        '</a>\n</p>\n</li>'
+        % (html_escape(preview, quote=True), html_escape(entry["href"], quote=True),
+           html_escape(entry["title"]), html_escape(entry["pivot"])))
+
+
+def _unit_block(unit_h1, entries, section_id, level=2, heading=True):
+    """وحدة كما تعرضها الرئيسة: عنوانها ثم شبكة بطاقات دروسها."""
+    cards = "\n".join(_lesson_card(e) for e in entries)
+    if heading:
+        head = ('<section class="page-section" aria-labelledby="%s">\n'
+                '<h%d id="%s" class="home-unit-title">%s</h%d>\n'
+                % (section_id, level, section_id, html_escape(unit_h1), level))
+    else:
+        head = '<section class="page-section" aria-label="دروس الوحدة">\n'
+    return head + ('<ul class="home-lesson-grid" role="list">\n%s\n</ul>\n</section>' % cards)
+
+
 def build_hub_pages():
     """يرجع [(مسار, html)] لصفحات المنهج الست، مبنيّة من القالب والنصوص أعلاه."""
     template = read_text(os.path.join(TOOLS_DIR, "templates", "hub-page.html.tmpl")).replace("\r\n", "\n")
@@ -1000,7 +1028,7 @@ def build_hub_pages():
     lessons = _hub_lessons()
     pages = []
 
-    def render(path, title, h1, desc, intro, sections, crumb):
+    def render(path, title, h1, desc, intro, sections, crumb, script=""):
         html = template
         html = html.replace("{{HUB_TITLE}}", html_escape(title, quote=True))
         html = html.replace("{{HUB_DESCRIPTION}}", html_escape(desc, quote=True))
@@ -1011,46 +1039,46 @@ def build_hub_pages():
         html = html.replace("{{HUB_CRUMB}}", crumb)
         html = html.replace("{{CSS_VERSION}}", css_version)
         html = html.replace("{{JSONLD}}", schema_for_path(path))
+        html = html.replace("{{HUB_SCRIPT}}", script)
         return path, html.replace("\n", "\r\n")
 
-    # المنهج: رابط الترم وذكر الترم الثاني نصًّا
+    # المنهج: الترم، ثم الوحدات الأربع في شريط صفحة الدرس نفسه
     course = HUB_COPY[COURSE_PATH]
-    sections = (
-        '<section aria-labelledby="term-1">\r\n<h2 id="term-1">الترم الأول</h2>\r\n'
-        '<nav aria-label="الترم الأول">\r\n<ul>\r\n'
-        '<li><a href="%s">الترم الأول — أربع وحدات، أربعة عشر درسًا</a></li>\r\n'
-        '</ul>\r\n</nav>\r\n'
-        '<p>الترم الثاني: الوحدة الخامسة جمع البيانات وتنقيتها، والوحدة السادسة التحليل والتواصل، والوحدة السابعة التعلم الآلي والذكاء الاصطناعي.</p>\r\n'
-        '</section>' % TERM_PATH)
+    items = []
+    for i, (chapter, unit_h1, _t, _d, _i, _context) in enumerate(UNIT_COPY, 1):
+        count = len(lessons.get(chapter, []))
+        items.append(
+            '<li class="lesson-picker-item" data-unit-id="%s%s/">'
+            '<a class="lesson-picker-link" href="%s%s/">'
+            '<span class="lesson-picker-head">'
+            '<span class="lesson-picker-code">الوحدة %s &#183; %d دروس</span>'
+            '<span class="lesson-picker-title">%s</span>'
+            '</span></a></li>'
+            % (TERM_PATH, chapter, TERM_PATH, chapter, arabic_ordinal(i), count,
+               html_escape(unit_h1.split(": ", 1)[-1])))
+    # Variant B: the picker's own rows as content on the page, no bar, no dialog.
+    sections = ('<section class="page-section hub-index" aria-labelledby="term-1">\n'
+                '<h2 id="term-1" class="home-unit-title">'
+                '<span class="home-unit-label">الترم الأول:</span> أربع وحدات، أربعة عشر درسًا.</h2>\n'
+                '<div class="hub-measure">\n<ol class="lesson-picker-list" role="list">\n'
+                + "\n".join(items) + '\n</ol>\n</div>\n</section>')
     pages.append(render(COURSE_PATH, course["title"], course["h1"], course["desc"],
                         course["intro"], sections,
                         _crumb([("الرئيسية", "/"), ("المنهج", None)])))
 
-    # الترم: رابط لكل وحدة وسطر سياق تحته
+    # الترم: الوحدات الأربع، كل وحدة عنوانها ثم بطاقات دروسها
     term = HUB_COPY[TERM_PATH]
-    rows = []
-    for chapter, unit_h1, _t, _d, _i, context in UNIT_COPY:
-        rows.append('<li><a href="%s%s/">%s</a><p>%s</p></li>'
-                    % (TERM_PATH, chapter, html_escape(unit_h1), html_escape(context)))
-    sections = ('<section aria-labelledby="units">\r\n<h2 id="units">الوحدات</h2>\r\n'
-                '<nav aria-label="وحدات الترم الأول">\r\n<ul>\r\n%s\r\n</ul>\r\n</nav>\r\n</section>'
-                % "\r\n".join(rows))
-    pages.append(render(TERM_PATH, term["title"], term["h1"], term["desc"], term["intro"], sections,
+    blocks = [_unit_block(unit_h1, lessons.get(chapter, []), "unit-%d" % i)
+              for i, (chapter, unit_h1) in enumerate([(c[0], c[1]) for c in UNIT_COPY], 1)]
+    pages.append(render(TERM_PATH, term["title"], term["h1"], term["desc"], term["intro"],
+                        "\n".join(blocks),
                         _crumb([("الرئيسية", "/"), ("المنهج", COURSE_PATH), ("الترم الأول", None)])))
 
-    # الوحدات الأربع: رابط لكل درس وسؤاله تحته
+    # الوحدة: بطاقات دروسها وحدها
     for chapter, unit_h1, unit_title, unit_desc, unit_intro, _context in UNIT_COPY:
         path = TERM_PATH + chapter + "/"
-        entries = lessons.get(chapter, [])
-        rows = []
-        for entry in entries:
-            rows.append('<li><a href="%s">الدرس %s: %s</a><p>%s</p></li>'
-                        % (html_escape(entry["href"], quote=True), html_escape(entry["code"]),
-                           html_escape(entry["title"]), html_escape(entry["pivot"])))
-        sections = ('<section aria-labelledby="lessons">\r\n<h2 id="lessons">دروس الوحدة</h2>\r\n'
-                    '<nav aria-label="%s">\r\n<ul>\r\n%s\r\n</ul>\r\n</nav>\r\n</section>'
-                    % (html_escape(unit_h1, quote=True), "\r\n".join(rows)))
-        pages.append(render(path, unit_title, unit_h1, unit_desc, [unit_intro], sections,
+        pages.append(render(path, unit_title, unit_h1, unit_desc, [unit_intro],
+                            _unit_block(unit_h1, lessons.get(chapter, []), "lessons", heading=False),
                             _crumb([("الرئيسية", "/"), ("المنهج", COURSE_PATH),
                                     ("الترم الأول", TERM_PATH), (unit_h1, None)])))
     return pages
