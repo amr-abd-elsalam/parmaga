@@ -544,8 +544,10 @@ class TestSpeedContract(SourceTestCase):
         """
         self.assertIn("el.count.textContent = String(state.current);", self.js)
         self.assertIn('data-viewer-jump-value>1 من 49</span>', self.html)
+        # الحبّة تعرض الرقم والإجمالي عبر جدول الترجمة، لا بسلسلة عربية
+        # مبنية في الشيفرة، فلا يبقى اسم مختلط اللغة في الوضع الإنجليزي.
         self.assertIn(
-            "el.jumpValue.textContent = state.current + ' من ' + total;", self.js
+            "el.jumpValue.textContent = t('pageOf', state.current, total);", self.js
         )
 
     def test_the_sheet_picker_shows_the_page_and_the_total(self):

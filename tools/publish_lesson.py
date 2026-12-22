@@ -232,13 +232,15 @@ def render_page_block(page, transcript, total, is_first, config):
     html_id = "page-{}".format(n)
     alt = html_escape(page["descriptionAr"], quote=True)
     lazy = "" if is_first else ' loading="lazy"'
+    # صفحة الغلاف هي عنصر LCP: تُطلب بأولوية عالية بدل أن تُكتشف متأخرة.
+    priority = ' fetchpriority="high"' if is_first else ""
     src = "/assets/lessons/%s/%s/%s/%s/%s.svg" % (
         config["course"], config["term"], config["chapter"], config["lesson"], page_id)
     lines = [
         '<li class="lesson-page" id="%s" data-page-index="%d">' % (html_id, n),
         "<h2>الصفحة %d من %d</h2>" % (n, total),
-        '<img class="lesson-page-image" data-page-image src="%s" width="%s" height="%s"%s alt="%s">'
-            % (src, page["width"], page["height"], lazy, alt),
+        '<img class="lesson-page-image" data-page-image src="%s" width="%s" height="%s"%s%s alt="%s">'
+            % (src, page["width"], page["height"], lazy, priority, alt),
         '<details class="lesson-transcript">',
         "<summary>نص الصفحة %d</summary>" % n,
         '<div class="transcript-body">',
@@ -533,7 +535,7 @@ def build_lesson_strip(path, root):
         '<dialog class="viewer-sheet lesson-picker" id="lesson-picker" '
         'data-lesson-picker-dialog aria-label="الدروس">',
         '<div class="viewer-sheet-head">',
-        '<h2 class="viewer-sheet-title">الدروس</h2>',
+        '<p class="viewer-sheet-title">الدروس</p>',
         '<button type="button" class="viewer-sheet-close" data-lesson-picker-close '
         'aria-label="إغلاق">&#10005;</button>',
         "</div>",
@@ -608,6 +610,12 @@ def build_html(config, manifest):
     html = html.replace("{{DISPLAY_NUMBER}}", config["displayNumber"])
     html = html.replace("{{DECLARED_PAGE_COUNT}}", str(config["declaredPageCount"]))
     html = html.replace("{{PAGES_LIST}}", pages_list)
+    # صورة الغلاف هي عنصر LCP: تُحمَّل مسبقًا بالمسار نفسه الذي يكتبه
+    # render_page_block، فلا مسار ثانٍ يُصان هنا.
+    first_image = "/assets/lessons/%s/%s/%s/%s/%s.svg" % (
+        config["course"], config["term"], config["chapter"], config["lesson"],
+        manifest["pages"][0]["id"])
+    html = html.replace("{{FIRST_PAGE_IMAGE}}", html_escape(first_image, quote=True))
     return html
 
 

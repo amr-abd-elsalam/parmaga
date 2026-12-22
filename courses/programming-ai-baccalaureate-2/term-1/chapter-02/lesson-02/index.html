@@ -22,6 +22,7 @@
 <meta property="og:image" content="https://parmaga.com/assets/images/og-cover.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<link rel="preload" as="image" href="/assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-02/page-001.svg" fetchpriority="high">
 <link rel="stylesheet" href="/assets/css/parmaga.css?v=4aaf3db5">
 <script src="/assets/js/lesson-viewer.js" defer></script>
 <script src="/assets/js/pwa-install.js" defer></script>
@@ -41,7 +42,7 @@
 </nav>
 <dialog class="viewer-sheet lesson-picker" id="lesson-picker" data-lesson-picker-dialog aria-label="الدروس">
 <div class="viewer-sheet-head">
-<h2 class="viewer-sheet-title">الدروس</h2>
+<p class="viewer-sheet-title">الدروس</p>
 <button type="button" class="viewer-sheet-close" data-lesson-picker-close aria-label="إغلاق">&#10005;</button>
 </div>
 <p class="lesson-picker-note">الترم الأول</p>
@@ -84,7 +85,7 @@
 <span class="viewer-group viewer-nav-start" role="group" data-a11y="groupLangNav" aria-label="لغة الشرح والتنقل">
 <span class="viewer-lang" role="group" data-a11y="groupLangAudio" aria-label="لغة الشرح الصوتي">
 <button type="button" class="viewer-bar-btn viewer-lang-btn" data-viewer-lang="ar" aria-pressed="true" aria-label="العربية">ع</button>
-<button type="button" class="viewer-bar-btn viewer-lang-btn" data-viewer-lang="en" aria-pressed="false" aria-label="الإنجليزية">EN</button>
+<button type="button" class="viewer-bar-btn viewer-lang-btn" data-viewer-lang="en" aria-pressed="false" aria-label="الإنجليزية EN">EN</button>
 </span>
 <span class="viewer-divider" aria-hidden="true"></span>
 <button type="button" class="viewer-bar-btn" data-viewer-next aria-label="الصفحة التالية"><span aria-hidden="true">&#8594;</span></button>
@@ -100,11 +101,12 @@
 <input class="viewer-range" data-viewer-range type="range" min="0" max="100" step="0.1" value="0" aria-label="موضع التشغيل في المقطع">
 <span class="viewer-time" data-viewer-total>0:00</span>
 </div>
+<p class="viewer-sr" id="board-help">ارسم بإصبعك أو بالمؤشر داخل مربع البورد. أزرار الشريط تختار اللون وتتراجع وتعيد وتفتح صفحة جديدة، ومفتاح Escape يغلق البورد.</p>
 <dialog class="viewer-sheet" id="viewer-panel-nav" data-viewer-panel="nav" data-a11y="dialogNav" aria-label="اختيار الصفحة">
 <div class="viewer-sheet-head"><h2 class="viewer-sheet-title">الصفحات</h2><button type="button" class="viewer-sheet-close" data-viewer-close data-a11y="close" aria-label="إغلاق">✕</button></div>
 <p class="viewer-jump-label viewer-sr" id="viewer-page-label">الصفحة</p>
 <div class="viewer-picker">
-<button type="button" class="viewer-picker__button" id="viewer-page-select" data-viewer-jump role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="viewer-page-listbox" aria-labelledby="viewer-page-label"><span class="viewer-picker__value" data-viewer-jump-value>1 من 41</span><span class="viewer-picker__chev" aria-hidden="true">▾</span></button>
+<button type="button" class="viewer-picker__button" id="viewer-page-select" data-viewer-jump role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="viewer-page-listbox" aria-labelledby="viewer-page-value"><span class="viewer-picker__value" id="viewer-page-value" data-viewer-jump-value>1 من 41</span><span class="viewer-picker__chev" aria-hidden="true">▾</span></button>
 <ul class="viewer-picker__list" id="viewer-page-listbox" data-viewer-jump-list role="listbox" aria-labelledby="viewer-page-label" hidden></ul>
 </div>
 <button type="button" class="viewer-btn" data-viewer-mode>العرض التفاعلي لهذه الصفحة</button>
@@ -140,7 +142,7 @@
 
 <li class="lesson-page" id="page-1" data-page-index="1">
 <h2>الصفحة 1 من 41</h2>
-<img class="lesson-page-image" data-page-image src="/assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-02/page-001.svg" width="1080" height="1350" alt="الدرس 2-2">
+<img class="lesson-page-image" data-page-image src="/assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-02/page-001.svg" width="1080" height="1350" fetchpriority="high" alt="الوحدة الثانية ـ الدرس الثاني">
 <details class="lesson-transcript">
 <summary>نص الصفحة 1</summary>
 <div class="transcript-body">

@@ -644,7 +644,9 @@
     window.requestAnimationFrame(function () {
     resizeCanvas();
     scroller.scrollTop = savedScrollTop;
-    drawButton.focus({ preventScroll: true });
+    /* المقبض ظاهر وdrawButton داخل الدرج المطوي: التركيز على مخفي لا يقع. */
+    (railHandle && railHandle.getClientRects().length ? railHandle : closeButton)
+      .focus({ preventScroll: true });
     window.scrollTo(pageScrollX, pageScrollY);
     });
   }
@@ -754,12 +756,8 @@
     } catch (error) {
     openButton.focus();
     }
-    /* اللوحة تُفتح من زر داخل لوحة «⋯»، والعارض يغلق تلك اللوحة قبل فتح
-       البورد. فحين تُغلق اللوحة يكون زر الفتح داخل حوار مغلق، والتركيز
-       يسقط إلى body — قيس ذلك في النموذج المرجعي وفي شجرتنا. يعود التركيز
-       إلى زر «⋯» الظاهر بدل أن يضيع. */
-    /* المتصفح يعيد التركيز بنفسه بعد حدث close، فالفحص يؤجَّل إطارًا وإلا
-       كتب علينا. */
+    /* إغلاق لوحة «⋯» يُسقط التركيز إلى body، فيُعاد إلى زرها الظاهر؛
+       والفحص مؤجَّل إطارًا لأن المتصفح يعيد التركيز بنفسه بعد close. */
     window.setTimeout(function () {
     if (document.activeElement !== document.body) { return; }
     var trigger = null;
@@ -858,6 +856,8 @@
     canvas = document.createElement('canvas');
     canvas.className = 'pg-lesson-board-canvas';
     canvas.setAttribute('aria-label', 'مساحة الرسم على البورد');
+    /* الاسم وحده لا يرشد: نص الإرشاد في الصفحة، ويُشار إليه هنا. */
+    canvas.setAttribute('aria-describedby', 'board-help');
     context = canvas.getContext('2d');
     if (!context) {
     throw new Error('Canvas unavailable');
