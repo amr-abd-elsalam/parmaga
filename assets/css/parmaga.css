@@ -811,20 +811,116 @@ summary:focus-visible {
   color: var(--pg-slate-600);
 }
 
-.lesson-nav {
-  margin: var(--pg-space-3) var(--pg-space-0) var(--pg-space-0);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--pg-space-2);
+.skip-link {
+  position: absolute;
+  inset-inline-start: -9999px;
+  top: var(--pg-space-2);
+  z-index: 10;
+  padding: var(--pg-space-2) var(--pg-space-3);
+  background: var(--pg-navy-700);
+  color: #fff;
 }
 
-.lesson-nav-link {
+.skip-link:focus {
+  inset-inline-start: var(--pg-space-2);
+}
+
+/* كل صفحة غير صفحة الدرس عمود بارتفاع الشاشة على الأقل، وmain يتمدد ليملأه:
+   الورق يصل إلى الطيّة والتذييل يقعد على حافتها السفلى، بدل أن يظهر الخشب
+   تحت التذييل في أي صفحة أقصر من الشاشة. صفحة الدرس مستثناة عن قصد: هي
+   73288px وفيها عارض يثبّت عناصر داخلها، وورقها يملأ الشاشة أصلًا. */
+body:not(.page-lesson) {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+body:not(.page-lesson) main {
+  flex: 1 0 auto;
+}
+
+body:not(.page-lesson) .site-footer {
+  flex: 0 0 auto;
+}
+
+.page-hub main {
+  width: var(--pg-size-full);
+  max-width: var(--pg-content-width);
+  margin: var(--pg-space-0) auto;
+  padding: var(--pg-space-6) var(--pg-space-4);
+  background-color: var(--pg-paper);
+}
+
+/* صفحة المنهج لافتة لا صفحة عنوان: العنوان أصغر من عنوان غلاف الدرس (48px)،
+   وقائمة الدروس هي ما يملأ الصفحة. */
+.page-hub main h1 {
+  margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-4);
+  font-size: clamp(1.5rem, 3.2vw, 2rem);
+  line-height: 1.25;
   color: var(--pg-navy-700);
 }
 
-.lesson-nav-sep {
+.page-hub main h2 {
+  margin: var(--pg-space-5) var(--pg-space-0) var(--pg-space-3);
+  font-size: var(--pg-font-size-heading-3);
+  line-height: var(--pg-line-height-heading-3);
+  color: var(--pg-navy-700);
+}
+
+.hub-crumb {
+  background-color: var(--pg-paper);
+  max-width: var(--pg-content-width);
+  margin: var(--pg-space-0) auto;
+}
+
+.hub-crumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pg-space-2);
+  list-style: none;
+  margin: var(--pg-space-0);
+  padding: var(--pg-space-3) var(--pg-space-3) var(--pg-space-0);
   color: var(--pg-slate-600);
+}
+
+.hub-crumb li + li::before {
+  content: "\00B7";
+  margin-inline-end: var(--pg-space-2);
+  color: var(--pg-slate-600);
+}
+
+/* على الشاشات الضيقة يسقط الفاصل: حين يلتف المسار إلى سطر ثانٍ يبدأ الفاصل
+   السطر وحده، فيقرأ الزائر نقطة معلّقة بلا معنى. المسافة تكفي للفصل. */
+@media (max-width: 640px) {
+  .hub-crumb li + li::before {
+    content: none;
+  }
+}
+
+.page-hub ul {
+  list-style: none;
+  margin: var(--pg-space-0);
+  padding: var(--pg-space-0);
+}
+
+.page-hub li {
+  margin-block-end: var(--pg-space-3);
+}
+
+.page-hub li p {
+  margin: var(--pg-space-1) var(--pg-space-0) var(--pg-space-0);
+  color: var(--pg-slate-600);
+}
+
+.page-hub a:focus-visible,
+.lesson-picker-unit-link:focus-visible {
+  outline: 2px solid var(--pg-navy-700);
+  outline-offset: 2px;
+}
+
+.lesson-picker-unit-link {
+  color: inherit;
+  text-decoration: none;
 }
 
 .page-lesson main h2 {
@@ -1190,6 +1286,127 @@ summary:focus-visible {
 
 .transcript-body p[lang="en"] {
   color: var(--pg-slate-600);
+}
+
+/* الحاوية هي التي تقرر، لا نوع الجهاز: العمود الضيّق يرصف اللغتين فوق بعضهما،
+   والواسع يضعهما في صف واحد. لا نسخة ثانية من DOM ولا فرع حسب عرض الشاشة. */
+.lesson-page {
+  container-type: inline-size;
+}
+
+/* رقم الصفحة ملصق لا عنوان: كان 20px/700 فينافس عنوان الصفحة ويتكرر 49 مرة. */
+.page-lesson main .lesson-page h2 {
+  margin: 0 0 var(--pg-space-3);
+  padding-block-end: 7px;
+  border-block-end: var(--pg-border-width) solid var(--pg-rule);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+  line-height: 1.5;
+  color: #6d7f88;
+}
+
+/* القراءة بلغتين: كل سطر عربي مع ترجمته في صف واحد، عربي يمينًا وإنجليزي
+   يسارًا، وخط رفيع أسفل الزوج. السطر بلا شريك (سطر كود) يأخذ الصف كله، فلا
+   يُقرن كود بترجمة لا تخصّه. */
+.transcript-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--pg-space-10);
+  max-inline-size: 940px;
+  margin-inline: auto;
+}
+
+.transcript-body > p {
+  margin: 0;
+  border-block-end: var(--pg-border-width) solid #E3E8E4;
+}
+
+.transcript-body > p.tr-ar {
+  grid-column: 1;
+  padding-block: var(--pg-space-4);
+  font-size: 1.0625rem;
+  line-height: 1.95;
+  color: #22323C;
+}
+
+.transcript-body > p.tr-en {
+  grid-column: 2;
+  padding-block: var(--pg-space-4);
+  font-size: .9375rem;
+  line-height: 1.62;
+  color: var(--pg-slate-600);
+}
+
+.transcript-body > p.tr-solo {
+  grid-column: 1 / -1;
+  padding-block: var(--pg-space-4);
+  font-size: .9375rem;
+  line-height: 1.7;
+}
+
+.transcript-body > p.tr-ar:first-child {
+  padding-block-start: var(--pg-space-2);
+  border-block-end: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--pg-navy-900);
+}
+
+@container (max-width: 44rem) {
+  .transcript-body {
+    grid-template-columns: 1fr;
+    column-gap: 0;
+  }
+
+  .transcript-body > p.tr-ar {
+    grid-column: 1;
+    padding-block: var(--pg-space-4) 2px;
+    border-block-end: 0;
+  }
+
+  .transcript-body > p.tr-en {
+    grid-column: 1;
+    padding-block: 0 var(--pg-space-4);
+  }
+
+  .transcript-body > p.tr-solo {
+    grid-column: 1;
+  }
+}
+
+/* الصفحة المصوّرة عند 374px تُصغّر متنها إلى 10px، فالصفحة نفسها تُفتح بحجمها
+   الكامل. الملصق مخفي افتراضيًا فلا يظهر في الطباعة. */
+.lesson-page-zoom-label {
+  display: none;
+}
+
+/* في العرض التفاعلي صورة الصفحة مخفية، فالرابط والملصق يختفيان معها. */
+.lesson-pages[data-viewer-active] .lesson-page[data-current] .lesson-page-zoom {
+  display: none;
+}
+
+@media screen {
+  .lesson-page-zoom-label {
+    display: block;
+    margin-block-start: -6px;
+    padding-block: var(--pg-space-1);
+    border: var(--pg-border-width) solid var(--pg-rule);
+    background-color: var(--pg-paper-2);
+    color: var(--pg-navy-700);
+    font-size: .8125rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+  }
+}
+
+/* المسرح يتّسع للصفحة كاملة: القلم يرسم صفحة لا يراها القارئ إن خرجت عن الشاشة.
+   الارتفاع هو القيد، والعرض يتبعه بنسبة الورقة. لا يمسّ الهاتف، حيث العرض هو
+   القيد أصلًا. */
+.page-lesson[data-viewer-stage="on"] .lesson-stage {
+  max-inline-size: min(1080px, calc((100svh - 210px) * 0.8));
 }
 
 
@@ -2821,6 +3038,239 @@ summary:focus-visible {
 .site-footer a {
   color: inherit;
 }
+
+/* ==========================================================================
+   Terms page — the sheet becomes glass
+   Same surface as the homepage cards: the tokens below are the ones defined for
+   that treatment, not new ones. The wood reads through the panel. Body text
+   sits on it, so the alpha is the one that clears 4.5:1 at the darkest point of
+   the wood behind the panel — measured, not assumed. The comment beside the
+   value carries the measurement.
+   ========================================================================== */
+
+/* الزجاج الحقيقي: التوكن المشترك نفسه، 0.50. النص يتحمّل عليه لأنه navy-900:
+   قيس على البكسل المركّب عند أغمق نقطة من الخشب خلف اللوحة، 4.90:1 للنص
+   وللعناوين، على 1440 و390. */
+.page-terms main {
+  background-color: var(--pg-glass-bg);
+  background-image: none;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--pg-glass-ring), var(--pg-glass-shadow);
+}
+
+/* A browser without backdrop-filter gets a near-opaque panel instead of text on
+   wood: the same pattern the lesson viewer uses. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .page-terms main {
+    background-color: rgb(253 251 242 / 96%);
+  }
+}
+
+/* ==========================================================================
+   Terms page
+   A document, not a designed object. One title, one measure, headings that are
+   headings, and a way back to the site. No rules under the title, no numbers on
+   the sections, no hairline above them, no panel around the contents.
+   ========================================================================== */
+
+.page-terms main > * {
+  max-inline-size: 38rem;
+  margin-inline: auto;
+  text-align: start;
+}
+
+/* في الأعلى رابط هادئ حيث يصل القارئ؛ وفي الأسفل زر واضح حيث يغادر.
+   هذا التفاوت مقصود: واحد يدخل، وواحد يخرج. */
+.terms-nav {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.terms-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--pg-touch-target);
+  padding-inline-end: var(--pg-space-3);
+  color: var(--pg-navy-700);
+  font-size: .95rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* على الزجاج يصير الرابط والنص بلون واحد، فالعُرف وحده يميّز الرابط:
+   خط تحت الكلمة، بلا إطار ولا خلفية. */
+.terms-nav a,
+.terms-contents a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: currentColor;
+}
+
+.terms-nav a:hover,
+.terms-contents a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.terms-foot {
+  display: flex;
+  justify-content: center;
+  margin-block-start: var(--pg-space-10);
+  padding-block: var(--pg-space-8) var(--pg-space-4);
+}
+
+/* زر الخروج في آخر الصفحة: هيئة الموقع نفسها، معرّف لا رابط عابر. */
+.terms-foot a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--pg-touch-target);
+  min-inline-size: 12rem;
+  padding: var(--pg-space-3) var(--pg-space-7);
+  border: 0;
+  border-radius: 12px;
+  background: var(--pg-glass-bg-hover);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--pg-glass-ring), var(--pg-glass-shadow);
+  color: var(--pg-navy-700);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.terms-foot a:hover {
+  box-shadow: var(--pg-glass-ring-hover), var(--pg-glass-shadow-hover);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .terms-foot a {
+    background: rgb(253 251 242 / 96%);
+  }
+}
+
+/* قائمة محتويات عادية: عناوين الصفحة نفسها، بلا إطار ولا أرقام. */
+.terms-contents {
+  margin-block: var(--pg-space-7) 0;
+}
+
+.terms-contents-label {
+  margin: 0 0 var(--pg-space-2);
+  color: var(--pg-slate-600);
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+.terms-contents ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 800px) {
+  .terms-contents ul {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--pg-space-6);
+  }
+}
+
+.terms-contents li {
+  margin: 0;
+}
+
+.terms-contents a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  color: var(--pg-navy-700);
+  font-size: .93rem;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+
+.page-terms h1 {
+  font-size: clamp(1.7rem, 3.2vw, 2.2rem);
+  line-height: 1.25;
+}
+
+.page-terms main,
+.page-terms p,
+.page-terms li,
+.terms-nav a,
+.terms-contents a,
+.terms-foot a,
+.terms-doc h2 {
+  color: var(--pg-navy-900);
+}
+
+.terms-updated,
+.terms-updated strong,
+.terms-contents-label {
+  color: var(--pg-navy-900);
+  opacity: .82;
+}
+
+.terms-doc {
+  margin-block-start: var(--pg-space-8);
+}
+
+.terms-doc h2 {
+  margin-block: var(--pg-space-7) var(--pg-space-2);
+}
+
+.terms-doc h2:first-child {
+  margin-block-start: 0;
+}
+
+.terms-doc p,
+.terms-doc li {
+  line-height: 1.85;
+}
+
+/* ==========================================================================
+   Terms page — structure a reader can navigate without a mouse
+   A skip link that appears on the first Tab, a visible focus ring on every
+   control, and sections that a screen reader announces by their heading.
+   Logical properties only, so the Arabic document and the English block inside
+   it behave the same way.
+   ========================================================================== */
+
+.skip-link {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  z-index: 20;
+  padding: var(--pg-space-3) var(--pg-space-5);
+  border: var(--pg-border-width-strong) solid var(--pg-navy-700);
+  background-color: var(--pg-paper);
+  color: var(--pg-navy-900);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translate(-50%, -120%);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translate(-50%, 0);
+}
+
+.page-terms :where(a, button, [tabindex]):focus-visible {
+  outline: 3px solid var(--pg-orange-text);
+  outline-offset: 3px;
+}
+
+.terms-section {
+  scroll-margin-block-start: var(--pg-space-5);
+}
+
+#terms-main:focus {
+  outline: none;
+}
+
 @media print {
   body {
     padding: var(--pg-space-0);
@@ -2877,7 +3327,6 @@ summary:focus-visible {
   /* 6.2R عقد الطباعة: ورقة واحدة لكل أصل درس، 22 ورقة بلا زيادة.
      الترانسكربت وترويسة الدرس وتذييله مستبعدة في الطباعة وحدها. */
   .page-lesson .lesson-head,
-  .page-lesson .lesson-foot,
   .page-lesson .lesson-transcript {
     display: none;
   }
@@ -2915,9 +3364,13 @@ summary:focus-visible {
 
   .advertisement-picture,
   .center-card,
-  .contact-panel,
-  .hero-value {
+  .contact-panel {
     background: none;
     box-shadow: none;
   }
+  .terms-contents,
+  .skip-link {
+    display: none;
+  }
+
 }

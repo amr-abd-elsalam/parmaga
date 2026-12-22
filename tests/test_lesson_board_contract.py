@@ -40,8 +40,8 @@ ADR_0022_PATH = (
 SECTION_BEGIN = "/* BEGIN lesson-board */"
 SECTION_END = "/* END lesson-board */"
 
-PRINT_BLOCK_LINES = 100
-PRINT_BLOCK_SHA1 = "6c8f9726d0966671435720d239b6094c382d0c84"
+PRINT_BLOCK_LINES = 103
+PRINT_BLOCK_SHA1 = "a5ac1bfa37c4fe371d01e041b26d48b43d9f5d2b"
 VIEWER_SHA256 = (
     # مرساة بايتات العارض. تغيّرت مع نقل الشريط السفلي من النموذج:
 
@@ -49,7 +49,9 @@ VIEWER_SHA256 = (
 
     # ثم صارت 0723e0246abf85a86feba0b7227566a9a33948a007688be68591bd4ce9312e30 مع تبديل اللغة: انتظار خط الزمن قبل إعادة البناء، ونبض واجهة لا يعتمد على مسار الخطة.
 
-    "0723e0246abf85a86feba0b7227566a9a33948a007688be68591bd4ce9312e30"
+    # ثم صارت cd88f1aacf40be2bfa5f11f739d24beda4a9e136f99638413d48105a46a7b421 مع قياس المسرح: الورقة تُقاس على المساحة المرئية الحقيقية، والقلم لا يُتبَع بتمرير حين تكون الورقة كلها مرئية.
+
+    "cd88f1aacf40be2bfa5f11f739d24beda4a9e136f99638413d48105a46a7b421"
 )
 
 COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\r\n]*", re.DOTALL)
