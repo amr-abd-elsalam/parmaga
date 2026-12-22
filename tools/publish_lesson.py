@@ -112,45 +112,6 @@ def build_lesson_lede(config, subject, has_audio):
         % (subject, config["pivotQuestionAr"], config["declaredPageCount"], tail))
 
 
-def build_lesson_nav(path, root):
-    """صف التنقل: الدرس السابق والدرس التالي فقط. الأول والآخر بلا خانة ميتة."""
-    catalog = published_lesson_catalog(root)
-    index = next((i for i, entry in enumerate(catalog) if entry["href"] == path), None)
-    if index is None:
-        return ""
-    parts = []
-    if index > 0:
-        parts.append('<a class="lesson-nav-link" href="%s">الدرس السابق</a>'
-                     % html_escape(catalog[index - 1]["href"], quote=True))
-    if index + 1 < len(catalog):
-        parts.append('<a class="lesson-nav-link" href="%s">الدرس التالي</a>'
-                     % html_escape(catalog[index + 1]["href"], quote=True))
-    # روابط المنهج الوسطى لا تُنشر قبل أن توجد صفحاتها: رابط إلى 404 أسوأ من
-    # رابط غائب.
-    current = catalog[index]
-    unit_url = re.sub(r"lesson-\d+/$", "", current["href"])
-    term_url = re.sub(r"chapter-\d+/$", "", unit_url)
-    course_url = re.sub(r"term-\d+/$", "", term_url)
-    term_digits = re.search(r"term-(\d+)", current["term"] or "")
-    term_label = ("الترم " + arabic_ordinal(int(term_digits.group(1)))) if term_digits else "الترم"
-    middle = []
-    for label, url in ((current["unit"], unit_url),
-                       (term_label, term_url),
-                       ("المنهج كامل", course_url)):
-        if url and os.path.isfile(os.path.join(root, url.strip("/"), "index.html")):
-            middle.append('<a class="lesson-nav-link" href="%s">%s</a>'
-                          % (html_escape(url, quote=True), html_escape(label)))
-    if not parts and not middle:
-        return ""
-    body = []
-    if parts and parts[0].endswith("الدرس السابق</a>"):
-        body.append(parts.pop(0))
-    body.extend(middle)
-    if parts:
-        body.append(parts[-1])
-    return ('<nav class="lesson-nav" aria-label="التنقل بين الدروس">%s</nav>'
-            % '<span class="lesson-nav-sep" aria-hidden="true">\u00B7</span>'.join(body))
-
 
 SECURITY_FLAG_KEYS = tuple(
     flag_key for flag_key, _desc, _pat in verify_lesson.SECURITY_CHECKS
@@ -746,7 +707,6 @@ def build_html(config, manifest):
     assert_academic_year()
     tmpl = tmpl.replace("{{LESSON_LEDE}}", html_escape(
         build_lesson_lede(config, subject, bool(audio_base)), quote=True))
-    tmpl = tmpl.replace("{{LESSON_NAV}}", build_lesson_nav(path, REPO_ROOT))
     permanent_url = "https://parmaga.com/courses/%s/%s/%s/%s/" % (
         config["course"], config["term"], config["chapter"], config["lesson"])
     blocks = []

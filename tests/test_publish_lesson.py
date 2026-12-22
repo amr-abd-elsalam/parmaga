@@ -600,18 +600,4 @@ class SeoTitlesTests(unittest.TestCase):
         self.assertIn("\u0645\u0639 \u062a\u0633\u062c\u064a\u0644 \u0635\u0648\u062a\u064a", with_audio)
         self.assertNotIn("\u0645\u0639 \u062a\u0633\u062c\u064a\u0644 \u0635\u0648\u062a\u064a", without)
 
-    def test_the_nav_row_has_no_dead_slot_at_either_end(self):
-        published = publish_lesson.published_lesson_paths(REPO_ROOT)
-        first = publish_lesson.build_lesson_nav(published[0], REPO_ROOT)
-        last = publish_lesson.build_lesson_nav(published[-1], REPO_ROOT)
-        self.assertNotIn("\u0627\u0644\u062f\u0631\u0633 \u0627\u0644\u0633\u0627\u0628\u0642", first)
-        self.assertIn("\u0627\u0644\u062f\u0631\u0633 \u0627\u0644\u062a\u0627\u0644\u064a", first)
-        self.assertIn("\u0627\u0644\u062f\u0631\u0633 \u0627\u0644\u0633\u0627\u0628\u0642", last)
-        self.assertNotIn("\u0627\u0644\u062f\u0631\u0633 \u0627\u0644\u062a\u0627\u0644\u064a", last)
-        middle = publish_lesson.build_lesson_nav(published[5], REPO_ROOT)
-        # درس في وسط المنهج: السابق، ثم الوحدة والترم والمنهج، ثم التالي.
-        self.assertEqual(middle.count("lesson-nav-link"), 5)
-        for label in ("\u0627\u0644\u0648\u062d\u062f\u0629", "\u0627\u0644\u062a\u0631\u0645",
-                      "\u0627\u0644\u0645\u0646\u0647\u062c \u0643\u0627\u0645\u0644"):
-            self.assertIn(label, middle)
 
