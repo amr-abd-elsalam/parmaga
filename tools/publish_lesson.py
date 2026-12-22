@@ -863,7 +863,8 @@ def _patch_sitemap(config, sitemap_xml):
         return sitemap_xml, "already-patched"
     if "</urlset>" not in sitemap_xml:
         return None, "urlset-not-found"
-    block = "  <url>\n    <loc>%s</loc>\n  </url>\n" % permanent_url
+    block = "  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n  </url>\n" % (
+        permanent_url, datetime.date.today().isoformat())
     new_sitemap = sitemap_xml.replace("</urlset>", block + "</urlset>")
     return new_sitemap, "patched"
 
@@ -1111,7 +1112,8 @@ def cmd_hubs(in_place=False, output_dir=None, force=False):
         # السلسلة وحدها يجده داخل مسار الدرس ويظنّه مضافًا.
         if "<loc>%s</loc>" % url in sitemap:
             continue
-        block = "  <url>\n    <loc>%s</loc>\n  </url>\n" % url
+        block = "  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n  </url>\n" % (
+            url, datetime.date.today().isoformat())
         sitemap = sitemap.replace("</urlset>", block + "</urlset>")
     safe_write(sitemap_path, sitemap, "lf", force=True)
     print("hubs: sitemap updated")
