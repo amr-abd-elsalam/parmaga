@@ -1047,13 +1047,13 @@ def build_hub_pages():
     for i, (chapter, unit_h1, _t, _d, _i, context) in enumerate(UNIT_COPY, 1):
         count = len(lessons.get(chapter, []))
         index_rows.append(
-            '<section class="page-section" aria-labelledby="c-unit-%d">\n'
+            '<section class="hub-index-item" aria-labelledby="c-unit-%d">\n'
             '<h3 id="c-unit-%d" class="home-unit-title">'
             '<a href="%s%s/">%s</a></h3>\n'
             '<p>%d دروس. %s</p>\n'
             '</section>' % (i, i, TERM_PATH, chapter, html_escape(unit_h1), count,
                             html_escape(context)))
-    sections = ('<section class="page-section" aria-labelledby="term-1">\n'
+    sections = ('<section class="page-section hub-index" aria-labelledby="term-1">\n'
                 '<h2 id="term-1" class="home-unit-title">'
                 '<span class="home-unit-label">الترم الأول:</span> أربع وحدات، أربعة عشر درسًا.</h2>\n'
                 + "\n".join(index_rows) + '\n</section>')

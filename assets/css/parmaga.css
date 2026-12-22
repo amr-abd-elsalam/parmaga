@@ -451,6 +451,33 @@ summary:focus-visible {
   margin-block-start: 0;
 }
 
+/* The course index: four of the same thing, so they sit close enough to read as a list.
+   The unit heading keeps its size and weight and gives up its underline; the size is the
+   affordance, and hover and focus bring the underline back. */
+.hub-index-item {
+  margin-block-start: var(--pg-space-7);
+}
+
+.hub-index-item .home-unit-title {
+  margin-block: 0 var(--pg-space-2);
+}
+
+.page-hub .hub-index-item .home-unit-title a {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
+
+.page-hub .hub-index-item .home-unit-title a:hover,
+.page-hub .hub-index-item .home-unit-title a:focus-visible {
+  text-decoration: underline;
+}
+
+.hub-index-item p {
+  margin-block: 0;
+}
+
 /* The terms page proves the measure the site can hold; hub prose takes the same one. */
 .page-hub main > p,
 .page-hub main .page-section > p {
