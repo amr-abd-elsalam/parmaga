@@ -930,19 +930,31 @@ body:not(.page-lesson) .site-footer {
   color: var(--pg-navy-700);
 }
 
+/* The top of every generated page is the lesson page's bar: the same shell, glass,
+   radius, height and type, sized to the links it carries and opening nothing. */
 .hub-crumb {
-  background-color: var(--pg-paper);
-  max-width: var(--pg-content-width);
-  margin: var(--pg-space-0) auto;
+  display: flex;
+  inline-size: fit-content;
+  max-inline-size: var(--pg-content-width);
+  margin: var(--pg-space-2) auto var(--pg-space-0);
+  background: rgba(253, 251, 242, .66);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+  border-block-end: 1.5px solid rgba(122, 78, 40, .45);
+  border-end-start-radius: 16px;
+  border-end-end-radius: 16px;
+  box-shadow: 0 6px 24px rgba(122, 78, 40, .14);
 }
 
 .hub-crumb ol {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--pg-space-2);
+  align-items: center;
+  gap: var(--pg-space-1);
   list-style: none;
+  min-block-size: 45px;
   margin: var(--pg-space-0);
-  padding: var(--pg-space-3) var(--pg-space-3) var(--pg-space-0);
+  padding: var(--pg-space-0) var(--pg-space-3);
   color: var(--pg-slate-600);
 }
 
