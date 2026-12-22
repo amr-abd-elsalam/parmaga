@@ -4199,7 +4199,10 @@
       paintProgress(true);
       return;
     }
-    /* أثناء السحب: الصوت والشريط يتحركان مع الإصبع، والصفحة تلحق عند الإفلات. */
+    /* أثناء السحب: الصوت والشريط يتحركان مع الإصبع، والصفحة تلحق عند الإفلات.
+       الشريط ملك الإصبع حتى الإفلات: بلا هذا القفل يكتب paintProgress قيمة
+       التقدّم الحالية فوق قيمة السحب، فيصل حدث change بـ0 ويقفز إلى الصفر. */
+    rangeBusy = true;
     seekToFraction(f);
   }
 
@@ -4300,7 +4303,8 @@
     var target = clampNum(f * a.duration, 0, a.duration);
     try { a.currentTime = target; } catch (err) { reportSoft(err); }
     if (sync.total > 0) { sync.done = f * sync.total; }
-    paintProgress(true);
+    /* بلا force: الشريط الذي تحت الإصبع لا يُكتب من التقدّم. */
+    paintProgress();
   }
 
   /* فهرس أول عنصر لم يكتمل عند زمن معيّن: ما قبله مكتوب، وما بعده لم يُكتب. */

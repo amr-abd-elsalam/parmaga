@@ -588,6 +588,10 @@ class TestSpeedContract(SourceTestCase):
         self.assertIn("applyPendingSeek(a); paintProgress();", self.js)
         self.assertIn("if (fromTime > 0) { fromIdx = queueIndexAt(fromTime); }", self.js)
         self.assertNotIn("try { narration.el.currentTime = fromTime; }", self.js)
+        # الشريط ملك الإصبع أثناء السحب: لا يُكتب فوقه التقدّم، ولا يُقرأ
+        # حدث change قيمة صفر فيقفز إلى أول الصفحة.
+        self.assertIn("    rangeBusy = true;\n    seekToFraction(f);", self.js)
+        self.assertIn("paintProgress();", self.js.split("function seekToFraction")[1].split("function queueIndexAt")[0])
 
     def test_the_sheet_has_one_mode_entry_and_nothing_else(self):
         """زر وضع واحد لكل حالة، ولا زر ثانٍ بجانبه.
