@@ -827,6 +827,68 @@ summary:focus-visible {
   color: var(--pg-slate-600);
 }
 
+.skip-link {
+  position: absolute;
+  inset-inline-start: -9999px;
+  top: var(--pg-space-2);
+  z-index: 10;
+  padding: var(--pg-space-2) var(--pg-space-3);
+  background: var(--pg-navy-700);
+  color: #fff;
+}
+
+.skip-link:focus {
+  inset-inline-start: var(--pg-space-2);
+}
+
+.page-hub main {
+  max-width: 72ch;
+  margin: var(--pg-space-0) auto;
+  padding: var(--pg-space-4) var(--pg-space-3);
+}
+
+.hub-crumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pg-space-2);
+  list-style: none;
+  margin: var(--pg-space-0);
+  padding: var(--pg-space-3) var(--pg-space-3) var(--pg-space-0);
+  color: var(--pg-slate-600);
+}
+
+.hub-crumb li + li::before {
+  content: "\00B7";
+  margin-inline-end: var(--pg-space-2);
+  color: var(--pg-slate-600);
+}
+
+.page-hub ul {
+  list-style: none;
+  margin: var(--pg-space-0);
+  padding: var(--pg-space-0);
+}
+
+.page-hub li {
+  margin-block-end: var(--pg-space-3);
+}
+
+.page-hub li p {
+  margin: var(--pg-space-1) var(--pg-space-0) var(--pg-space-0);
+  color: var(--pg-slate-600);
+}
+
+.page-hub a:focus-visible,
+.lesson-picker-unit-link:focus-visible {
+  outline: 2px solid var(--pg-navy-700);
+  outline-offset: 2px;
+}
+
+.lesson-picker-unit-link {
+  color: inherit;
+  text-decoration: none;
+}
+
 .page-lesson main h2 {
   margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-3);
   font-size: var(--pg-font-size-heading-3);

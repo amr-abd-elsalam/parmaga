@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import glob
 import hashlib
 import io
 import json
@@ -124,10 +125,31 @@ def build_lesson_nav(path, root):
     if index + 1 < len(catalog):
         parts.append('<a class="lesson-nav-link" href="%s">الدرس التالي</a>'
                      % html_escape(catalog[index + 1]["href"], quote=True))
-    if not parts:
+    # روابط المنهج الوسطى لا تُنشر قبل أن توجد صفحاتها: رابط إلى 404 أسوأ من
+    # رابط غائب.
+    current = catalog[index]
+    unit_url = re.sub(r"lesson-\d+/$", "", current["href"])
+    term_url = re.sub(r"chapter-\d+/$", "", unit_url)
+    course_url = re.sub(r"term-\d+/$", "", term_url)
+    term_digits = re.search(r"term-(\d+)", current["term"] or "")
+    term_label = ("الترم " + arabic_ordinal(int(term_digits.group(1)))) if term_digits else "الترم"
+    middle = []
+    for label, url in ((current["unit"], unit_url),
+                       (term_label, term_url),
+                       ("المنهج كامل", course_url)):
+        if url and os.path.isfile(os.path.join(root, url.strip("/"), "index.html")):
+            middle.append('<a class="lesson-nav-link" href="%s">%s</a>'
+                          % (html_escape(url, quote=True), html_escape(label)))
+    if not parts and not middle:
         return ""
+    body = []
+    if parts and parts[0].endswith("الدرس السابق</a>"):
+        body.append(parts.pop(0))
+    body.extend(middle)
+    if parts:
+        body.append(parts[-1])
     return ('<nav class="lesson-nav" aria-label="التنقل بين الدروس">%s</nav>'
-            % '<span class="lesson-nav-sep" aria-hidden="true">\u00B7</span>'.join(parts))
+            % '<span class="lesson-nav-sep" aria-hidden="true">\u00B7</span>'.join(body))
 
 
 SECURITY_FLAG_KEYS = tuple(
@@ -633,8 +655,10 @@ def build_lesson_strip(path, root):
         if entry["unit"] != last_unit:
             last_unit = entry["unit"]
             rows.append(
-                '<li class="lesson-picker-unit" role="presentation">%s</li>'
-                % html_escape(entry["unit"])
+                '<li class="lesson-picker-unit" role="presentation">'
+                '<a class="lesson-picker-unit-link" href="%s">%s</a></li>'
+                % (html_escape(re.sub(r"lesson-\d+/$", "", entry["href"]), quote=True),
+                   html_escape(entry["unit"]))
             )
         rows.append(
             '<li class="lesson-picker-item" data-lesson-id="%s"%s>'
@@ -902,6 +926,177 @@ def cmd_patch(config_path, output_dir, force=False, in_place=False):
     return 0
 
 
+
+# ---------------------------------------------------------------------------
+# صفحات المنهج (hub): المنهج، الترم، وأربع وحدات. النصوص من مواصفة SEO النهائية
+# §2 و§8، وكل رابط درس أو وحدة يُبنى من الإعدادات لا من نسخة ثانية.
+# ---------------------------------------------------------------------------
+
+COURSE_PATH = "/courses/programming-ai-baccalaureate-2/"
+TERM_PATH = COURSE_PATH + "term-1/"
+
+HUB_COPY = {
+    COURSE_PATH: {
+        "h1": "البرمجة والذكاء الاصطناعي — الصف الثاني الثانوي، البكالوريا",
+        "title": "البرمجة والذكاء الاصطناعي ثانية بكالوريا 2027 | برمجة",
+        "desc": "منهج البرمجة والذكاء الاصطناعي للصف الثاني الثانوي: سبع وحدات على ترمين. الترم الأول منشور كاملًا في أربع وحدات وأربعة عشر درسًا.",
+        "intro": [
+            "منهج البرمجة والذكاء الاصطناعي للصف الثاني الثانوي في نظام البكالوريا المصرية، سبع وحدات موزعة على ترمين: الترم الأول أربع وحدات، والترم الثاني ثلاث لم تُنشر بعد.",
+            "كل درس منشور يُعرض صفحة بصفحة، ولكل صفحة نصها الكامل بالعربية والإنجليزية، فتقدر تقرا الدرس كاملًا من غير ما تفتح صورة.",
+        ],
+    },
+    TERM_PATH: {
+        "h1": "الترم الأول — أربع وحدات، أربعة عشر درسًا",
+        "title": "الترم الأول — البرمجة والذكاء الاصطناعي ثانية بكالوريا 2027",
+        "desc": "الترم الأول من منهج البرمجة والذكاء الاصطناعي لثانية ثانوي بكالوريا: أربع وحدات، من تكنولوجيا المعلومات والمجتمع إلى تصميم الويب، في أربعة عشر درسًا.",
+        "intro": [
+            "الترم الأول أربع وحدات، تبدأ من السؤال الأوسع «كيف وصلنا إلى هنا؟» وتنتهي عند تصميم الويب وتقييمه.",
+            "الوحدات الأربع منشورة كاملة. اضغط على الوحدة تشوف دروسها، وكل درس فيه صفحاته كاملة ونص كل صفحة بالعربية والإنجليزية.",
+        ],
+    },
+}
+
+UNIT_COPY = [
+    ("chapter-01",
+     "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع",
+     "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع — البرمجة ثانية بكالوريا 2027",
+     "أربعة دروس في تطور تكنولوجيا المعلومات والتحول الاجتماعي، وكيف يعمل الذكاء الاصطناعي، وأين يُستخدم، وما القضايا الأخلاقية التي يطرحها.",
+     "نبدأ من السؤال الأوسع: كيف وصلنا إلى هنا؟ الوحدة الأولى تتبع مراحل تطور تكنولوجيا المعلومات وأثر كل مرحلة على المجتمع، ثم تنتقل إلى الذكاء الاصطناعي نفسه: كيف يعمل، وأين يُستخدم في الحياة اليومية والصناعة، وما القضايا الأخلاقية التي يطرحها.",
+     "أربعة دروس: تطور تكنولوجيا المعلومات، وكيف يعمل الذكاء الاصطناعي، وأين يُستخدم، والقضايا الأخلاقية."),
+    ("chapter-02",
+     "الوحدة الثانية: الأمن السيبراني",
+     "الوحدة الثانية: الأمن السيبراني — البرمجة ثانية بكالوريا 2027",
+     "ثلاثة دروس في التشفير والمصادقة، وتصميم أمن الشبكات، والاستجابة للحوادث وإدارة المخاطر، من منهج البرمجة والذكاء الاصطناعي لثانية بكالوريا.",
+     "الأمن السيبراني: كيف تُحمى الاتصالات والخدمات، وكيف تُصمَّم الشبكة بحيث يصمد النظام حتى لو سقط أحد دفاعاته، وكيف تُدار الأزمة بعد وقوعها.",
+     "ثلاثة دروس: التشفير والمصادقة، وتصميم أمن الشبكات، والاستجابة للحوادث وإدارة المخاطر."),
+    ("chapter-03",
+     "الوحدة الثالثة: تطبيقات الويب",
+     "الوحدة الثالثة: تطبيقات الويب — البرمجة ثانية بكالوريا 2027",
+     "ثلاثة دروس في بنية تطبيقات الويب وطبقاتها، وطرق اتصال العميل بالخادم، وأساسيات الواجهة الأمامية بـ HTML وCSS وJavaScript.",
+     "تطبيقات الويب: كيف يُبنى التطبيق، وكيف تعمل طبقاته الثلاث معًا، وكيف يتواصل العميل والخادم، ثم الأساس الذي تقوم عليه الواجهة الأمامية: HTML وCSS وJavaScript.",
+     "ثلاثة دروس: بنية تطبيقات الويب، وطرق اتصال العميل بالخادم، وأساسيات الواجهة الأمامية."),
+    ("chapter-04",
+     "الوحدة الرابعة: تصميم الويب والوسائط",
+     "الوحدة الرابعة: تصميم الويب والوسائط — البرمجة ثانية بكالوريا 2027",
+     "أربعة دروس في أنواع الوسائط واختيار المناسب منها، وتصميم المعلومات وتجربة المستخدم، وتقييم المواقع، وتحسينها على نحو متكرر.",
+     "تصميم الويب والوسائط: كيف تختار الوسيلة المناسبة لغرض وجمهور، وكيف يُخطَّط للموقع حول مستخدميه، وكيف يُقيَّم، ولماذا يكون تحسينه عملية مستمرة لا مهمة تُنجز مرة واحدة.",
+     "أربعة دروس: أنواع الوسائط، وتصميم المعلومات وتجربة المستخدم، وتقييم المواقع، وتحسينها على نحو متكرر."),
+]
+
+
+def _hub_lessons():
+    """دروس كل وحدة من الإعدادات: الرمز، العنوان، والسؤال المحوري."""
+    by_unit = {}
+    for path in sorted(glob.glob(os.path.join(TOOLS_DIR, "publish_configs", "**", "*.json"),
+                                 recursive=True)):
+        config = load_config(path)
+        by_unit.setdefault(config["chapter"], []).append({
+            "href": "/courses/%s/%s/%s/%s/" % (config["course"], config["term"],
+                                               config["chapter"], config["lesson"]),
+            "code": config["displayNumber"],
+            "title": config["displayTitleAr"],
+            "pivot": config["pivotQuestionAr"],
+        })
+    for entries in by_unit.values():
+        entries.sort(key=lambda e: e["code"])
+    return by_unit
+
+
+def _crumb(items):
+    rows = []
+    for index, (label, url) in enumerate(items, 1):
+        if url:
+            rows.append('<li><a href="%s">%s</a></li>' % (html_escape(url, quote=True), html_escape(label)))
+        else:
+            rows.append('<li><span aria-current="page">%s</span></li>' % html_escape(label))
+    return "\r\n".join(rows)
+
+
+def build_hub_pages():
+    """يرجع [(مسار, html)] لصفحات المنهج الست، مبنيّة من القالب والنصوص أعلاه."""
+    template = read_text(os.path.join(TOOLS_DIR, "templates", "hub-page.html.tmpl")).replace("\r\n", "\n")
+    css_path = Path(REPO_ROOT) / "assets" / "css" / "parmaga.css"
+    css_version = hashlib.sha256(css_path.read_bytes()).hexdigest()[:8] if css_path.is_file() else ""
+    lessons = _hub_lessons()
+    pages = []
+
+    def render(path, title, h1, desc, intro, sections, crumb):
+        html = template
+        html = html.replace("{{HUB_TITLE}}", html_escape(title, quote=True))
+        html = html.replace("{{HUB_DESCRIPTION}}", html_escape(desc, quote=True))
+        html = html.replace("{{HUB_URL}}", "https://parmaga.com" + path)
+        html = html.replace("{{HUB_H1}}", html_escape(h1))
+        html = html.replace("{{HUB_INTRO}}", " ".join(html_escape(p) for p in intro))
+        html = html.replace("{{HUB_SECTIONS}}", sections)
+        html = html.replace("{{HUB_CRUMB}}", crumb)
+        html = html.replace("{{CSS_VERSION}}", css_version)
+        return path, html.replace("\n", "\r\n")
+
+    # المنهج: رابط الترم وذكر الترم الثاني نصًّا
+    course = HUB_COPY[COURSE_PATH]
+    sections = (
+        '<section aria-labelledby="term-1">\r\n<h2 id="term-1">الترم الأول</h2>\r\n'
+        '<nav aria-label="الترم الأول">\r\n<ul>\r\n'
+        '<li><a href="%s">الترم الأول — أربع وحدات، أربعة عشر درسًا</a></li>\r\n'
+        '</ul>\r\n</nav>\r\n'
+        '<p>الترم الثاني: الوحدة الخامسة جمع البيانات وتنقيتها، والوحدة السادسة التحليل والتواصل، والوحدة السابعة التعلم الآلي والذكاء الاصطناعي.</p>\r\n'
+        '</section>' % TERM_PATH)
+    pages.append(render(COURSE_PATH, course["title"], course["h1"], course["desc"],
+                        course["intro"], sections,
+                        _crumb([("الرئيسية", "/"), ("المنهج", None)])))
+
+    # الترم: رابط لكل وحدة وسطر سياق تحته
+    term = HUB_COPY[TERM_PATH]
+    rows = []
+    for chapter, unit_h1, _t, _d, _i, context in UNIT_COPY:
+        rows.append('<li><a href="%s%s/">%s</a><p>%s</p></li>'
+                    % (TERM_PATH, chapter, html_escape(unit_h1), html_escape(context)))
+    sections = ('<section aria-labelledby="units">\r\n<h2 id="units">الوحدات</h2>\r\n'
+                '<nav aria-label="وحدات الترم الأول">\r\n<ul>\r\n%s\r\n</ul>\r\n</nav>\r\n</section>'
+                % "\r\n".join(rows))
+    pages.append(render(TERM_PATH, term["title"], term["h1"], term["desc"], term["intro"], sections,
+                        _crumb([("الرئيسية", "/"), ("المنهج", COURSE_PATH), ("الترم الأول", None)])))
+
+    # الوحدات الأربع: رابط لكل درس وسؤاله تحته
+    for chapter, unit_h1, unit_title, unit_desc, unit_intro, _context in UNIT_COPY:
+        path = TERM_PATH + chapter + "/"
+        entries = lessons.get(chapter, [])
+        rows = []
+        for entry in entries:
+            rows.append('<li><a href="%s">الدرس %s: %s</a><p>%s</p></li>'
+                        % (html_escape(entry["href"], quote=True), html_escape(entry["code"]),
+                           html_escape(entry["title"]), html_escape(entry["pivot"])))
+        sections = ('<section aria-labelledby="lessons">\r\n<h2 id="lessons">دروس الوحدة</h2>\r\n'
+                    '<nav aria-label="%s">\r\n<ul>\r\n%s\r\n</ul>\r\n</nav>\r\n</section>'
+                    % (html_escape(unit_h1, quote=True), "\r\n".join(rows)))
+        pages.append(render(path, unit_title, unit_h1, unit_desc, [unit_intro], sections,
+                            _crumb([("الرئيسية", "/"), ("المنهج", COURSE_PATH),
+                                    ("الترم الأول", TERM_PATH), (unit_h1, None)])))
+    return pages
+
+
+def cmd_hubs(in_place=False, output_dir=None, force=False):
+    pages = build_hub_pages()
+    for path, html in pages:
+        rel = path.strip("/") + "/index.html"
+        target = os.path.join(REPO_ROOT, rel) if in_place else os.path.join(output_dir, rel)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        safe_write(target, html, "crlf", force=force)
+        print("hubs: %s -> %s" % (path, target))
+    sitemap_path = os.path.join(REPO_ROOT, "sitemap.xml")
+    sitemap = read_text(sitemap_path)
+    for path, _html in pages:
+        url = "https://parmaga.com" + path
+        # المطابقة على <loc> كاملة: مسار المنهج بادئة لكل مسار درس، فالبحث عن
+        # السلسلة وحدها يجده داخل مسار الدرس ويظنّه مضافًا.
+        if "<loc>%s</loc>" % url in sitemap:
+            continue
+        block = "  <url>\n    <loc>%s</loc>\n  </url>\n" % url
+        sitemap = sitemap.replace("</urlset>", block + "</urlset>")
+    safe_write(sitemap_path, sitemap, "lf", force=True)
+    print("hubs: sitemap updated")
+    return 0
+
 def cmd_verify(config_path):
     config = load_config(config_path)
     return verify_lesson.main([REPO_ROOT])
@@ -978,6 +1173,11 @@ def main(argv):
     p_all.add_argument("--in-place", action="store_true")
     p_all.add_argument("--force", action="store_true")
 
+    p_hub = sub.add_parser("hubs")
+    p_hub.add_argument("--output-dir")
+    p_hub.add_argument("--in-place", action="store_true")
+    p_hub.add_argument("--force", action="store_true")
+
     args = parser.parse_args(argv)
 
     def _resolve_outdir(args):
@@ -1002,6 +1202,9 @@ def main(argv):
     if args.cmd == "all":
         return cmd_all(args.config, _resolve_outdir(args),
                        force=args.force, in_place=args.in_place)
+    if args.cmd == "hubs":
+        return cmd_hubs(in_place=args.in_place, output_dir=_resolve_outdir(args),
+                        force=args.force)
     return 2
 
 

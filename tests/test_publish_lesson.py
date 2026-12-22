@@ -601,5 +601,10 @@ class SeoTitlesTests(unittest.TestCase):
         self.assertIn("\u0627\u0644\u062f\u0631\u0633 \u0627\u0644\u062a\u0627\u0644\u064a", first)
         self.assertIn("\u0627\u0644\u062f\u0631\u0633 \u0627\u0644\u0633\u0627\u0628\u0642", last)
         self.assertNotIn("\u0627\u0644\u062f\u0631\u0633 \u0627\u0644\u062a\u0627\u0644\u064a", last)
-        self.assertEqual(publish_lesson.build_lesson_nav(published[5], REPO_ROOT).count("lesson-nav-link"), 2)
+        middle = publish_lesson.build_lesson_nav(published[5], REPO_ROOT)
+        # درس في وسط المنهج: السابق، ثم الوحدة والترم والمنهج، ثم التالي.
+        self.assertEqual(middle.count("lesson-nav-link"), 5)
+        for label in ("\u0627\u0644\u0648\u062d\u062f\u0629", "\u0627\u0644\u062a\u0631\u0645",
+                      "\u0627\u0644\u0645\u0646\u0647\u062c \u0643\u0627\u0645\u0644"):
+            self.assertIn(label, middle)
 
