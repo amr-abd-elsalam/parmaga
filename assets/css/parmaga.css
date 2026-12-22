@@ -224,7 +224,8 @@ summary:focus-visible {
 
 /* Home page — index.html */
 
-.page-home main {
+.page-home main,
+.page-terms main {
   width: min(var(--pg-size-full), var(--pg-content-width));
   margin: auto;
   padding: var(--pg-space-4);
@@ -407,7 +408,8 @@ summary:focus-visible {
 }
 
 @media (min-width: 800px) {
-  .page-home main {
+  .page-home main,
+  .page-terms main {
     padding: var(--pg-space-7);
   }
 
@@ -2725,6 +2727,84 @@ summary:focus-visible {
   padding-inline: var(--pg-space-6);
 }
 
+
+
+/* Terms page — /terms/ */
+.page-terms main {
+  line-height: var(--pg-line-height-body);
+}
+
+.page-terms h1 {
+  margin-bottom: var(--pg-space-3);
+  font-size: var(--pg-font-size-heading-1);
+  line-height: var(--pg-line-height-heading-1);
+}
+
+.page-terms h2 {
+  margin: var(--pg-space-8) var(--pg-space-0) var(--pg-space-3);
+  font-size: var(--pg-font-size-heading-3);
+  line-height: var(--pg-line-height-heading-3);
+}
+
+.page-terms p,
+.page-terms li {
+  margin-bottom: var(--pg-space-3);
+}
+
+.page-terms ul,
+.page-terms ol {
+  margin: var(--pg-space-0) var(--pg-space-7) var(--pg-space-5) var(--pg-space-0);
+  padding: var(--pg-space-0);
+}
+
+.page-terms li {
+  margin-bottom: var(--pg-space-2);
+}
+
+.page-terms blockquote {
+  margin: var(--pg-space-4) var(--pg-space-0);
+  padding: var(--pg-space-3) var(--pg-space-4);
+  border-inline-start: var(--pg-border-width-strong) solid var(--pg-navy-700);
+  background-color: var(--pg-paper-2);
+}
+
+.page-terms blockquote p {
+  margin: var(--pg-space-0);
+}
+
+.terms-updated {
+  color: var(--pg-slate-600);
+}
+
+.terms-en {
+  border-top: var(--pg-border-width) solid var(--pg-rule);
+  padding-top: var(--pg-space-6);
+}
+
+.terms-back {
+  margin-top: var(--pg-space-8);
+}
+
+/* Site footer — homepage and lesson pages */
+.site-footer {
+  width: min(var(--pg-size-full), var(--pg-content-width));
+  margin: var(--pg-space-6) auto var(--pg-space-8);
+  padding: var(--pg-space-4);
+  border: var(--pg-border-width) solid var(--pg-slate-600);
+  background-color: var(--pg-paper);
+  text-align: center;
+  font-size: var(--pg-font-size-value);
+  line-height: var(--pg-line-height-body);
+  color: var(--pg-slate-600);
+}
+
+.site-footer p {
+  margin: var(--pg-space-0);
+}
+
+.site-footer a {
+  color: inherit;
+}
 @media print {
   body {
     padding: var(--pg-space-0);
