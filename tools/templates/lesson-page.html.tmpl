@@ -56,7 +56,7 @@
 </span>
 <span class="viewer-group viewer-nav-end" role="group" data-a11y="groupNav" aria-label="التنقل بين الصفحات">
 <button type="button" class="viewer-bar-btn" data-viewer-prev aria-label="الصفحة السابقة"><span aria-hidden="true">&#8592;</span></button>
-<button type="button" class="viewer-bar-btn viewer-count" data-viewer-disclosure="nav" aria-expanded="false" aria-controls="viewer-panel-nav" aria-haspopup="dialog" aria-label="اختيار الصفحة"><span data-viewer-count>١ / ٤٩</span> <span aria-hidden="true">▾</span></button>
+<button type="button" class="viewer-bar-btn viewer-count" data-viewer-disclosure="nav" aria-expanded="false" aria-controls="viewer-panel-nav" aria-haspopup="dialog" aria-label="اختيار الصفحة"><span data-viewer-count>1</span> <span aria-hidden="true">▾</span></button>
 <button type="button" class="viewer-bar-btn" data-viewer-disclosure="motion" aria-expanded="false" aria-controls="viewer-panel-motion" aria-haspopup="dialog" aria-label="المزيد">⋯</button>
 </span>
 </div>
@@ -69,7 +69,7 @@
 <div class="viewer-sheet-head"><h2 class="viewer-sheet-title">الصفحات</h2><button type="button" class="viewer-sheet-close" data-viewer-close data-a11y="close" aria-label="إغلاق">✕</button></div>
 <p class="viewer-jump-label viewer-sr" id="viewer-page-label">الصفحة</p>
 <div class="viewer-picker">
-<button type="button" class="viewer-picker__button" id="viewer-page-select" data-viewer-jump role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="viewer-page-listbox" aria-labelledby="viewer-page-label"><span class="viewer-picker__value" data-viewer-jump-value>1</span><span class="viewer-picker__chev" aria-hidden="true">▾</span></button>
+<button type="button" class="viewer-picker__button" id="viewer-page-select" data-viewer-jump role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="viewer-page-listbox" aria-labelledby="viewer-page-label"><span class="viewer-picker__value" data-viewer-jump-value>1 من {{DECLARED_PAGE_COUNT}}</span><span class="viewer-picker__chev" aria-hidden="true">▾</span></button>
 <ul class="viewer-picker__list" id="viewer-page-listbox" data-viewer-jump-list role="listbox" aria-labelledby="viewer-page-label" hidden></ul>
 </div>
 <button type="button" class="viewer-btn" data-viewer-mode>العرض التفاعلي لهذه الصفحة</button>
@@ -106,6 +106,10 @@
 {{PAGES_LIST}}
 
 </ol>
+
+<div class="lesson-return" data-viewer-return>
+<button type="button" class="viewer-btn lesson-return-btn" data-viewer-return-reading>الرجوع للقراءة</button>
+</div>
 
 <button type="button" class="pg-top" data-scroll-top aria-label="الصعود إلى أعلى الصفحة"></button>
 

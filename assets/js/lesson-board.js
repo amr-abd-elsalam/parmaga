@@ -738,6 +738,8 @@
   /* الحوار غير النمطي لا يطلق cancel، فالإغلاق بمفتاح Escape صريح. */
   function onBoardKeydown(event) {
     if (event.key !== 'Escape' || !dialog.open) { return; }
+    /* شيت مفتوح فوق البورد: Escape يغلق الطبقة العليا وحدها. */
+    if (document.querySelector('.viewer-sheet[open]')) { return; }
     event.preventDefault();
     closeBoard();
   }
@@ -882,7 +884,7 @@
   }
   function bindEvents() {
     openButton.addEventListener('click', openBoard);
-    document.addEventListener('keydown', onBoardKeydown);
+    document.addEventListener('keydown', onBoardKeydown, true);
     closeButton.addEventListener('click', closeBoard);
     drawButton.addEventListener('click', function () {
     setMode('draw', navyColor);

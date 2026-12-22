@@ -36,8 +36,8 @@ MANIFEST_REL = (
 
 with open(os.path.join(ROOT, MANIFEST_REL), "r", encoding="utf-8") as _manifest:
     PAGE_COUNT = json.load(_manifest)["declaredPageCount"]
-PRINT_BLOCK_SHA1 = "f8bf32aa9b06dd8d72704d6abab9a37a987a14c3"
-PRINT_BLOCK_LINES = 98
+PRINT_BLOCK_SHA1 = "6c8f9726d0966671435720d239b6094c382d0c84"
+PRINT_BLOCK_LINES = 100
 
 
 def read_text(relpath):
@@ -536,17 +536,63 @@ class TestSpeedContract(SourceTestCase):
         self.assertIn("visibility: visible;", visible)
         self.assertIn("pointer-events: auto;", visible)
 
-    def test_the_page_pill_shows_the_number_alone(self):
-        """الحبّة تعرض رقم الصفحة وحده، لا «1 من 49».
+    def test_the_bar_page_pill_shows_the_number_alone(self):
+        """حبّة الشريط السفلي تعرض الرقم وحده: قرار المالك لاختصار المساحة.
 
-        قرار المالك: العدد الكلي في سطر الحالة، وتكراره في الحبّة يجعلها
-        أعرض من الرقم الذي تعنيه. تباعد مقصود عن النموذج المرجعي، ويبقى
-        الرقم في شبكة الصفحات كما هو. والشبكة تعرض الأرقام وحدها أصلًا.
+        ولا ينسحب على شيت الصفحات: حبّته تعرض الرقم والإجمالي كما في
+        النموذج المرجعي، والعنصران منفصلان لا عنصر واحد.
         """
-        self.assertIn('data-viewer-jump-value>1</span>', self.html)
-        self.assertNotIn('data-viewer-jump-value>1 من 49', self.html)
-        self.assertIn("el.jumpValue.textContent = String(state.current);", self.js)
-        self.assertNotIn("' من ' + total", self.js)
+        self.assertIn("el.count.textContent = String(state.current);", self.js)
+        self.assertIn('data-viewer-jump-value>1 من 49</span>', self.html)
+        self.assertIn(
+            "el.jumpValue.textContent = state.current + ' من ' + total;", self.js
+        )
+
+    def test_the_sheet_picker_shows_the_page_and_the_total(self):
+        """شيت الصفحات يطابق النموذج: الرقم، ثم «من»، ثم عدد الصفحات."""
+        self.assertIn("var total = (state.pages && state.pages.length) ? state.pages.length : 0;", self.js)
+        self.assertIn('1 من {{DECLARED_PAGE_COUNT}}', self.template)
+        # عنصران منفصلان: حبّة الشريط وحبّة الشيت لا تتشاركان نصًّا واحدًا.
+        self.assertIn('data-viewer-count', self.html)
+        self.assertIn('data-viewer-jump-value', self.html)
+
+    def test_the_return_to_reading_sits_at_the_bottom_of_the_single_page(self):
+        """باب ظاهر أسفل الصفحة المفردة، لا شيت يُفتح ويُغلق للرجوع.
+
+        نفس فعل زر الوضع في الشيت، ويظهر في العرض التفاعلي وحده: مخفيّ في
+        وضع القراءة فلا يزاحم الصفحات الكاملة، وبعد نص الصفحة في التدفّق
+        فلا يغطّي اللوحة ولا الشريط.
+        """
+        self.assertIn('data-viewer-return-reading', self.template)
+        self.assertIn('data-viewer-return-reading', self.html)
+        self.assertIn('class="lesson-return" data-viewer-return>', self.template)
+        self.assertIn(
+            "el.returnReading.addEventListener('click', onReturnReading);", self.js
+        )
+        self.assertIn(".page-lesson .lesson-return { display: none; }", self.css)
+        self.assertIn('[data-viewer-stage="on"] .lesson-return', self.css)
+        self.assertIn("min-block-size: var(--pg-touch-target);", self.css)
+
+    def test_the_sheet_has_one_mode_entry_and_nothing_else(self):
+        """زر وضع واحد لكل حالة، ولا زر ثانٍ بجانبه.
+
+        «الرجوع للقراءة» و«وضع القراءة» كانا الباب نفسه بلفظين، ثم صار
+        «الدرس كامل» الباب الثالث. قرار المالك: زر واحد بلا «الدرس كامل»،
+        والرجوع إلى القراءة يقوم به زر الوضع وحده، ومعه الباب الظاهر أسفل
+        الصفحة المفردة.
+        """
+        self.assertNotIn("data-viewer-full-lesson", self.html)
+        self.assertNotIn("data-viewer-full-lesson", self.template)
+        self.assertNotIn("onFullLesson", self.js)
+        self.assertNotIn("el.fullLesson", self.js)
+        self.assertNotIn("data-viewer-reading", self.html)
+        self.assertNotIn("data-viewer-reading", self.js)
+        self.assertNotIn("onReadingMode", self.js)
+        # الزر الواحد يبدّل لفظه بين الحالتين.
+        self.assertIn("'الرجوع للقراءة'", self.js)
+        self.assertIn("'تشغيل العرض التفاعلي لهذه الصفحة'", self.js)
+        # سطر الحالة يحمل اسم الوضع، وهو غير الزر.
+        self.assertIn("fullLesson: { ar: 'الدرس الكامل', en: 'Full lesson' }", self.js)
 
     def test_progress_row_is_a_real_range_control(self):
         # تغيير عقد مقصود (B6): النموذج يجعل صفّ التقدّم مدىً حقيقيًا يُسحب

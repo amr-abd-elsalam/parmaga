@@ -1026,6 +1026,16 @@ summary:focus-visible {
   .page-lesson main {
     padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
   }
+
+  /* في وضع العرض آخر عنصر في المستند هو زر الرجوع إلى القراءة، فلا
+     حاجة إلى الحجز الكامل: 28px فوق الشريط المقيس تغلق الصفحة بدل أن
+     تترك الزر يعوم في أكبر فراغ على الشاشة. حجز وضع القراءة كما هو. */
+  .page-lesson[data-viewer-stage="on"] {
+    padding-bottom: 0;
+  }
+  .page-lesson[data-viewer-stage="on"] main {
+    padding-bottom: calc(var(--viewer-bar-h, 106px) + 28px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* ADR-0012 §4: responsive يغيّر الحجم والموضع فقط. هذه الكتلة لا تنشئ
@@ -2580,6 +2590,18 @@ summary:focus-visible {
 .page-lesson #viewer-panel-nav .viewer-picker__button:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
 .page-lesson #viewer-panel-nav .viewer-picker__value { direction: rtl; unicode-bidi: isolate; }
 .page-lesson #viewer-panel-nav .viewer-picker__chev { flex: none; font: 700 13px/1 var(--pg-font, Arial, Tahoma, sans-serif); color: #1b4c7e; }
+/* نص زر الوضع يطول ويقصر مع الحالة، والشيت لا يجوز أن يتغيّر ارتفاعه معه.
+   ارتفاع ثابت يسع سطرين في كل عرض يجعل ارتفاع الشيت لا يعتمد على الحالة
+   ولا على عدد أسطر اللفظ. */
+.page-lesson #viewer-panel-nav [data-viewer-mode] {
+  /* الارتفاع يسع سطرين بمقياس الخط نفسه لا برقم مقيس مرة واحدة:
+     اللفظان يتبادلان بين الحالتين، وارتفاع اللوحة لا يتبدّل معهما. */
+  line-height: 1.35;
+  min-block-size: calc(2.7em + 2 * var(--pg-space-2));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 
 .page-lesson #viewer-panel-nav .viewer-picker__list {
   position: absolute;
@@ -2677,6 +2699,32 @@ summary:focus-visible {
    الشريط المقيس (شريط + 24px). 55vh كانت تترك ورقًا ميتًا على الصفحات القصيرة. */
 .page-lesson[data-viewer-stage="on"] .lesson-stage { margin-block-end: 130px; }
 
+/* زرّ الرجوع إلى القراءة أسفل الصفحة المفردة: باب ظاهر بلا شيت. لا يظهر
+   في وضع القراءة، ويقف بعد نص الصفحة في التدفّق فلا يغطّي اللوحة ولا
+   الشريط، والخلوص من الشريط يضبطه العارض من ارتفاعه المقيس. */
+.page-lesson .lesson-return { display: none; }
+.page-lesson[data-viewer-stage="on"] .lesson-return {
+  display: flex;
+  justify-content: center;
+  margin-block-start: var(--pg-space-6);
+  /* يظهر كاملًا فوق الشريط فقط: لا شريحة مقصوصة ولا نقرة على لفظ مقطوع.
+     وvisibility: hidden تُخرجه من شجرة الوصولية ومن ترتيب Tab معًا، فلا
+     يقف كيبورد القارئ على زر لا يراه. */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s, visibility 0.2s;
+}
+.page-lesson[data-viewer-stage="on"] .lesson-return.is-clear {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.page-lesson .lesson-return-btn {
+  min-inline-size: var(--pg-touch-target);
+  padding-inline: var(--pg-space-6);
+}
+
 @media print {
   body {
     padding: var(--pg-space-0);
@@ -2711,7 +2759,9 @@ summary:focus-visible {
   .page-lesson .lesson-viewer-controls,
   .page-lesson .lesson-stage,
   .page-lesson .lesson-notice,
-  .page-lesson .lesson-pen {
+  .page-lesson .lesson-pen,
+  .page-lesson .lesson-return,
+  .page-lesson[data-viewer-stage="on"] .lesson-return {
     display: none;
   }
 
