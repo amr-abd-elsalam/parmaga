@@ -88,6 +88,7 @@ def _config(title, text):
     return {
         "course": "c", "term": "t", "chapter": "ch", "lesson": "l",
         "displayNumber": "9-9", "displayTitleAr": title, "declaredPageCount": 1,
+        "pivotQuestionAr": title, "courseLabelAr": "\u0645\u0627\u062f\u0629\u060C \u062b\u0627\u0646\u064a\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064a\u0627",
         "pages": [{"transcript": [{"lang": "en", "dir": "ltr", "text": text}]}],
     }
 
@@ -116,6 +117,16 @@ class RenderPageBlockEscapeTests(unittest.TestCase):
 class BuildHtmlEscapeTests(unittest.TestCase):
     """displayTitleAr and the meta description are escaped exactly once."""
 
+    def setUp(self):
+        # درس اصطناعي (9-9) لا رتبة وصف مسجّلة له في المنشئ: تُسجَّل هنا صراحةً،
+        # لأن غيابها في مسار البناء خطأ مقصود لا يُسكَت عنه.
+        self._saved = dict(publish_lesson.DESCRIPTION_TIERS)
+        publish_lesson.DESCRIPTION_TIERS["9-9"] = 3
+
+    def tearDown(self):
+        publish_lesson.DESCRIPTION_TIERS.clear()
+        publish_lesson.DESCRIPTION_TIERS.update(self._saved)
+
     def _html(self):
         return publish_lesson.build_html(
             _config(HOSTILE, "x"), {"pages": [_page(1, "y")]})
@@ -128,7 +139,10 @@ class BuildHtmlEscapeTests(unittest.TestCase):
 
     def test_parser_recovers_title_in_every_site(self):
         parsed = _parse(self._html())
-        self.assertEqual(parsed.heads["title"], HOSTILE + " | Parmaga")
+        self.assertEqual(
+            parsed.heads["title"],
+            "\u0634\u0631\u062d \u0627\u0644\u062f\u0631\u0633 9-9: %s | \u0628\u0631\u0645\u062c\u0629 \u062b\u0627\u0646\u064a\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064a\u0627 %s"
+            % (HOSTILE, publish_lesson.ACADEMIC_YEAR))
         self.assertEqual(parsed.heads["h1"], HOSTILE)
         self.assertEqual(parsed.meta["og:title"], HOSTILE)
         self.assertIn(HOSTILE, parsed.meta["description"])
@@ -450,3 +464,142 @@ class AllNewLessonTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+class SeoTitlesTests(unittest.TestCase):
+    """عناوين الدروس وأوصافها: سلاسل ذهبية من المواصفة النهائية.
+
+    السنة من `publish_lesson.ACADEMIC_YEAR` وحدها، والرتبة من الخريطة المسجّلة،
+    فالسلسلة الكاملة هنا هي العقد: تغيّرها بغير قرار يفشل هنا.
+    """
+
+    TITLES = {
+        "1-1": "شرح الدرس 1-1: تطور تكنولوجيا المعلومات والتحول الاجتماعي | برمجة ثانية بكالوريا 2027",
+        "1-2": "شرح الدرس 1-2: كيف يعمل الذكاء الاصطناعي | برمجة ثانية بكالوريا 2027",
+        "1-3": "شرح الدرس 1-3: الذكاء الاصطناعي في الحياة اليومية والصناعة | برمجة ثانية بكالوريا 2027",
+        "1-4": "شرح الدرس 1-4: القضايا الأخلاقية للذكاء الاصطناعي | برمجة ثانية بكالوريا 2027",
+        "2-1": "شرح الدرس 2-1: تقنيات التشفير والمصادقة | برمجة ثانية بكالوريا 2027",
+        "2-2": "شرح الدرس 2-2: تصميم أمن الشبكات | برمجة ثانية بكالوريا 2027",
+        "2-3": "شرح الدرس 2-3: الاستجابة للحوادث وإدارة المخاطر | برمجة ثانية بكالوريا 2027",
+        "3-1": "شرح الدرس 3-1: البنية العامة لتطبيقات الويب | برمجة ثانية بكالوريا 2027",
+        "3-2": "شرح الدرس 3-2: طرق الاتصال في تطبيقات الويب | برمجة ثانية بكالوريا 2027",
+        "3-3": "شرح الدرس 3-3: أساسيات تكنولوجيا الواجهة الأمامية | برمجة ثانية بكالوريا 2027",
+        "4-1": "شرح الدرس 4-1: أنواع الوسائط وخصائصها | برمجة ثانية بكالوريا 2027",
+        "4-2": "شرح الدرس 4-2: تصميم المعلومات وتجربة المستخدم للمواقع | برمجة ثانية بكالوريا 2027",
+        "4-3": "شرح الدرس 4-3: أساليب تقييم المواقع الإلكترونية | برمجة ثانية بكالوريا 2027",
+        "4-4": "شرح الدرس 4-4: عملية التحسين التكراري للمواقع | برمجة ثانية بكالوريا 2027",
+    }
+
+    DESCRIPTIONS = {
+        "1-1": "كيف تطورت تكنولوجيا المعلومات عبر مراحلها الرئيسية، وكيف غيّرت كل مرحلة المجتمع؟ — الدرس 1-1، ثانية بكالوريا، 49 صفحة بالعربية والإنجليزية.",
+        "1-2": "ما هو الذكاء الاصطناعي، وكيف يرتبط التعلّم الآلي والتعلم العميق والذكاء الاصطناعي التوليدي ببعضهم البعض؟ — الدرس 1-2، ثانية بكالوريا.",
+        "1-3": "أين يُستخدم الذكاء الاصطناعي في الحياة اليومية والصناعة، وما الذي يبرع فيه، وما الذي يتطلب الحذر؟ — الدرس 1-3، ثانية بكالوريا، 42 صفحة بالعربية والإنجليزية.",
+        "1-4": "ما القضايا الأخلاقية التي تنشأ مع انتشار الذكاء الاصطناعي، وما المبادئ التي ينبغي أن توجه كيفية استخدامنا له؟ — الدرس 1-4، ثانية بكالوريا.",
+        "2-1": "كيف تعمل تقنيات التشفير والمصادقة معًا للحفاظ على أمان الاتصال والخدمات عبر الإنترنت؟ — الدرس 2-1، ثانية بكالوريا، 48 صفحة بالعربية والإنجليزية.",
+        "2-2": "كيف يمكن لمؤسسة أن تصمم شبكتها بحيث، حتى لو تم اختراق أحد الدفاعات، يظل النظام محميًا؟ — الدرس 2-2، ثانية بكالوريا، 41 صفحة بالعربية والإنجليزية.",
+        "2-3": "عندما يقع حادث أمني، كيف ينبغي للمؤسسة أن تنظّم استجابتها عبر مراحلها العامة — وكيف تقرر أي المخاطر تعالجها أولًا؟ — الدرس 2-3، ثانية بكالوريا.",
+        "3-1": "كيف يُبنى تطبيق الويب، وكيف تعمل طبقاته الثلاث معًا للاستجابة لما يفعله المستخدم؟ — الدرس 3-1، ثانية بكالوريا، 36 صفحة بالعربية والإنجليزية.",
+        "3-2": "كيف يتواصل العميل والخادم لتشغيل تطبيق الويب، وما القواعد والرسائل التي يستخدمانها؟ — الدرس 3-2، ثانية بكالوريا، 40 صفحة بالعربية والإنجليزية.",
+        "3-3": "كيف تعمل HTML وCSS وJavaScript معًا لبناء صفحة ويب، وما الذي يجعل الواجهة الأمامية الحديثة ذات معنى وقابلة للتكيف وفعّالة في البناء؟ (الدرس 3-3)",
+        "4-1": "ما هي نقاط القوة والقيود في الوسائط المختلفة، وكيف تختار الوسيلة المناسبة لغرض وجمهور معينين؟ — الدرس 4-1، ثانية بكالوريا، 25 صفحة بالعربية والإنجليزية.",
+        "4-2": "كيف يخطط المصممون لموقع إلكتروني حول مستخدميه، وما المبادئ التي تجعل الصفحة واضحة وسهلة الاستخدام؟ — الدرس 4-2، ثانية بكالوريا، 72 صفحة بالعربية والإنجليزية.",
+        "4-3": "كيف يمكن تقييم موقع إلكتروني، ولماذا من المفيد الجمع بين الأرقام وآراء المستخدمين؟ — الدرس 4-3، ثانية بكالوريا، 69 صفحة بالعربية والإنجليزية.",
+        "4-4": "لماذا يُعد تحسين الموقع الإلكتروني عملية متكررة بدلًا من مهمة تُنجز مرة واحدة، وكيف تقرر الفرق ما الذي يجب تغييره؟ — الدرس 4-4، ثانية بكالوريا.",
+    }
+
+    def _configs(self):
+        out = {}
+        root = os.path.join(REPO_ROOT, "tools", "publish_configs")
+        for folder, _dirs, names in os.walk(root):
+            for name in sorted(names):
+                if not name.endswith(".json"):
+                    continue
+                config = publish_lesson.load_config(os.path.join(folder, name))
+                out[config["displayNumber"]] = config
+        return out
+
+    def _grade(self, config):
+        return config["courseLabelAr"].split("\u060C")[-1].strip()
+
+    def _homepage(self):
+        with open(os.path.join(REPO_ROOT, "index.html"), encoding="utf-8") as handle:
+            return handle.read()
+
+    def test_every_lesson_title_matches_the_agreed_string(self):
+        configs = self._configs()
+        self.assertEqual(sorted(configs), sorted(self.TITLES))
+        for code, config in configs.items():
+            with self.subTest(code=code):
+                title = publish_lesson.lesson_page_title(config, self._grade(config))
+                self.assertEqual(title, self.TITLES[code])
+                self.assertLessEqual(len(title), 88)
+                self.assertNotIn("Parmaga", title)
+
+    def test_every_lesson_description_matches_the_agreed_string(self):
+        for code, config in self._configs().items():
+            with self.subTest(code=code):
+                desc = publish_lesson.lesson_meta_description(config, self._grade(config))
+                self.assertEqual(desc, self.DESCRIPTIONS[code])
+                self.assertLessEqual(len(desc), publish_lesson.META_DESCRIPTION_MAX)
+                self.assertTrue(desc.startswith(config["pivotQuestionAr"]))
+
+    def test_recorded_tiers_cover_every_published_lesson(self):
+        self.assertEqual(sorted(publish_lesson.DESCRIPTION_TIERS), sorted(self._configs()))
+
+    def test_a_lesson_without_a_recorded_tier_fails_the_build(self):
+        config = publish_lesson.load_config(os.path.join(CONFIG_DIR, "lesson-01.json"))
+        with self.assertRaises(SystemExit):
+            publish_lesson.lesson_meta_description(dict(config, displayNumber="9-9"), "x")
+
+    def test_academic_year_boundary_is_september_first(self):
+        import datetime
+        for day, expected in (((2026, 8, 31), "2026"), ((2026, 9, 1), "2027"),
+                              ((2027, 8, 31), "2027"), ((2027, 9, 1), "2028")):
+            with self.subTest(day=day):
+                self.assertEqual(
+                    publish_lesson.academic_year_for(datetime.date(*day)), expected)
+
+    def test_a_stale_year_fails_the_build(self):
+        import datetime
+        publish_lesson.assert_academic_year(datetime.date(2026, 12, 22))
+        with self.assertRaises(SystemExit):
+            publish_lesson.assert_academic_year(datetime.date(2027, 9, 1))
+
+    def test_the_homepage_title_is_sixty_five_characters_and_matches_og(self):
+        import re as _re
+        html = self._homepage()
+        titles = _re.findall(r"<title>([^<]*)</title>", html)
+        self.assertEqual(len(titles), 1)
+        self.assertEqual(
+            titles[0],
+            "\u0645. \u0639\u0645\u0631\u0648 \u0639\u0628\u062f\u0627\u0644\u0633\u0644\u0627\u0645 \u2014 \u0627\u0644\u0628\u0631\u0645\u062c\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064a \u062b\u0627\u0646\u064a\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064a\u0627 2027")
+        self.assertEqual(len(titles[0]), 65)
+        self.assertIn('property="og:title" content="' + titles[0] + '"', html)
+        self.assertIn(publish_lesson.ACADEMIC_YEAR, titles[0])
+
+    def test_the_homepage_description_matches_its_og_description(self):
+        import re as _re
+        html = self._homepage()
+        desc = _re.findall(r'<meta name="description" content="([^"]*)"', html)
+        self.assertEqual(len(desc), 1)
+        self.assertIn('property="og:description" content="' + desc[0] + '"', html)
+        self.assertLessEqual(len(desc[0]), publish_lesson.META_DESCRIPTION_MAX)
+
+    def test_the_lede_carries_the_pivot_question_and_a_conditional_audio_clause(self):
+        config = publish_lesson.load_config(os.path.join(CONFIG_DIR, "lesson-01.json"))
+        subject = "\u0627\u0644\u062f\u0631\u0633 \u0627\u0644\u0623\u0648\u0644 \u0645\u0646 \u0627\u0644\u0648\u062d\u062f\u0629 \u0627\u0644\u0623\u0648\u0644\u0649"
+        with_audio = publish_lesson.build_lesson_lede(config, subject, True)
+        without = publish_lesson.build_lesson_lede(config, subject, False)
+        for text in (with_audio, without):
+            self.assertIn(config["pivotQuestionAr"], text)
+        self.assertIn("\u0645\u0639 \u062a\u0633\u062c\u064a\u0644 \u0635\u0648\u062a\u064a", with_audio)
+        self.assertNotIn("\u0645\u0639 \u062a\u0633\u062c\u064a\u0644 \u0635\u0648\u062a\u064a", without)
+
+    def test_the_nav_row_has_no_dead_slot_at_either_end(self):
+        published = publish_lesson.published_lesson_paths(REPO_ROOT)
+        first = publish_lesson.build_lesson_nav(published[0], REPO_ROOT)
+        last = publish_lesson.build_lesson_nav(published[-1], REPO_ROOT)
+        self.assertNotIn("\u0627\u0644\u062f\u0631\u0633 \u0627\u0644\u0633\u0627\u0628\u0642", first)
+        self.assertIn("\u0627\u0644\u062f\u0631\u0633 \u0627\u0644\u062a\u0627\u0644\u064a", first)
+        self.assertIn("\u0627\u0644\u062f\u0631\u0633 \u0627\u0644\u0633\u0627\u0628\u0642", last)
+        self.assertNotIn("\u0627\u0644\u062f\u0631\u0633 \u0627\u0644\u062a\u0627\u0644\u064a", last)
+        self.assertEqual(publish_lesson.build_lesson_nav(published[5], REPO_ROOT).count("lesson-nav-link"), 2)
+

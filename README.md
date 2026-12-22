@@ -175,7 +175,7 @@ http://localhost:8000
 python3 tools/verify_lesson.py .
 ```
 
-ولتشغيل مجموعة الاختبارات كاملة، وهي 343 اختبارًا في تسعة ملفات تحت `tests/`:
+ولتشغيل مجموعة الاختبارات كاملة، وهي 353 اختبارًا في تسعة ملفات تحت `tests/`:
 
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py' -v

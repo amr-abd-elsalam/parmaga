@@ -19,6 +19,7 @@ Common options:
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import io
 import json
@@ -38,6 +39,96 @@ if TOOLS_DIR not in sys.path:
     sys.path.insert(0, TOOLS_DIR)
 
 import verify_lesson  # noqa: E402
+
+# السنة الدراسية التي تظهر في العناوين: ثابت واحد يقرأه كل نص يطبع سنة.
+# تغييره في سبتمبر تدخّل مقصود، لا صدفة: الحارس أدناه يفشل إذا تأخر.
+ACADEMIC_YEAR = "2027"
+
+# رتبة ذيل الوصف مختارة لكل درس صراحةً، لا بالطول وحده: نزول درس من الرتبة
+# الأولى يفقد عدد الصفحات وشرط اللغتين، فلا يصح أن يقع صامتًا.
+DESCRIPTION_TIERS = {
+    "1-1": 1, "1-2": 2, "1-3": 1, "1-4": 2,
+    "2-1": 1, "2-2": 1, "2-3": 2,
+    "3-1": 1, "3-2": 1, "3-3": 3,
+    "4-1": 1, "4-2": 1, "4-3": 1, "4-4": 2,
+}
+
+META_DESCRIPTION_MAX = 158
+
+
+def academic_year_for(today):
+    """السنة الدراسية التي تُختم بامتحانها، بحدّ 1 سبتمبر."""
+    return str(today.year + 1 if (today.month, today.day) >= (9, 1) else today.year)
+
+
+def assert_academic_year(today=None):
+    """حارس البناء: لا يُبنى عنوان بسنة متأخرة عن السنة الدراسية الجارية."""
+    if today is None:
+        today = datetime.date.today()
+    current = academic_year_for(today)
+    if int(ACADEMIC_YEAR) < int(current):
+        raise SystemExit(
+            "build: ACADEMIC_YEAR=%s is behind the academic year %s on %s; "
+            "roll the constant and record the roll in the ledger"
+            % (ACADEMIC_YEAR, current, today))
+
+
+def lesson_page_title(config, grade_label):
+    """عنوان صفحة الدرس: الرمز، ثم اسم الدرس، ثم المادة والصف والسنة."""
+    return "شرح الدرس %s: %s | برمجة %s %s" % (
+        config["displayNumber"], config["displayTitleAr"], grade_label, ACADEMIC_YEAR)
+
+
+def lesson_meta_description(config, grade_label):
+    """وصف الصفحة: سؤال الدرس أولًا، ثم ذيل رتبته المسجّلة."""
+    code = config["displayNumber"]
+    tier = DESCRIPTION_TIERS.get(code)
+    if tier is None:
+        raise SystemExit(
+            "build: no description tier recorded for lesson %s; "
+            "add one to DESCRIPTION_TIERS" % code)
+    tails = {
+        1: " \u2014 الدرس %s، %s، %d صفحة بالعربية والإنجليزية."
+           % (code, grade_label, config["declaredPageCount"]),
+        2: " \u2014 الدرس %s، %s." % (code, grade_label),
+        3: " (الدرس %s)" % code,
+    }
+    text = config["pivotQuestionAr"] + tails[tier]
+    if len(text) > META_DESCRIPTION_MAX:
+        raise SystemExit(
+            "build: description for lesson %s is %d chars at tier %d (max %d)"
+            % (code, len(text), tier, META_DESCRIPTION_MAX))
+    print("meta: lesson %s tier %d, %d chars" % (code, tier, len(text)))
+    return text
+
+
+def build_lesson_lede(config, subject, has_audio):
+    """السطر تحت h1: مكان الدرس، ثم سؤاله، ثم ما تحمله كل صفحة."""
+    tail = "\u060C مع تسجيل صوتي" if has_audio else ""
+    return (
+        "%s\u060C منهج البرمجة والذكاء الاصطناعي \u2014 الصف الثاني الثانوي\u060C البكالوريا. "
+        "يجيب الدرس عن سؤال: %s %d صفحة\u060C لكل صفحة نصها الكامل بالعربية والإنجليزية%s."
+        % (subject, config["pivotQuestionAr"], config["declaredPageCount"], tail))
+
+
+def build_lesson_nav(path, root):
+    """صف التنقل: الدرس السابق والدرس التالي فقط. الأول والآخر بلا خانة ميتة."""
+    catalog = published_lesson_catalog(root)
+    index = next((i for i, entry in enumerate(catalog) if entry["href"] == path), None)
+    if index is None:
+        return ""
+    parts = []
+    if index > 0:
+        parts.append('<a class="lesson-nav-link" href="%s">الدرس السابق</a>'
+                     % html_escape(catalog[index - 1]["href"], quote=True))
+    if index + 1 < len(catalog):
+        parts.append('<a class="lesson-nav-link" href="%s">الدرس التالي</a>'
+                     % html_escape(catalog[index + 1]["href"], quote=True))
+    if not parts:
+        return ""
+    return ('<nav class="lesson-nav" aria-label="التنقل بين الدروس">%s</nav>'
+            % '<span class="lesson-nav-sep" aria-hidden="true">\u00B7</span>'.join(parts))
+
 
 SECURITY_FLAG_KEYS = tuple(
     flag_key for flag_key, _desc, _pat in verify_lesson.SECURITY_CHECKS
@@ -587,11 +678,11 @@ def build_html(config, manifest):
     # «البرمجة والذكاء الاصطناعي، ثانية بكالوريا»، ومنه يُشتق عنوان الصف وحده.
     course_label = config.get("courseLabelAr") or ""
     grade_label = course_label.split("\u060C")[-1].strip() if course_label else ""
-    meta_description = (
-        "%s \u2014 %s: %s، في %d صفحة مع النص الكامل بالعربية والإنجليزية."
-        % (subject, course_label or config["displayTitleAr"],
-           config["displayTitleAr"], config["declaredPageCount"])
-    )
+    meta_description = lesson_meta_description(config, grade_label)
+    assert_academic_year()
+    tmpl = tmpl.replace("{{LESSON_LEDE}}", html_escape(
+        build_lesson_lede(config, subject, bool(audio_base)), quote=True))
+    tmpl = tmpl.replace("{{LESSON_NAV}}", build_lesson_nav(path, REPO_ROOT))
     permanent_url = "https://parmaga.com/courses/%s/%s/%s/%s/" % (
         config["course"], config["term"], config["chapter"], config["lesson"])
     blocks = []
@@ -603,7 +694,7 @@ def build_html(config, manifest):
     html = tmpl
     html = html.replace("{{DISPLAY_TITLE_AR}}", html_escape(config["displayTitleAr"], quote=True))
     # العنوان: اسم الدرس، ثم الصف من الإعداد إن وُجد، ثم اسم الموقع.
-    page_title = config["displayTitleAr"] + ((" | " + grade_label) if grade_label else "") + " | Parmaga"
+    page_title = lesson_page_title(config, grade_label)
     html = html.replace("{{PAGE_TITLE}}", html_escape(page_title, quote=True))
     html = html.replace("{{META_DESCRIPTION}}", html_escape(meta_description, quote=True))
     html = html.replace("{{PERMANENT_URL}}", permanent_url)
