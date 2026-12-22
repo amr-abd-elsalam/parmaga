@@ -277,3 +277,23 @@ class PageMetadataTest(unittest.TestCase):
                 broken.append("%s has no JSON-LD" % rel)
         self.assertEqual(broken, [])
 
+class TermsCrumbTest(unittest.TestCase):
+    """صفحة الشروط تحمل مسار التصفح نفسه الذي في الفهارس، لا رابطًا خاصًّا بها."""
+
+    def setUp(self):
+        self.path = os.path.join(REPO_ROOT, "terms", "index.html")
+        with open(self.path, encoding="utf-8") as handle:
+            self.text = handle.read()
+
+    def test_terms_page_carries_the_hub_crumb(self):
+        self.assertIn('class="hub-crumb"', self.text)
+        self.assertNotIn("terms-nav", self.text)
+
+    def test_crumb_has_one_link_home_and_a_current_item_that_is_not_a_link(self):
+        block = self.text.split('class="hub-crumb"', 1)[1].split("</nav>", 1)[0]
+        self.assertEqual(block.count("<a "), 1, block)
+        self.assertIn('href="/"', block)
+        current = block.split('aria-current="page"', 1)[1]
+        self.assertTrue(current.lstrip().startswith(">"), current[:40])
+        self.assertNotIn("<a", current.split("</li>", 1)[0])
+
