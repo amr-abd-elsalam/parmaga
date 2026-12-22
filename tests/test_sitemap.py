@@ -17,6 +17,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from html.parser import HTMLParser
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
@@ -25,6 +26,16 @@ import build_sitemap  # noqa: E402
 import publish_lesson  # noqa: E402
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def site_pages():
+    """كل صفحة HTML على القرص، بالمسار المطلق، دون الأدوات والأصول."""
+    found = []
+    for current, dirs, files in os.walk(REPO_ROOT):
+        dirs[:] = [d for d in dirs if d not in build_sitemap.SKIP_DIRS]
+        if "index.html" in files:
+            found.append(os.path.join(current, "index.html"))
+    return sorted(found)
 
 
 def page(root, rel, text="<html><body><h1>x</h1></body></html>"):
@@ -151,12 +162,7 @@ class FooterYearTest(unittest.TestCase):
     GRACE_DAYS = 7
 
     def pages(self):
-        found = []
-        for current, dirs, files in os.walk(REPO_ROOT):
-            dirs[:] = [d for d in dirs if d not in build_sitemap.SKIP_DIRS]
-            if "index.html" in files:
-                found.append(os.path.join(current, "index.html"))
-        return sorted(found)
+        return site_pages()
 
     def footer_years(self):
         years = {}
@@ -191,4 +197,83 @@ class FooterYearTest(unittest.TestCase):
                   % (year, today.year, self.GRACE_DAYS))
             return
         self.fail("footer year is %d but the year is %d; roll the footer" % (year, today.year))
+
+class PageMetadataTest(unittest.TestCase):
+    """كل صفحة على القرص تحمل عنوانها ووصفها، ولا يتكرر أي منهما.
+
+    الفحص بتحليل HTML لا بمطابقة سطر: صفحة الشروط تكتب وسم الوصف على ثلاثة
+    أسطر، ومطابقة سطر واحد حسبتها بلا وصف وأعطت تقريرًا خاطئًا.
+    """
+
+    def parse(self, path):
+        class Collector(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.description = None
+                self.canonical = None
+                self.title = None
+                self.jsonld = 0
+                self.h1 = 0
+                self._in_title = False
+
+            def handle_starttag(self, tag, attrs):
+                values = dict(attrs)
+                if tag == "meta" and values.get("name") == "description":
+                    self.description = values.get("content")
+                if tag == "link" and values.get("rel") == "canonical":
+                    self.canonical = values.get("href")
+                if tag == "script" and values.get("type") == "application/ld+json":
+                    self.jsonld += 1
+                if tag == "h1":
+                    self.h1 += 1
+                if tag == "title":
+                    self._in_title = True
+
+            def handle_endtag(self, tag):
+                if tag == "title":
+                    self._in_title = False
+
+            def handle_data(self, data):
+                if self._in_title:
+                    self.title = (self.title or "") + data.strip()
+
+        with open(path, encoding="utf-8") as handle:
+            collector = Collector()
+            collector.feed(handle.read())
+        return collector
+
+    def test_every_page_has_a_title_and_a_description(self):
+        missing = []
+        for path in site_pages():
+            parsed = self.parse(path)
+            rel = os.path.relpath(path, REPO_ROOT)
+            if not parsed.title:
+                missing.append("title: " + rel)
+            if not parsed.description:
+                missing.append("description: " + rel)
+        self.assertEqual(missing, [])
+
+    def test_titles_and_descriptions_are_unique(self):
+        titles, descriptions = {}, {}
+        for path in site_pages():
+            parsed = self.parse(path)
+            rel = os.path.relpath(path, REPO_ROOT)
+            titles.setdefault(parsed.title, []).append(rel)
+            descriptions.setdefault(parsed.description, []).append(rel)
+        duplicates = [where for where in list(titles.values()) + list(descriptions.values())
+                      if len(where) > 1]
+        self.assertEqual(duplicates, [])
+
+    def test_every_page_has_one_h1_a_canonical_and_a_schema_block(self):
+        broken = []
+        for path in site_pages():
+            parsed = self.parse(path)
+            rel = os.path.relpath(path, REPO_ROOT)
+            if parsed.h1 != 1:
+                broken.append("%s has %d h1" % (rel, parsed.h1))
+            if not parsed.canonical or not parsed.canonical.endswith("/"):
+                broken.append("%s canonical is %r" % (rel, parsed.canonical))
+            if parsed.jsonld < 1:
+                broken.append("%s has no JSON-LD" % rel)
+        self.assertEqual(broken, [])
 
