@@ -3330,6 +3330,7 @@
     shownFull: { ar: 'عُرضت الصفحة كاملة', en: 'Page shown in full' },
     staticContent: { ar: 'المحتوى الساكن معروض كاملًا', en: 'Static content shown in full' },
     pageOf: { ar: 'الصفحة %n من %m', en: 'Page %n of %m' },
+    page: { ar: 'الصفحة', en: 'Page' },
     reduced: { ar: 'وضع تقليل الحركة: الحركة متاحة بالطلب', en: 'Reduced motion: animation available on request' },
     fullLesson: { ar: 'الدرس الكامل', en: 'Full lesson' },
     toolbar: { ar: 'أدوات عرض الدرس', en: 'Lesson player controls' },
@@ -3356,6 +3357,7 @@
     set('[data-viewer-next]', t('next'));
     set('[data-viewer-prev]', t('prev'));
     markCountLabel();
+    if (el.jumpLabel) { el.jumpLabel.textContent = t('page'); }
     set('[data-viewer-disclosure="motion"]', t('more'));
     set('[data-viewer-lang="ar"]', t('langAr'));
     set('[data-viewer-lang="en"]', t('langEn'));
@@ -3949,6 +3951,17 @@
     return n || 1;
   }
 
+  /* صفحة واحدة من الشبكة: أعمدة الصف في عدد الصفوف الظاهرة، لا رقم ثابت
+     صار بعيدًا عن الشبكة منذ صارت ستة أعمدة. */
+  function jumpPageStep() {
+    var opts = jumpOptions();
+    var cols = jumpColumns();
+    if (!opts.length || !el.jumpList) { return cols; }
+    var cell = opts[0].getBoundingClientRect().height || 1;
+    var rows = Math.max(1, Math.floor(el.jumpList.clientHeight / cell));
+    return cols * rows;
+  }
+
   function jumpRtl() {
     var node = el.jumpList || el.jump;
     if (!node) { return true; }
@@ -3961,7 +3974,7 @@
        المساحة، ولا ينسحب على الشيت. */
     var total = (state.pages && state.pages.length) ? state.pages.length : 0;
     if (el.jumpValue) {
-      el.jumpValue.textContent = state.current + ' من ' + total;
+      el.jumpValue.textContent = t('pageOf', state.current, total);
     }
     var opts = jumpOptions();
     for (var i = 0; i < opts.length; i += 1) {
@@ -4402,6 +4415,7 @@
       el.next = controls.querySelector('[data-viewer-next]');
       el.jump = controls.querySelector('[data-viewer-jump]');
       el.jumpValue = controls.querySelector('[data-viewer-jump-value]');
+      el.jumpLabel = controls.querySelector('#viewer-page-label');
       el.jumpList = controls.querySelector('[data-viewer-jump-list]');
       el.play = controls.querySelector('[data-viewer-play]');
       el.mode = controls.querySelector('[data-viewer-mode]');
@@ -4511,8 +4525,8 @@
         else if (k === 'ArrowRight') { ev.preventDefault(); setJumpIndex(jumpIndex + (jumpRtl() ? -1 : 1), true); }
         else if (k === 'Home') { ev.preventDefault(); setJumpIndex(0, true); }
         else if (k === 'End') { ev.preventDefault(); setJumpIndex(jumpOptions().length - 1, true); }
-        else if (k === 'PageDown') { ev.preventDefault(); setJumpIndex(jumpIndex + 5, true); }
-        else if (k === 'PageUp') { ev.preventDefault(); setJumpIndex(jumpIndex - 5, true); }
+        else if (k === 'PageDown') { ev.preventDefault(); setJumpIndex(jumpIndex + jumpPageStep(), true); }
+        else if (k === 'PageUp') { ev.preventDefault(); setJumpIndex(jumpIndex - jumpPageStep(), true); }
         else if (k === 'Enter' || k === ' ' || k === 'Spacebar') {
           ev.preventDefault();
           var pick = jumpOptions()[jumpIndex];

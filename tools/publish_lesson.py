@@ -610,6 +610,12 @@ def build_html(config, manifest):
     html = html.replace("{{DISPLAY_NUMBER}}", config["displayNumber"])
     html = html.replace("{{DECLARED_PAGE_COUNT}}", str(config["declaredPageCount"]))
     html = html.replace("{{PAGES_LIST}}", pages_list)
+    # صورة الغلاف هي عنصر LCP: تُحمَّل مسبقًا بالمسار نفسه الذي يكتبه
+    # render_page_block، فلا مسار ثانٍ يُصان هنا.
+    first_image = "/assets/lessons/%s/%s/%s/%s/%s.svg" % (
+        config["course"], config["term"], config["chapter"], config["lesson"],
+        manifest["pages"][0]["id"])
+    html = html.replace("{{FIRST_PAGE_IMAGE}}", html_escape(first_image, quote=True))
     return html
 
 
