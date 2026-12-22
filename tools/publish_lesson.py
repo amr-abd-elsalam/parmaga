@@ -1041,14 +1041,22 @@ def build_hub_pages():
         html = html.replace("{{JSONLD}}", schema_for_path(path))
         return path, html.replace("\n", "\r\n")
 
-    # المنهج: الترم كما تعرضه الرئيسة، ووحداته الأربع كما تعرضها الرئيسة
+    # المنهج: الترم، ثم فهرس الوحدات الأربع بلا بطاقات دروس — كل مستوى وله عمله
     course = HUB_COPY[COURSE_PATH]
-    blocks = [_unit_block(unit_h1, lessons.get(chapter, []), "c-unit-%d" % i, level=3)
-              for i, (chapter, unit_h1) in enumerate([(c[0], c[1]) for c in UNIT_COPY], 1)]
-    sections = ('<section id="lessons" class="page-section" aria-labelledby="term-1">\n'
+    index_rows = []
+    for i, (chapter, unit_h1, _t, _d, _i, context) in enumerate(UNIT_COPY, 1):
+        count = len(lessons.get(chapter, []))
+        index_rows.append(
+            '<section class="page-section" aria-labelledby="c-unit-%d">\n'
+            '<h3 id="c-unit-%d" class="home-unit-title">'
+            '<a href="%s%s/">%s</a></h3>\n'
+            '<p>%d دروس. %s</p>\n'
+            '</section>' % (i, i, TERM_PATH, chapter, html_escape(unit_h1), count,
+                            html_escape(context)))
+    sections = ('<section class="page-section" aria-labelledby="term-1">\n'
                 '<h2 id="term-1" class="home-unit-title">'
                 '<span class="home-unit-label">الترم الأول:</span> أربع وحدات، أربعة عشر درسًا.</h2>\n'
-                + "\n".join(blocks) + '\n</section>')
+                + "\n".join(index_rows) + '\n</section>')
     pages.append(render(COURSE_PATH, course["title"], course["h1"], course["desc"],
                         course["intro"], sections,
                         _crumb([("الرئيسية", "/"), ("المنهج", None)])))

@@ -444,6 +444,13 @@ summary:focus-visible {
   src: url("../fonts/Cairo-700.woff2") format("woff2");
 }
 
+/* The homepage's unit heading carries a top margin to separate units from each other.
+   At the top of a hub page there is nothing to separate it from, and the band reads as
+   a broken element. */
+.page-hub main > .page-section:first-of-type > .home-unit-title:first-child {
+  margin-block-start: 0;
+}
+
 /* The terms page proves the measure the site can hold; hub prose takes the same one. */
 .page-hub main > p,
 .page-hub main .page-section > p {
