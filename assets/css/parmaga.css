@@ -841,6 +841,24 @@ summary:focus-visible {
   inset-inline-start: var(--pg-space-2);
 }
 
+/* كل صفحة غير صفحة الدرس عمود بارتفاع الشاشة على الأقل، وmain يتمدد ليملأه:
+   الورق يصل إلى الطيّة والتذييل يقعد على حافتها السفلى، بدل أن يظهر الخشب
+   تحت التذييل في أي صفحة أقصر من الشاشة. صفحة الدرس مستثناة عن قصد: هي
+   73288px وفيها عارض يثبّت عناصر داخلها، وورقها يملأ الشاشة أصلًا. */
+body:not(.page-lesson) {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+body:not(.page-lesson) main {
+  flex: 1 0 auto;
+}
+
+body:not(.page-lesson) .site-footer {
+  flex: 0 0 auto;
+}
+
 .page-hub main {
   width: var(--pg-size-full);
   max-width: var(--pg-content-width);
