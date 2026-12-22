@@ -39,6 +39,7 @@ TOOLS_DIR = os.path.join(REPO_ROOT, "tools")
 if TOOLS_DIR not in sys.path:
     sys.path.insert(0, TOOLS_DIR)
 
+import normalize_rtl_svg  # noqa: E402
 import verify_lesson  # noqa: E402
 
 # السنة الدراسية التي تظهر في العناوين: ثابت واحد يقرأه كل نص يطبع سنة.
@@ -83,17 +84,25 @@ def lesson_page_title(config, grade_label):
 def lesson_meta_description(config, grade_label):
     """وصف الصفحة: سؤال الدرس أولًا، ثم ذيل رتبته المسجّلة."""
     code = config["displayNumber"]
+    # الرتبة المسجّلة تحكم حيث وُجدت، فلا تتغيّر وصفًا منشورًا. ودرس جديد بلا
+    # رتبة يأخذ أول رتبة يتّسع لها الوصف: الجدول اليدوي يتأخر دائمًا عن الدروس
+    # الجديدة، وتوقّف النشر لأجله عطل لا حارس.
     tier = DESCRIPTION_TIERS.get(code)
-    if tier is None:
-        raise SystemExit(
-            "build: no description tier recorded for lesson %s; "
-            "add one to DESCRIPTION_TIERS" % code)
     tails = {
         1: " \u2014 الدرس %s، %s، %d صفحة بالعربية والإنجليزية."
            % (code, grade_label, config["declaredPageCount"]),
         2: " \u2014 الدرس %s، %s." % (code, grade_label),
         3: " (الدرس %s)" % code,
     }
+    if tier is None:
+        for candidate in (1, 2, 3):
+            if len(config["pivotQuestionAr"] + tails[candidate]) <= META_DESCRIPTION_MAX:
+                tier = candidate
+                break
+        else:
+            raise SystemExit(
+                "build: no description tier fits lesson %s within %d chars"
+                % (code, META_DESCRIPTION_MAX))
     text = config["pivotQuestionAr"] + tails[tier]
     if len(text) > META_DESCRIPTION_MAX:
         raise SystemExit(
@@ -224,6 +233,16 @@ def lesson_html_relpath_for(config):
 def scan_svg(svg_abs_path):
     with open(svg_abs_path, "rb") as f:
         raw = f.read()
+    # بوابة التطبيع: صفحة SVG لم تُطبَّع تُرسم معكوسة الأسطر على WebKit/iOS.
+    # النشر يقيس ما في القرص، فالصفحة غير المطبَّعة تفشل بصوت عالٍ بدل أن تُنشر.
+    # التطبيع فعل صريح: tools/normalize_rtl_svg.py.
+    text = raw.decode("utf-8")
+    if normalize_rtl_svg.normalize(text) != text:
+        raise SystemExit(
+            "un-normalised RTL page SVG: %s\n"
+            "run: python3 tools/normalize_rtl_svg.py --stdout %s > /tmp/p.svg && mv /tmp/p.svg %s"
+            % (svg_abs_path, svg_abs_path, svg_abs_path)
+        )
     sha = hashlib.sha256(raw).hexdigest()
     n_bytes = len(raw)
     root = ET.fromstring(raw)
@@ -395,6 +414,8 @@ class _PublishedLessonLinks(HTMLParser):
         self.sections = []
         self.count = 0
         self.hrefs = []
+        self.bar = 0
+        self.heading = 0
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -402,12 +423,22 @@ class _PublishedLessonLinks(HTMLParser):
             selected = attrs.get("id") == "lessons"
             self.sections.append(selected)
             self.count += int(selected)
-        elif tag == "a" and any(self.sections):
+        # شريط «المنهج كامل» صار داخل #lessons، ورابطه مسار كورس لا درس،
+        # فجمعه مع الدروس يوقف الأداة بلا سبب. يُستثنى الشريط وحده.
+        elif tag == "p" and "home-course-link" in (attrs.get("class") or "") and any(self.sections):
+            self.bar += 1
+        elif tag == "h3" and any(self.sections):
+            self.heading += 1
+        elif tag == "a" and any(self.sections) and not self.bar and not self.heading:
             self.hrefs.append(attrs.get("href"))
 
     def handle_endtag(self, tag):
         if tag == "section" and self.sections:
             self.sections.pop()
+        elif tag == "p" and self.bar:
+            self.bar -= 1
+        elif tag == "h3" and self.heading:
+            self.heading -= 1
 
 
 def published_lesson_paths(root):
@@ -863,7 +894,8 @@ def _patch_sitemap(config, sitemap_xml):
         return sitemap_xml, "already-patched"
     if "</urlset>" not in sitemap_xml:
         return None, "urlset-not-found"
-    block = "  <url>\n    <loc>%s</loc>\n  </url>\n" % permanent_url
+    block = "  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n  </url>\n" % (
+        permanent_url, datetime.date.today().isoformat())
     new_sitemap = sitemap_xml.replace("</urlset>", block + "</urlset>")
     return new_sitemap, "patched"
 
@@ -934,6 +966,53 @@ HUB_COPY = {
             "الوحدات الأربع منشورة كاملة. اضغط على الوحدة تشوف دروسها، وكل درس فيه صفحاته كاملة ونص كل صفحة بالعربية والإنجليزية.",
         ],
     },
+}
+
+TERM2_PATH = COURSE_PATH + "term-2/"
+
+# الترم الثاني: ثلاث وحدات، تسع دروس، ولا درس منشور بعد. الأسماء والعناوين من
+# نص الرئيسة نفسه لا من إعادة صياغة، ورقم الوحدة هو رقم الفصل: 5-x في chapter-05.
+TERM2_UNIT_COPY = [
+    ("chapter-05",
+     "الوحدة الخامسة: جمع البيانات وتنقيتها",
+     "الوحدة الخامسة: جمع البيانات وتنقيتها — البرمجة ثانية بكالوريا 2027",
+     "ثلاثة دروس في طرق جمع البيانات، وتنقيتها وتحويلها، والبيانات المفتوحة وواجهات برمجة التطبيقات.",
+     "نبدأ من المادة الخام: من أين تأتي البيانات، وكيف تُنقّى وتُحوّل قبل أن يصلح تحليلها، ثم ما تتيحه البيانات المفتوحة وواجهات برمجة التطبيقات.",
+     "ثلاثة دروس: طرق جمع البيانات، وتنقية البيانات وتحويلها، والبيانات المفتوحة وواجهات برمجة التطبيقات."),
+    ("chapter-06",
+     "الوحدة السادسة: التحليل والتواصل",
+     "الوحدة السادسة: التحليل والتواصل — البرمجة ثانية بكالوريا 2027",
+     "ثلاثة دروس في الاستدلال الإحصائي، واستخدام تحليل الانحدار وتقييمه، وتمثيل البيانات المرئي والتواصل.",
+     "بعد أن تصير البيانات نظيفة يأتي السؤال: ماذا تقول؟ الوحدة تنتقل من الاستدلال الإحصائي إلى الانحدار وتقييمه، ثم إلى تمثيل البيانات المرئي والتواصل بها.",
+     "ثلاثة دروس: الاستدلال الإحصائي، واستخدام تحليل الانحدار وتقييمه، وتمثيل البيانات المرئي والتواصل."),
+    ("chapter-07",
+     "الوحدة السابعة: التعلم الآلي والذكاء الاصطناعي",
+     "الوحدة السابعة: التعلم الآلي والذكاء الاصطناعي — البرمجة ثانية بكالوريا 2027",
+     "ثلاثة دروس في أساسيات التعلم الآلي، والشبكات العصبية والتعلم العميق، ونماذج اللغة الكبيرة والذكاء الاصطناعي التوليدي.",
+     "تنتهي السنة عند الآلة التي تتعلم: أساسيات التعلم الآلي، ثم الشبكات العصبية والتعلم العميق، ثم نماذج اللغة الكبيرة والذكاء الاصطناعي التوليدي.",
+     "ثلاثة دروس: أساسيات التعلم الآلي، والشبكات العصبية والتعلم العميق، ونماذج اللغة الكبيرة والذكاء الاصطناعي التوليدي."),
+]
+
+TERM2_LESSONS = {
+    "chapter-05": [("5-1", "طرق جمع البيانات"),
+                   ("5-2", "تنقية البيانات وتحويلها"),
+                   ("5-3", "البيانات المفتوحة وواجهات برمجة التطبيقات")],
+    "chapter-06": [("6-1", "الاستدلال الإحصائي"),
+                   ("6-2", "استخدام تحليل الانحدار وتقييمه"),
+                   ("6-3", "تمثيل البيانات المرئي والتواصل")],
+    "chapter-07": [("7-1", "أساسيات التعلم الآلي"),
+                   ("7-2", "الشبكات العصبية والتعلم العميق"),
+                   ("7-3", "نماذج اللغة الكبيرة والذكاء الاصطناعي التوليدي")],
+}
+
+TERM2_COPY = {
+    "h1": "الترم الثاني — ثلاث وحدات، تسعة دروس",
+    "title": "الترم الثاني — البرمجة والذكاء الاصطناعي ثانية بكالوريا 2027",
+    "desc": "الترم الثاني من منهج البرمجة والذكاء الاصطناعي لثانية ثانوي بكالوريا: ثلاث وحدات في جمع البيانات وتحليلها والتعلم الآلي، تسعة دروس لم تُنشر بعد.",
+    "intro": [
+        "الترم الثاني ثلاث وحدات: جمع البيانات وتنقيتها، ثم التحليل والتواصل، ثم التعلم الآلي والذكاء الاصطناعي.",
+        "دروس هذا الترم لم تُنشر بعد. تُنشر الدروس تدريجيًا بعد كل Session أوفلاين، ويظهر هنا رابط كل درس لحظة نشره.",
+    ],
 }
 
 UNIT_COPY = [
@@ -1072,6 +1151,26 @@ def build_hub_pages():
                 '<span class="home-unit-label">الترم الأول:</span> أربع وحدات، أربعة عشر درسًا.</h2>\n'
                 '<div class="hub-measure">\n<ol class="lesson-picker-list" role="list">\n'
                 + "\n".join(items) + '\n</ol>\n</div>\n</section>')
+    # الترم الثاني في الصفحة نفسها، بالشكل نفسه وبلا رابط: صفوفه نص لا هدف نقر،
+    # فلا href ولا بديل ولا حالة تحويم ولا مؤشر يد. الغلاف يحمل الصنف نفسه فيأخذ
+    # الحدّ والحشو والمقاس ذاتهما، ويُضاف cursor: default وحده في الورقة.
+    term2_items = []
+    for chapter, unit_h1, _t, _d, _i, _c in TERM2_UNIT_COPY:
+        count = len(TERM2_LESSONS[chapter])
+        term2_items.append(
+            '<li class="lesson-picker-item">'
+            '<span class="lesson-picker-link lesson-picker-link--static">'
+            '<span class="lesson-picker-head">'
+            '<span class="lesson-picker-code">%s &#183; %d دروس</span>'
+            '<span class="lesson-picker-title">%s</span>'
+            '</span></span></li>'
+            % (html_escape(unit_h1.split(": ", 1)[0]), count,
+               html_escape(unit_h1.split(": ", 1)[-1])))
+    sections += ('\n<section class="page-section hub-index" aria-labelledby="term-2">\n'
+                 '<h2 id="term-2" class="home-unit-title">'
+                 '<span class="home-unit-label">الترم الثاني:</span> ثلاث وحدات، تسعة دروس.</h2>\n'
+                 '<div class="hub-measure">\n<ol class="lesson-picker-list" role="list">\n'
+                 + "\n".join(term2_items) + '\n</ol>\n</div>\n</section>')
     pages.append(render(COURSE_PATH, course["title"], course["h1"], course["desc"],
                         course["intro"], sections,
                         _crumb([("الرئيسية", "/"), ("المنهج", None)])))
@@ -1083,6 +1182,38 @@ def build_hub_pages():
     pages.append(render(TERM_PATH, term["title"], term["h1"], term["desc"], term["intro"],
                         "\n".join(blocks),
                         _crumb([("الرئيسية", "/"), ("المنهج", COURSE_PATH), ("الترم الأول", None)])))
+
+    # الترم الثاني: وحداته الثلاث ودروسه التسعة نصًّا بلا روابط، فلا شيء يوهم
+    # بأنه قابل للنقر ويقود إلى 404. تُبنى الصفحة الآن ليكون للترم عنوان دائم
+    # قبل أن يصل أول درس، وتُضاف البطاقات وحدها عند النشر.
+    term2_units = []
+    for chapter, unit_h1, unit_title, unit_desc, unit_intro, _c in TERM2_UNIT_COPY:
+        published = lessons.get(chapter, [])
+        published_codes = {entry["code"] for entry in published}
+        cards = _unit_block(unit_h1, published, chapter, heading=False) if published else ""
+        rows = "\n".join('<p>%s — %s</p>' % (html_escape(code), html_escape(title))
+                         for code, title in TERM2_LESSONS[chapter]
+                         if code not in published_codes)
+        term2_units.append(
+            '<section class="page-section" aria-labelledby="%s">\n'
+            '<h2 id="%s" class="home-unit-title">%s</h2>\n%s%s\n</section>'
+            % (chapter, chapter, html_escape(unit_h1), rows, cards))
+        # صفحة الوحدة تُبنى حين يوجد درس منشور فيها وحده: صفحة وحدة بلا درس
+        # منشور صفحة رقيقة بلا مضمون، ومكانها في صفحة الترم حتى يُنشر أول درس.
+        if published:
+            pages.append(render(TERM2_PATH + chapter + "/", unit_title, unit_h1, unit_desc,
+                                [unit_intro],
+                                _unit_block(unit_h1, published, "lessons", heading=False),
+                                _crumb([("الرئيسية", "/"), ("المنهج", COURSE_PATH),
+                                        ("الترم الثاني", TERM2_PATH),
+                                        (unit_h1.split(": ", 1)[0], None)])))
+    term2_sections = ('<p class="home-unpublished-note">دروس هذا الترم لم تُنشر بعد.</p>\n'
+                      if not any(lessons.get(c[0]) for c in TERM2_UNIT_COPY)
+                      else '')
+    term2_sections += "\n".join(term2_units)
+    pages.append(render(TERM2_PATH, TERM2_COPY["title"], TERM2_COPY["h1"], TERM2_COPY["desc"],
+                        TERM2_COPY["intro"], term2_sections,
+                        _crumb([("الرئيسية", "/"), ("المنهج", COURSE_PATH), ("الترم الثاني", None)])))
 
     # الوحدة: بطاقات دروسها وحدها
     for chapter, unit_h1, unit_title, unit_desc, unit_intro, _context in UNIT_COPY:
@@ -1111,7 +1242,8 @@ def cmd_hubs(in_place=False, output_dir=None, force=False):
         # السلسلة وحدها يجده داخل مسار الدرس ويظنّه مضافًا.
         if "<loc>%s</loc>" % url in sitemap:
             continue
-        block = "  <url>\n    <loc>%s</loc>\n  </url>\n" % url
+        block = "  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n  </url>\n" % (
+            url, datetime.date.today().isoformat())
         sitemap = sitemap.replace("</urlset>", block + "</urlset>")
     safe_write(sitemap_path, sitemap, "lf", force=True)
     print("hubs: sitemap updated")

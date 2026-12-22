@@ -765,13 +765,83 @@ summary:focus-visible {
 /* Home cards retain the existing frozen print contract. */
 
 /* Term dividers: stronger than unit headings, without ruled backgrounds. */
+/* شريطا الترم صارا نسخة من عنصر التذييل «حقوق النشر وشروط الاستخدام»: نفس
+   الورق-2 والحبر الكحلي والإطار 2px ونصف القطر نفسه، وعند التحويم يمتلئ كحليًّا
+   وينقلب النص ورقًا. الشريط الذهبي على الحافة خرج: العنصر الذي قصده المالك لا
+   ذهب فيه. والحشو الرأسي ناقص عرض الإطار فبقي الارتفاع 58 كما هو. */
 .page-home #lessons > h3 {
   margin-block: var(--pg-space-9) var(--pg-space-7);
+  padding: calc(var(--pg-space-3) - var(--pg-border-width-strong)) var(--pg-space-4);
+  border: var(--pg-border-width-strong) solid var(--pg-navy-700);
+  border-radius: var(--pg-radius-control);
+  background-color: var(--pg-paper-2);
+  color: var(--pg-navy-700);
+  line-height: var(--pg-line-height-body);
+}
+
+.page-home #lessons > h3:hover,
+.page-home #lessons > h3:focus-within {
+  background-color: var(--pg-navy-700);
+  color: var(--pg-paper);
+}
+
+/* «الترم الأول» صار رابطًا: الرابط يملأ الشريط كله ولا يغيّر صندوقه، فيبقى
+   1150x58 كما هو. الحبر والحجم والوزن موروثة، والخطّ لا يظهر إلا عند التحويم
+   والتركيز، فلا يقرأ زائرًا مختلفًا عن الشريطين المجرّدين حتى يقترب منه. */
+.page-home #lessons > h3 > a {
+  display: block;
+  margin: calc(-1 * (var(--pg-space-3) - var(--pg-border-width-strong))) calc(-1 * var(--pg-space-4));
+  padding: calc(var(--pg-space-3) - var(--pg-border-width-strong)) var(--pg-space-4);
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
+
+/* «المنهج كامل — الوحدات والدروس» wears the term bar's shape, homepage only: same
+   fill, same text colour, same size and weight, same padding, same gold start-edge
+   accent, same rhythm, full content width, no radius. The accent is not a frame: it is
+   the bar's own inline-start rule, and matching the reference means carrying it. */
+.page-home .home-course-link {
+  margin-block: var(--pg-space-9) var(--pg-space-7);
+}
+
+.page-home .home-course-link > a.action-link {
+  display: block;
+  box-sizing: border-box;
+  inline-size: var(--pg-size-full);
+  min-height: 0;
   padding: var(--pg-space-3) var(--pg-space-4);
+  border: 0;
   border-inline-start: var(--pg-border-width-strong) solid var(--pg-gold-500);
+  border-radius: 0;
   background: var(--pg-navy-700);
   color: var(--pg-paper);
+  font-size: var(--pg-font-size-heading-3);
+  font-weight: 700;
   line-height: var(--pg-line-height-body);
+  text-align: start;
+  justify-content: flex-start;
+  text-decoration: none;
+}
+
+.page-home .home-course-link > a.action-link:hover {
+  background: var(--pg-navy-900);
+  color: var(--pg-paper);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.page-home .home-course-link > a.action-link:focus-visible {
+  outline: var(--pg-focus-width) solid var(--pg-navy-700);
+  outline-offset: var(--pg-focus-offset);
+  box-shadow: 0 0 0 var(--pg-focus-offset) var(--pg-paper);
+}
+
+/* اسم المالك في سطر الحقوق بلون بنّي من عائلة النص البرتقالي: تمييز باللون وحده،
+   بلا وزن ولا مقاس ولا خطّ. النسبة على الورق 5.14:1، فوق حدّ 4.5:1 لنص 13.6px. */
+.site-footer .footer-name {
+  color: var(--pg-orange-text);
 }
 
 /* Keep the continuous notebook ruling on main.
@@ -2306,6 +2376,12 @@ body:not(.page-lesson) .site-footer {
 
 .lesson-picker-title { font-weight: 700; }
 
+/* صف وحدة بلا رابط: يحمل حدّ الصف وحشوه ومقاسه، وليس هدف نقر — لا href ولا
+   مؤشر يد ولا حالة تحويم ولا تركيز، فلا يوهم بأن نقرة تفعل شيئًا. */
+.lesson-picker-link--static {
+  cursor: default;
+}
+
 /* عنوان الوحدة داخل القائمة: سطر فاصل رفيع، لا صف قابل للنقر. */
 .lesson-picker-unit {
   padding: var(--pg-space-2) 2px 0;
@@ -2950,6 +3026,13 @@ body:not(.page-lesson) .site-footer {
 .page-lesson[data-viewer-stage="on"] .lesson-next,
 .page-lesson[data-viewer-stage="on"] .lesson-foot { display: none; }
 
+/* التذييل يقف خلف شريط التشغيل السفلي حين يُفتح العارض، فلا يُقرأ ولا يُنقر.
+   يُخفى في تلك الحالة وحدها، بنفس مسار lesson-head وlesson-foot أعلاه: السمة
+   التي يضعها العارض على body، بلا راية جديدة وبلا سكربت إضافي. ويعود كما هو
+   لحظة الإغلاق، وبلا جافاسكربت لا تُوضع السمة أصلًا فيبقى ظاهرًا. والطباعة لا
+   تعرف هذه السمة، فما يُطبع من درس يبقى كما هو اليوم. */
+.page-lesson[data-viewer-stage="on"] .site-footer { display: none; }
+
 /* غلاف الصفحة: تمرير أفقي داخله وحده، والتكبير يوسّع الصفحة بداخله.
    touch-action: manipulation يمنع تكبير المتصفح بالنقرة المزدوجة. */
 .page-lesson .lesson-stage-zoom {
@@ -3133,33 +3216,23 @@ body:not(.page-lesson) .site-footer {
    the sections, no hairline above them, no panel around the contents.
    ========================================================================== */
 
+/* مسار التصفح في صفحة الشروط هو مكوّن الفهارس نفسه. وقواعد .page-terms ol تلي
+   .hub-crumb ol في الملف فتمنح قائمة المسار هامشًا سفليًّا وحشيًّا لم يطلبها،
+   فيرتفع الشريط 64px بدل 46 وينزاح عن موضعه. هذا المحدِّد أخصّ فيعيد للقائمة
+   هامشها الصفري وحشوها، فيقف الشريط حيث يقف في صفحة الكورس والترم. */
+.page-terms .hub-crumb ol {
+  margin: var(--pg-space-0);
+  padding: var(--pg-space-0) var(--pg-space-3);
+}
+
 .page-terms main > * {
   max-inline-size: 38rem;
   margin-inline: auto;
   text-align: start;
 }
 
-/* في الأعلى رابط هادئ حيث يصل القارئ؛ وفي الأسفل زر واضح حيث يغادر.
-   هذا التفاوت مقصود: واحد يدخل، وواحد يخرج. */
-.terms-nav {
-  display: flex;
-  justify-content: flex-start;
-}
-
-.terms-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--pg-touch-target);
-  padding-inline-end: var(--pg-space-3);
-  color: var(--pg-navy-700);
-  font-size: .95rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
 /* على الزجاج يصير الرابط والنص بلون واحد، فالعُرف وحده يميّز الرابط:
    خط تحت الكلمة، بلا إطار ولا خلفية. */
-.terms-nav a,
 .terms-contents a {
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -3167,7 +3240,6 @@ body:not(.page-lesson) .site-footer {
   text-decoration-color: currentColor;
 }
 
-.terms-nav a:hover,
 .terms-contents a:hover {
   text-decoration-thickness: 2px;
 }
@@ -3259,7 +3331,6 @@ body:not(.page-lesson) .site-footer {
 .page-terms main,
 .page-terms p,
 .page-terms li,
-.terms-nav a,
 .terms-contents a,
 .terms-foot a,
 .terms-doc h2 {

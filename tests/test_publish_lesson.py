@@ -234,7 +234,8 @@ class ToolInventoryTests(unittest.TestCase):
     the repository. A new Python tool under tools/ needs its own ADR and must be
     added to this recorded set in the same pull request."""
 
-    RECORDED = ["browser_baseline.py", "publish_lesson.py", "verify_lesson.py"]
+    RECORDED = ["browser_baseline.py", "build_sitemap.py", "indexnow.py",
+                "normalize_rtl_svg.py", "publish_lesson.py", "verify_lesson.py"]
 
     def test_tools_python_files_are_the_recorded_set(self):
         base = os.path.join(REPO_ROOT, "tools")
@@ -554,10 +555,21 @@ class SeoTitlesTests(unittest.TestCase):
     def test_recorded_tiers_cover_every_published_lesson(self):
         self.assertEqual(sorted(publish_lesson.DESCRIPTION_TIERS), sorted(self._configs()))
 
-    def test_a_lesson_without_a_recorded_tier_fails_the_build(self):
+    def test_a_lesson_without_a_recorded_tier_takes_the_first_that_fits(self):
+        # العقد تغيّر بقرار: الجدول اليدوي كان يتأخر عن كل درس جديد فيوقف النشر
+        # لأجل رتبة وصف. صار الدرس الجديد يأخذ أول رتبة يتّسع لها الوصف، وتبقى
+        # الحماية الحقيقية: لا وصف يتجاوز السقف، وإن لم تتّسع رتبة يتوقف البناء.
         config = publish_lesson.load_config(os.path.join(CONFIG_DIR, "lesson-01.json"))
+        desc = publish_lesson.lesson_meta_description(dict(config, displayNumber="9-9"), "x")
+        self.assertLessEqual(len(desc), publish_lesson.META_DESCRIPTION_MAX)
+        self.assertTrue(desc.startswith(config["pivotQuestionAr"]))
+
+    def test_a_lesson_whose_description_fits_no_tier_fails_the_build(self):
+        config = publish_lesson.load_config(os.path.join(CONFIG_DIR, "lesson-01.json"))
+        long_pivot = "س" * (publish_lesson.META_DESCRIPTION_MAX + 10)
         with self.assertRaises(SystemExit):
-            publish_lesson.lesson_meta_description(dict(config, displayNumber="9-9"), "x")
+            publish_lesson.lesson_meta_description(
+                dict(config, displayNumber="9-9", pivotQuestionAr=long_pivot), "x")
 
     def test_academic_year_boundary_is_september_first(self):
         import datetime
@@ -622,7 +634,7 @@ class StructuredDataTests(unittest.TestCase):
         text = path.read_text(encoding="utf-8")
         return re.findall(r'<script type="application/ld\+json">(.*?)</script>', text, flags=re.S)
 
-    def test_every_page_parses_and_the_total_is_twenty_four(self):
+    def test_every_page_parses_and_the_total_is_twenty_five(self):
         expected = publish_lesson.schema_blocks()
         pages = self._pages()
         self.assertEqual(sorted(pages), sorted(expected))
@@ -633,7 +645,7 @@ class StructuredDataTests(unittest.TestCase):
                 parsed = [json.loads(item.replace("<\\/", "</")) for item in raw]
                 self.assertEqual(parsed, expected[url])
                 total += len(parsed)
-        self.assertEqual(total, 24)
+        self.assertEqual(total, 25)
 
     def test_lesson_pages_carry_no_breadcrumblist(self):
         for url, path in self._pages().items():
