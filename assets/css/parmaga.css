@@ -930,12 +930,16 @@ body:not(.page-lesson) .site-footer {
   color: var(--pg-navy-700);
 }
 
-/* The top of every generated page is the lesson page's bar: the same shell, glass,
-   radius, height and type, sized to the links it carries and opening nothing. */
+/* مسار التصفح: شريط الدرس نفسه، لا نسخة منه — نفس الزجاج (blur 22px،
+   saturate 1.4)، نفس الحدّ 1.5px، نفس نصف القطر 16px من أسفل، نفس الارتفاع
+   45px، ونفس المكان: داخل الورقة على y=36. العرض أيضًا هو عرضه: 560px،
+   والمحتوى في وسطه كما اسم الدرس في وسط شريطه بين سهميه.
+   فالشريط يقرأ أثاثة على كل صفحة لا شريحة: أربع خطوات تملؤه، وخطوتان تقفان
+   في وسطه كما يقف اسم الدرس في وسط شريطه. */
 .hub-crumb {
   display: flex;
-  inline-size: fit-content;
-  max-inline-size: var(--pg-content-width);
+  justify-content: center;
+  inline-size: min(560px, 100%);
   margin: var(--pg-space-0) auto var(--pg-space-3);
   background: rgba(253, 251, 242, .66);
   -webkit-backdrop-filter: blur(22px) saturate(1.4);
@@ -946,29 +950,100 @@ body:not(.page-lesson) .site-footer {
   box-shadow: 0 6px 24px rgba(122, 78, 40, .14);
 }
 
+/* متصفح بلا backdrop-filter يأخذ لوحًا شبه معتم بدل النص على الخشب: النمط
+   نفسه الذي يستخدمه شريط الدرس. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hub-crumb {
+    background: rgba(253, 251, 242, .95);
+  }
+}
+
 .hub-crumb ol {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: var(--pg-space-1);
   list-style: none;
   min-block-size: 45px;
   margin: var(--pg-space-0);
   padding: var(--pg-space-0) var(--pg-space-3);
+  font-size: .85rem;
+  line-height: 1.5;
   color: var(--pg-slate-600);
 }
 
-.hub-crumb li + li::before {
-  content: "\00B7";
-  margin-inline-end: var(--pg-space-2);
-  color: var(--pg-slate-600);
+/* .page-hub li يحمل هامشًا سفليًا للقوائم النصية؛ هنا الصف أفقي، فالهامش يمدّ
+   ارتفاعه بلا سبب. المحدِّد أخصّ من .page-hub li عن قصد. */
+.hub-crumb ol li {
+  display: inline-flex;
+  align-items: center;
+  margin-block-end: var(--pg-space-0);
 }
 
-/* على الشاشات الضيقة يسقط الفاصل: حين يلتف المسار إلى سطر ثانٍ يبدأ الفاصل
-   السطر وحده، فيقرأ الزائر نقطة معلّقة بلا معنى. المسافة تكفي للفصل. */
+.hub-crumb a,
+.hub-crumb [aria-current="page"] {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--pg-touch-target);
+  padding-inline: var(--pg-space-1);
+}
+
+/* الرابط يبقى مسطّرًا: هو عُرف الموقع للرابط الهادئ (صفحة الشروط، التذييل)،
+   وبلا سطر لا يبقى داخل الشريط ما يقول أي خطوة تُضغط وأيها الصفحة الحالية. */
+.hub-crumb a {
+  color: var(--pg-navy-700);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.hub-crumb a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.hub-crumb [aria-current="page"] {
+  color: var(--pg-navy-900);
+  font-weight: var(--pg-font-weight-strong);
+}
+
+.hub-crumb .crumb-sep {
+  padding-inline: 2px;
+  color: var(--pg-slate-600);
+  opacity: .7;
+}
+
+/* على 390 يبقى المسار سطرًا واحدًا داخل 326px: الخطوات الأربع مع حشو 8px
+   لكل خطوة تجتاز 302px المتاحة، فالحشو يقصر قبل أن يقصر الخط. وعلى 320 يقصر
+   الحرف نفسه درجة. السطر الواحد أصدق من فاصل يبدأ سطرًا ثانيًا. */
 @media (max-width: 640px) {
-  .hub-crumb li + li::before {
-    content: none;
+  .hub-crumb ol {
+    padding-inline: var(--pg-space-1);
+  }
+
+  .hub-crumb a,
+  .hub-crumb [aria-current="page"] {
+    padding-inline: 6px;
+  }
+
+  .hub-crumb .crumb-sep {
+    padding-inline: 1px;
+  }
+}
+
+@media (max-width: 359px) {
+  .hub-crumb ol {
+    font-size: .78rem;
+    padding-inline: 4px;
+  }
+
+  .hub-crumb a,
+  .hub-crumb [aria-current="page"] {
+    padding-inline: 1px;
+  }
+
+  .hub-crumb .crumb-sep {
+    padding-inline: var(--pg-space-0);
   }
 }
 
@@ -2981,25 +3056,46 @@ body:not(.page-lesson) .site-footer {
   margin-top: var(--pg-space-8);
 }
 
-/* Site footer — homepage and lesson pages */
+/* التذييل — الرئيسة وصفحات المنهج والدروس.
+   سطر الحقوق أولًا، ثم زرّ صفحة الشروط تحته. الرابط لم يعد جزءًا من جملة
+   قانونية: هو الشيء الوحيد القابل للنقر هنا، فيُقرأ مقصدًا لا شرطًا. الإطار
+   الذي كان يحيط بالشريط أُزيل: الورقة في هذا الموقع بلا إطار، وهذا شريط ورق
+   تحت الورقة لا ورقة ثانية. */
 .site-footer {
   width: min(var(--pg-size-full), var(--pg-content-width));
-  margin: var(--pg-space-6) auto var(--pg-space-8);
-  padding: var(--pg-space-4);
-  border: var(--pg-border-width) solid var(--pg-slate-600);
+  margin: var(--pg-space-7) auto var(--pg-space-8);
+  padding: var(--pg-space-5) var(--pg-space-4);
   background-color: var(--pg-paper);
   text-align: center;
-  font-size: var(--pg-font-size-value);
-  line-height: var(--pg-line-height-body);
   color: var(--pg-slate-600);
 }
 
 .site-footer p {
-  margin: var(--pg-space-0);
+  margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-3);
+  font-size: .85rem;
+  line-height: var(--pg-line-height-body);
 }
 
+/* حدّ 2px على ورق-2: عائلة التحكم الثانية في الموقع (صفوف اختيار الدرس، أسهم
+   الشريط)، لا الزر الممتلئ الذي في «تواصل معنا» — هذا طريق لا دعوة. */
 .site-footer a {
-  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--pg-touch-target);
+  padding-inline: var(--pg-space-5);
+  border: var(--pg-border-width-strong) solid var(--pg-navy-700);
+  border-radius: var(--pg-radius-control);
+  background-color: var(--pg-paper-2);
+  color: var(--pg-navy-700);
+  font-size: .95rem;
+  font-weight: var(--pg-font-weight-strong);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  background-color: var(--pg-navy-700);
+  color: var(--pg-paper);
 }
 
 /* ==========================================================================

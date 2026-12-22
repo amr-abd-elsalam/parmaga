@@ -983,12 +983,21 @@ def _hub_lessons():
 
 
 def _crumb(items):
+    """مسار التصفح: خطوات من الجذر إلى الصفحة، والفاصل سهم إلى داخل المسار.
+
+    الفاصل وسم بـaria-hidden لا محتوى CSS: قارئ الشاشة لا ينطق السهم، ولا يتوقف
+    ذلك على دعم المتصفح لبديل المحتوى المولَّد.
+    """
     rows = []
-    for index, (label, url) in enumerate(items, 1):
+    for index, (label, url) in enumerate(items):
+        sep = ('<span class="crumb-sep" aria-hidden="true">&#8249;</span>'
+               if index else "")
         if url:
-            rows.append('<li><a href="%s">%s</a></li>' % (html_escape(url, quote=True), html_escape(label)))
+            rows.append('<li>%s<a href="%s">%s</a></li>'
+                        % (sep, html_escape(url, quote=True), html_escape(label)))
         else:
-            rows.append('<li><span aria-current="page">%s</span></li>' % html_escape(label))
+            rows.append('<li>%s<span aria-current="page">%s</span></li>'
+                        % (sep, html_escape(label)))
     return "\r\n".join(rows)
 
 
@@ -1081,7 +1090,8 @@ def build_hub_pages():
         pages.append(render(path, unit_title, unit_h1, unit_desc, [unit_intro],
                             _unit_block(unit_h1, lessons.get(chapter, []), "lessons", heading=False),
                             _crumb([("الرئيسية", "/"), ("المنهج", COURSE_PATH),
-                                    ("الترم الأول", TERM_PATH), (unit_h1, None)])))
+                                    ("الترم الأول", TERM_PATH),
+                                    (unit_h1.split(": ", 1)[0], None)])))
     return pages
 
 
