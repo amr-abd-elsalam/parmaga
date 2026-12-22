@@ -1060,8 +1060,8 @@ def build_hub_pages():
     sections = ('<section class="page-section hub-index" aria-labelledby="term-1">\n'
                 '<h2 id="term-1" class="home-unit-title">'
                 '<span class="home-unit-label">الترم الأول:</span> أربع وحدات، أربعة عشر درسًا.</h2>\n'
-                '<ol class="lesson-picker-list" role="list">\n'
-                + "\n".join(items) + '\n</ol>\n</section>')
+                '<div class="hub-measure">\n<ol class="lesson-picker-list" role="list">\n'
+                + "\n".join(items) + '\n</ol>\n</div>\n</section>')
     pages.append(render(COURSE_PATH, course["title"], course["h1"], course["desc"],
                         course["intro"], sections,
                         _crumb([("الرئيسية", "/"), ("المنهج", None)])))
