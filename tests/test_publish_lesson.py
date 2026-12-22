@@ -555,10 +555,21 @@ class SeoTitlesTests(unittest.TestCase):
     def test_recorded_tiers_cover_every_published_lesson(self):
         self.assertEqual(sorted(publish_lesson.DESCRIPTION_TIERS), sorted(self._configs()))
 
-    def test_a_lesson_without_a_recorded_tier_fails_the_build(self):
+    def test_a_lesson_without_a_recorded_tier_takes_the_first_that_fits(self):
+        # العقد تغيّر بقرار: الجدول اليدوي كان يتأخر عن كل درس جديد فيوقف النشر
+        # لأجل رتبة وصف. صار الدرس الجديد يأخذ أول رتبة يتّسع لها الوصف، وتبقى
+        # الحماية الحقيقية: لا وصف يتجاوز السقف، وإن لم تتّسع رتبة يتوقف البناء.
         config = publish_lesson.load_config(os.path.join(CONFIG_DIR, "lesson-01.json"))
+        desc = publish_lesson.lesson_meta_description(dict(config, displayNumber="9-9"), "x")
+        self.assertLessEqual(len(desc), publish_lesson.META_DESCRIPTION_MAX)
+        self.assertTrue(desc.startswith(config["pivotQuestionAr"]))
+
+    def test_a_lesson_whose_description_fits_no_tier_fails_the_build(self):
+        config = publish_lesson.load_config(os.path.join(CONFIG_DIR, "lesson-01.json"))
+        long_pivot = "س" * (publish_lesson.META_DESCRIPTION_MAX + 10)
         with self.assertRaises(SystemExit):
-            publish_lesson.lesson_meta_description(dict(config, displayNumber="9-9"), "x")
+            publish_lesson.lesson_meta_description(
+                dict(config, displayNumber="9-9", pivotQuestionAr=long_pivot), "x")
 
     def test_academic_year_boundary_is_september_first(self):
         import datetime
