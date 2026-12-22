@@ -73,7 +73,7 @@ def top_level_tspans(body):
     return found
 
 
-def split_text(match, indent):
+def split_text(match, indent, newline="\n"):
     """(نص بديل أو None) — سطر لكل <text>، والجمل على السطر نفسه تبقى معًا.
 
     tspan بلا dy ليس سطرًا جديدًا بل جزء من السطر الجاري (مثل «التوقيع:» ثم
@@ -125,12 +125,13 @@ def split_text(match, indent):
             rendered.append(token + content + "</tspan>")
         inner = "".join(rendered)
         out.append("%s<text%s>%s</text>" % (indent, attrs_to_text(own), inner))
-    return "\n".join(out)
+    return newline.join(out)
 
 
 def normalize(source, indent="  "):
+    newline = "\r\n" if "\r\n" in source else "\n"
     def replace(match):
-        block = split_text(match, indent)
+        block = split_text(match, indent, newline)
         return block if block is not None else match.group(0)
     return TEXT_RE.sub(replace, source)
 
@@ -146,7 +147,9 @@ def main(argv=None):
 
     needs = 0
     for path in args.paths:
-        with open(path, encoding="utf-8") as handle:
+        # newline="" في القراءة والكتابة: نهايات الأسطر تبقى كما هي بايتًا،
+        # وSVG في هذا المستودع لا يخضع للتحويل التلقائي (*.svg -text).
+        with open(path, encoding="utf-8", newline="") as handle:
             source = handle.read()
         result = normalize(source, args.indent)
         changed = result != source
