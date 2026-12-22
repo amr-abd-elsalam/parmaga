@@ -3327,7 +3327,6 @@ body:not(.page-lesson) .site-footer {
   /* 6.2R عقد الطباعة: ورقة واحدة لكل أصل درس، 22 ورقة بلا زيادة.
      الترانسكربت وترويسة الدرس وتذييله مستبعدة في الطباعة وحدها. */
   .page-lesson .lesson-head,
-  .page-lesson .lesson-foot,
   .page-lesson .lesson-transcript {
     display: none;
   }
@@ -3365,19 +3364,13 @@ body:not(.page-lesson) .site-footer {
 
   .advertisement-picture,
   .center-card,
-  .contact-panel,
-  .hero-value {
+  .contact-panel {
     background: none;
     box-shadow: none;
   }
-  .terms-bar,
   .terms-contents,
   .skip-link {
     display: none;
-  }
-
-  .terms-body {
-    display: block;
   }
 
 }

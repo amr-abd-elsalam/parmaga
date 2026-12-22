@@ -36,8 +36,8 @@ MANIFEST_REL = (
 
 with open(os.path.join(ROOT, MANIFEST_REL), "r", encoding="utf-8") as _manifest:
     PAGE_COUNT = json.load(_manifest)["declaredPageCount"]
-PRINT_BLOCK_SHA1 = "009eb63984e76bfbd26f4f303958c5f21113befa"
-PRINT_BLOCK_LINES = 110
+PRINT_BLOCK_SHA1 = "a5ac1bfa37c4fe371d01e041b26d48b43d9f5d2b"
+PRINT_BLOCK_LINES = 103
 
 
 def read_text(relpath):
