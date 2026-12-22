@@ -2189,7 +2189,7 @@
     /* ملف تالف أو مفقود: صمت بلا استثناء وبلا rejection. */
     a.addEventListener('error', onAudioError);
     a.addEventListener('ended', onAudioEnded);
-    a.addEventListener('loadedmetadata', function () { audioNote(''); paintProgress(); });
+    a.addEventListener('loadedmetadata', function () { audioNote(''); applyPendingSeek(a); paintProgress(); });
     a.addEventListener('durationchange', function () { paintProgress(); });
     /* الواجهة تتبع العنصر لا نيّةً داخلية: تشغيل/إيقاف/انتظار/جاهز */
     a.addEventListener('play', function () {
@@ -2404,7 +2404,7 @@
   }
 
   /* play=false: تحميل بلا تشغيل، وهو ما يحتاجه تبديل اللغة أثناء الإيقاف. */
-  function loadNarration(gen, page, lang, play) {
+  function loadNarration(gen, page, lang, play, at) {
     var n = page || state.current;
     var lg = (lang === 'ar' || lang === 'en') ? lang : narration.lang;
     narration.lang = lg;
@@ -2420,14 +2420,27 @@
     narration.page = n;
     narration.gen = gen;
     a.src = narrationSrc(n, lg);
+    pendingSeek = (at > 0) ? at : 0;
     try { a.currentTime = 0; } catch (err) { /* قبل تحميل البيانات */ }
     try { a.playbackRate = effRate(); } catch (err) { /* تجاهل */ }
     armSync(a);
+    applyPendingSeek(a);
     if (play) { playNarration(gen); }
     return true;
   }
 
-  function startNarration(gen) { return loadNarration(gen, state.current, narration.lang, true); }
+  /* قفزة داخل المقطع: الموضع يُحفظ هنا ويُطبَّق بعد أن تحمل البيانات، لأن
+     الكتابة على currentTime قبل loadedmetadata تُسقطها إعادة تحميل المصدر. */
+  var pendingSeek = 0;
+
+  function applyPendingSeek(a) {
+    if (!pendingSeek || !a || !isFinite(a.duration) || a.duration <= 0) { return; }
+    var at = clampNum(pendingSeek, 0, Math.max(0, a.duration - 0.05));
+    pendingSeek = 0;
+    try { a.currentTime = at; } catch (err) { reportSoft(err); }
+  }
+
+  function startNarration(gen, at) { return loadNarration(gen, state.current, narration.lang, true, at); }
 
   /* ---------- حساب المزامنة: عامل الصفحة ثم حلقة التصحيح ---------- */
 
@@ -3760,11 +3773,15 @@
     sync.total = planWork(effRate());
     sync.done = 0;
     applyLineWindows();
+    /* نوافذ السطور تُحسب هنا، فمؤشر القفزة يُقرأ بعدها لا قبلها: قراءته
+       قبل applyLineWindows تجد النوافذ القديمة فتعيد الصفحة إلى أول سطر. */
+    if (fromTime > 0) { fromIdx = queueIndexAt(fromTime); }
     prepare();
     if (state.penVisible) { ensurePen(activeRoot); }
     if (NARRATION_MODE) {
-      /* الشرح المسجل يبدأ مع أول حرف، من إيماءة Play نفسها. */
-      startNarration(gen);
+      /* الشرح المسجل يبدأ مع أول حرف، من إيماءة Play نفسها. ويبدأ من
+         موضع القفزة نفسه: بلا تمريره هنا يعود الصوت إلى الصفر. */
+      startNarration(gen, fromTime);
     } else {
       try { Sound.unlock(); } catch (err) { reportSoft(err); }
       Sound.resume();
@@ -3783,9 +3800,7 @@
       }
       state.at = fromIdx;
     }
-    if (fromTime > 0 && narration.el) {
-      try { narration.el.currentTime = fromTime; } catch (err2) { reportSoft(err2); }
-    }
+    if (fromTime > 0 && narration.el) { applyPendingSeek(narration.el); }
     next(gen);
   }
 
@@ -4184,7 +4199,10 @@
       paintProgress(true);
       return;
     }
-    /* أثناء السحب: الصوت والشريط يتحركان مع الإصبع، والصفحة تلحق عند الإفلات. */
+    /* أثناء السحب: الصوت والشريط يتحركان مع الإصبع، والصفحة تلحق عند الإفلات.
+       الشريط ملك الإصبع حتى الإفلات: بلا هذا القفل يكتب paintProgress قيمة
+       التقدّم الحالية فوق قيمة السحب، فيصل حدث change بـ0 ويقفز إلى الصفر. */
+    rangeBusy = true;
     seekToFraction(f);
   }
 
@@ -4285,7 +4303,8 @@
     var target = clampNum(f * a.duration, 0, a.duration);
     try { a.currentTime = target; } catch (err) { reportSoft(err); }
     if (sync.total > 0) { sync.done = f * sync.total; }
-    paintProgress(true);
+    /* بلا force: الشريط الذي تحت الإصبع لا يُكتب من التقدّم. */
+    paintProgress();
   }
 
   /* فهرس أول عنصر لم يكتمل عند زمن معيّن: ما قبله مكتوب، وما بعده لم يُكتب. */
