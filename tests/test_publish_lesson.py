@@ -105,7 +105,7 @@ class RenderPageBlockEscapeTests(unittest.TestCase):
         self.assertIn(' alt="%s">' % HOSTILE_ESCAPED, self._block())
 
     def test_transcript_paragraph_is_escaped(self):
-        self.assertIn('<p lang="en" dir="ltr">%s</p>' % HOSTILE_ESCAPED,
+        self.assertIn('<p lang="en" dir="ltr" class="tr-solo">%s</p>' % HOSTILE_ESCAPED,
                       self._block())
 
     def test_parser_recovers_original_text(self):
