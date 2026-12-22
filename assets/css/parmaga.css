@@ -2376,6 +2376,12 @@ body:not(.page-lesson) .site-footer {
 
 .lesson-picker-title { font-weight: 700; }
 
+/* صف وحدة بلا رابط: يحمل حدّ الصف وحشوه ومقاسه، وليس هدف نقر — لا href ولا
+   مؤشر يد ولا حالة تحويم ولا تركيز، فلا يوهم بأن نقرة تفعل شيئًا. */
+.lesson-picker-link--static {
+  cursor: default;
+}
+
 /* عنوان الوحدة داخل القائمة: سطر فاصل رفيع، لا صف قابل للنقر. */
 .lesson-picker-unit {
   padding: var(--pg-space-2) 2px 0;
