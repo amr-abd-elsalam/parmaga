@@ -624,6 +624,36 @@ class TestSpeedContract(SourceTestCase):
         self.assertIn("timeline-", self.js)
 
 
+class TestLanguageSwitch(SourceTestCase):
+    """تبديل اللغة أثناء الجريان: خطة بنوافذ، ونبض واجهة يعمل.
+
+    onLangClick كان يطلب خط الزمن ثم يعيد البناء في اللحظة نفسها. الجلب غير
+    متزامن، فكان applyLineWindows يقرأ خط زمن اللغة الجديد فارغًا، فيعود
+    بلا نوافذ: القلم يسير بلا وقت، والزمن والشريط والمعلَن يتجمدون عند أول
+    قيمة لأن نبض syncTick لا يعمل بلا نوافذ.
+    """
+
+    def test_the_rebuild_waits_for_the_new_timeline(self):
+        self.assertIn("function loadTimeline(lang)", self.js)
+        self.assertIn("tlWait: { ar: null, en: null }", self.js)
+        self.assertIn("return narration.tlWait[lang];", self.js)
+        self.assertIn("var ready = loadTimeline(lang);", self.js)
+        self.assertIn("ready.then(rebuild);", self.js)
+        # إعادة البناء نفسها لا تُستدعى قبل وصول خط الزمن.
+        branch = self.js.split("var ready = loadTimeline(lang);")[1].split("function saveRec")[0]
+        self.assertNotIn("      startAnimation();" + chr(10) + "      return;", branch)
+
+    def test_the_paint_pulse_does_not_depend_on_the_plan(self):
+        self.assertIn("function armPaint()", self.js)
+        self.assertIn("function stopPaint()", self.js)
+        self.assertIn("stopPaint();" + chr(10) + "    sync.on = false;", self.js)
+        armed = self.js.split("function armSync(a)")[1].split("function pauseNarration")[0]
+        self.assertIn("armPaint();", armed)
+        # النبض يقف عند نهاية المقطع وعند الخطأ، فلا يظل يعمل بلا مقطع.
+        self.assertIn("stopPaint(); paintProgress(); updateButtons();", self.js)
+        self.assertIn("stopPaint(); updateButtons(); paintProgress();", self.js)
+
+
 class TestPenContract(SourceTestCase):
     """المعايير 24 و25 و26 مع ADR-0013 §2 — قلم واحد واقعي محلي بالكامل،
     وزر إظهار وإخفاء واحد، والاختيار في ذاكرة الجلسة وحدها."""
