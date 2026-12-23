@@ -376,10 +376,15 @@ def schema_for_path(path):
 
 
 def lesson_trail_html_for(path):
-    """صفّ المسار المرئي تحت وصف الدرس، من فتات الموقع نفسه."""
+    """فتات المسار تحت وصف الدرس، بالمكوّن نفسه الذي تحمله صفحات الوحدة والترم.
+
+    لا سطر جديد ولا نمط جديد: `hub-crumb` و`_crumb` نفسهما، فتُقرأ الصفحات
+    الثلاث صفحةً واحدة. والمستويات: الرئيسية › المنهج › الترم › الوحدة › الدرس.
+    """
     for entry in published_lesson_catalog(REPO_ROOT):
         if entry["href"] == path:
-            return lesson_trail_html(entry, css_class="lesson-trail")
+            return ('<nav class="hub-crumb" aria-label="مسار التصفح">\r\n<ol>\r\n%s\r\n</ol>\r\n</nav>'
+                    % _crumb(lesson_trail(entry)))
     return ""
 
 
@@ -1377,16 +1382,19 @@ def _crumb(items):
     الفاصل وسم بـaria-hidden لا محتوى CSS: قارئ الشاشة لا ينطق السهم، ولا يتوقف
     ذلك على دعم المتصفح لبديل المحتوى المولَّد.
     """
+    # الفاصل يتبع العنصر الذي قبله لا الذي بعده: عند الالتفاف يقع الكسر بين
+    # عنصرين، فلا يبدأ سطرٌ بسهم يبدو كأنه سقط من سطره.
     rows = []
+    last = len(items) - 1
     for index, (label, url) in enumerate(items):
         sep = ('<span class="crumb-sep" aria-hidden="true">&#8249;</span>'
-               if index else "")
+               if index < last else "")
         if url:
-            rows.append('<li>%s<a href="%s">%s</a></li>'
-                        % (sep, html_escape(url, quote=True), html_escape(label)))
+            rows.append('<li><a href="%s">%s</a>%s</li>'
+                        % (html_escape(url, quote=True), html_escape(label), sep))
         else:
-            rows.append('<li>%s<span aria-current="page">%s</span></li>'
-                        % (sep, html_escape(label)))
+            rows.append('<li><span aria-current="page">%s</span>%s</li>'
+                        % (html_escape(label), sep))
     return "\r\n".join(rows)
 
 
