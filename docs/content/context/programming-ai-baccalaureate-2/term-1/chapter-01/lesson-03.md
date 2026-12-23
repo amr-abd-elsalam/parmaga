@@ -7,7 +7,7 @@
 
 - المسار الدائم: `/courses/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-03/`
 - مسار الأصول: `/assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-03/`
-- Course: `programming-ai-baccalaureate-2` — البرمجة والذكاء الاصطناعي، ثانية بكالوريا
+- Course: `programming-ai-baccalaureate-2` — البرمجة والذكاء الاصطناعي، تانية بكالوريا
 - Term: `term-1` — ترم أول
 - العنوان العربي: الذكاء الاصطناعي في الحياة اليومية والصناعة
 - العنوان الإنجليزي: AI in Daily Life and Industry

@@ -487,7 +487,7 @@ class TestSpeedContract(SourceTestCase):
         self.assertNotIn("lesson-eyebrow", self.css)
         self.assertNotIn("{{LESSON_EYEBROW}}", self.template)
         # والصف يبقى في العنوان والوصف.
-        self.assertIn("| برمجة ثانية بكالوريا", self.html)
+        self.assertIn("| برمجة تانية بكالوريا", self.html)
 
     def test_every_sheet_tile_enters_the_view_and_acts(self):
         """لوحة «⋯» في وضع القراءة: لا زر يجيب نقرة بصمت.

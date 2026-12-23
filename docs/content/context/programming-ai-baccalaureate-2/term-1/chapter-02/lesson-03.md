@@ -7,7 +7,7 @@
 
 - المسار الدائم: `/courses/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-03/`
 - مسار الأصول: `/assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-03/`
-- Course: `programming-ai-baccalaureate-2` — البرمجة والذكاء الاصطناعي، ثانية بكالوريا
+- Course: `programming-ai-baccalaureate-2` — البرمجة والذكاء الاصطناعي، تانية بكالوريا
 - Term: `term-1` — ترم أول
 - العنوان العربي: الاستجابة للحوادث وإدارة المخاطر
 - العنوان الإنجليزي: Incident Response and Risk Management

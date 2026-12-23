@@ -7,7 +7,7 @@
 
 - المسار الدائم: `/courses/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-02/`
 - مسار الأصول: `/assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-02/`
-- Course: `programming-ai-baccalaureate-2` — البرمجة والذكاء الاصطناعي، ثانية بكالوريا
+- Course: `programming-ai-baccalaureate-2` — البرمجة والذكاء الاصطناعي، تانية بكالوريا
 - Term: `term-1` — ترم أول
 - العنوان العربي: تصميم المعلومات وتجربة المستخدم للمواقع
 - العنوان الإنجليزي: Information Design and User Experience for Websites
