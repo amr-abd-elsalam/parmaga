@@ -201,7 +201,8 @@
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('focusable', 'false');
     var arrow = document.createElementNS(SVG_NS, 'path');
-    arrow.setAttribute('d', 'M12 3v11M8 7l4-4 4 4');
+    /* السهم إلى الداخل: رأسه أسفل عند فتحة الصينية، لا خارجها. */
+    arrow.setAttribute('d', 'M12 3v9M8 8l4 4 4-4');
     var tray = document.createElementNS(SVG_NS, 'path');
     tray.setAttribute('d', 'M5 13v7h14v-7');
     svg.appendChild(arrow);
