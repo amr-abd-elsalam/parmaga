@@ -708,6 +708,9 @@ class StructuredDataTests(unittest.TestCase):
                 self.assertEqual(org["logo"]["width"], 192)
                 self.assertEqual(org["sameAs"], ["https://www.facebook.com/parmaga",
                                                  "https://www.youtube.com/@parmagaa"])
+                # رقم المالك اختاره بنفسه في 2026-12-23؛ أرقام المراكز السبعة في
+                # الرئيسة ليست أرقام الموقع، فلا تُنسب إليه.
+                self.assertEqual(org["telephone"], "+201556450850")
 
     def test_the_course_does_not_claim_to_be_paywalled(self):
         """`isAccessibleForFree` على المقرر وحدها تُنتج «Paywalled Content» في فحص جوجل.
