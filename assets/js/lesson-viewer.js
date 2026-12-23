@@ -2032,7 +2032,7 @@
 
   var LANG_LIST = ['ar', 'en'];
   /* narration.gen هو حارس الجيل نفسه: أي callback بعده يُسقط نفسه. */
-  var narration = { el: null, gen: -1, page: 0, lang: 'ar', index: null, timelines: { ar: null, en: null }, tlWait: { ar: null, en: null } };
+  var narration = { el: null, gen: -1, page: 0, lang: 'ar', index: null, timelines: { ar: null, en: null }, tlWait: { ar: null, en: null }, reachedEnd: false };
 
   /* ذاكرة الجلسة وحدها: لا يُقرأ ولا يُكتب خارج الصفحة. */
   function readLang() {
@@ -2344,6 +2344,7 @@
   /* نهاية المقطع: تصفير الموضع وإبقاء الزر صالحًا، ثم الانتقال بعد وقفة قصيرة. */
   function onAudioEnded() {
     if (narration.gen !== state.generation) { return; }
+    narration.reachedEnd = true;
     state.audioStarting = false;
     var wasRunning = state.running;
     narration.gen = -1;
@@ -2373,6 +2374,10 @@
     if (advanceScheduled) { return; }
     if (!autoAdvance || state.current >= state.pages.length) { return; }
     if (!hasNarration(state.current + 1, narration.lang)) { return; }
+    /* التسليم بعد أن تُسمع الصفحة كاملة، لا بعد أن يفرغ القلم وحده: صفحة
+       تعذّر مقطعها أو مُنع تشغيلها على الجهاز لا تُسلّم، وإلا انقلبت الصفحات
+       تباعًا بلا شرح. الصفحة التي لا مقطع لها ليست حالة الانتقال أصلًا. */
+    if (hasNarration(state.current, narration.lang) && !narration.reachedEnd) { return; }
     advanceScheduled = true;
     advanceTimer = window.setTimeout(function () {
       advanceScheduled = false;
@@ -2418,6 +2423,7 @@
     var n = page || state.current;
     var lg = (lang === 'ar' || lang === 'en') ? lang : narration.lang;
     narration.lang = lg;
+    narration.reachedEnd = false;   /* مقطع جديد لم يُسمع بعد */
     stopNarration();
     /* مقطع جديد يعني موضعًا جديدًا: نصفّر نسبة الصفحة هنا حتى لا يرث الشريط
        نسبة الصفحة السابقة حين لا يكون للصوت مدة بعد (إظهار الصفحة كاملة، تبديل
