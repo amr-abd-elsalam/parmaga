@@ -671,6 +671,10 @@ class CacheBusterTests(unittest.TestCase):
         self.assertTrue(version)
         pages = sorted(root.glob("**/index.html"))
         pages = [p for p in pages if ".git" not in p.parts]
+        # 404.html ليست index.html فكانت خارج هذا الحارس، ومع ذلك ورقة الأنماط
+        # المخدومة لها هي أيضًا: حذف قاعدة تعتمد عليها صفحة الخطأ يترك متصفحًا
+        # يحتفظ بالورقة القديمة على شكل الزر القديم. فتُدخل القائمة صراحةً.
+        pages.append(root / "404.html")
         self.assertGreaterEqual(len(pages), 22)
         for path in pages:
             with self.subTest(page=str(path.relative_to(root))):
