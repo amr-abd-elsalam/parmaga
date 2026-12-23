@@ -122,6 +122,11 @@ CSS_LINK_RE = re.compile(r'href="/assets/css/parmaga\.css(?:\?v=[0-9a-f]+)?"')
 # الملف نفسه وفي مسار الختم الواحد، لا بخطوة يدوية ثانية.
 SCRIPT_LINK_RE = re.compile(r'src="/assets/js/pwa-install\.js(?:\?v=[0-9a-f]+)?"')
 
+# سنة الحقوق في التذييل تُطبع من الثابت الواحد ACADEMIC_YEAR، لا من رقم مكتوب
+# في أربعة مواضع. والنمط يمسك أي سنة رباعية قبل «©» داخل تذييل الموقع، فتصحيح
+# الرقم في مكان واحد يكفي ويصل إلى كل صفحة.
+FOOTER_YEAR_RE = re.compile(r'(\d{4})( © <span class="footer-name">)')
+
 
 def css_version():
     """بصمة ورقة الأنماط: مصدر واحد لكل صفحة تربطها، فلا تُنسى صفحة."""
@@ -147,9 +152,15 @@ def stamp_script_version(html, version=None):
     return SCRIPT_LINK_RE.sub('src="/assets/js/pwa-install.js?v=%s"' % version, html)
 
 
+def stamp_footer_year(html, year=None):
+    """يضع السنة الدراسية الجارية في تذييل الصفحة، فلا يبقى رقم مكتوب بيد."""
+    year = year or ACADEMIC_YEAR
+    return FOOTER_YEAR_RE.sub(lambda m: year + m.group(2), html)
+
+
 def stamp_versions(html, css_v=None, js_v=None):
-    """الختم من مكان واحد: الورقة والسكربت معًا."""
-    return stamp_script_version(stamp_css_version(html, css_v), js_v)
+    """الختم من مكان واحد: الورقة والسكربت والسنة معًا."""
+    return stamp_footer_year(stamp_script_version(stamp_css_version(html, css_v), js_v))
 
 
 def stamp_static_pages():
@@ -787,6 +798,7 @@ def build_html(config, manifest):
     css_path = Path(REPO_ROOT) / "assets" / "css" / "parmaga.css"
     css_version = hashlib.sha256(css_path.read_bytes()).hexdigest()[:8] if css_path.is_file() else ""
     tmpl = tmpl.replace("{{CSS_VERSION}}", css_version)
+    tmpl = tmpl.replace("{{ACADEMIC_YEAR}}", ACADEMIC_YEAR)
     tmpl = stamp_versions(tmpl, css_version)
     # «الدرس الأول» وحده يتكرّر في أربع وحدات، فالوصف يقول الوحدة أيضًا.
     unit = lesson_unit_for(path, REPO_ROOT)
@@ -1174,6 +1186,7 @@ def build_hub_pages():
         html = html.replace("{{HUB_SECTIONS}}", sections)
         html = html.replace("{{HUB_CRUMB}}", crumb)
         html = html.replace("{{CSS_VERSION}}", css_version)
+        html = html.replace("{{ACADEMIC_YEAR}}", ACADEMIC_YEAR)
         html = stamp_versions(html, css_version)
         html = html.replace("{{JSONLD}}", schema_for_path(path))
         html = html.replace("{{HUB_SCRIPT}}", script)
