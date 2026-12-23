@@ -343,7 +343,11 @@ class TestStyles(unittest.TestCase):
             "inset-inline-start: var(--pg-float-inset);",
             self.section,
         )
-        self.assertNotIn("z-index", self.code)
+        # البورد يأخذ z-index فوق زخرفة الصفحة (2026-12-23، ADR-0030): الحوار
+        # غير نمطي فلا طبقة عليا، وزخرفة الصفحة تحمل 20 و25 و30، فظهر البورد
+        # تحت الصفحة على هاتف حقيقي. الحظر القديم كان على الطبقات عامة.
+        self.assertIn("z-index: 45 !important;", self.code)
+        self.assertEqual(self.code.count("z-index"), 1, "طبقة واحدة للبورد")
 
     def _declarations_for(self, selector):
         pattern = re.compile(
@@ -498,7 +502,6 @@ class TestStyles(unittest.TestCase):
 
     def test_no_layer_animation_transition_or_local_focus_rule(self):
         for token in (
-            "z-index",
             "animation",
             "transition",
             ":focus-visible",
