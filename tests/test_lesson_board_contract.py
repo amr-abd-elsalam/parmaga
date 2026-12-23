@@ -489,13 +489,17 @@ class TestStyles(unittest.TestCase):
         # العمود بعرضه نفسه — لا بطاقة منفصلة على اليمين.
         close = self._declarations_for(".pg-lesson-board-close")
         # قرار المالك (2026-12-23): الإغلاق يبقى آخر العمود، وبينه وبين زر
-        # الإخفاء فوقه فاصل ظاهر 12px فوق فاصل المجموعة 8px، فيُقرآن زرين.
-        self.assertIn("margin-block-start: 12px;", close)
+        # الإخفاء فوقه 32px (28px هامش + 4px فراغ العمود) لأن 16px قرأها
+        # مجموعة واحدة.
+        self.assertIn("margin-block-start: 28px;", close)
         # الإخفاء يفتح مجموعة جديدة بفاصل 12px في العمود، ويُصفَّر في شبكة
         # الشاشة القصيرة لأن الفاصل هناك من الشبكة نفسها.
         js = read_text(CSS_PATH)
         self.assertIn(".pg-lesson-board-hide {\r\n    margin-block-start: 8px;", js)
         self.assertIn("@media (max-height: 520px)", js, "شاشة قصيرة: عمودان")
+        # في الشاشة القصيرة يوفّر الفراغ والحشو 12px لفاصل الإغلاق 32px.
+        self.assertIn("gap: 2px;", js)
+        self.assertIn("padding: 2px;", js)
         self.assertNotIn("position: absolute;", close)
         self.assertNotIn("box-shadow", close, "الظل على اللوح لا على الزر")
         js = read_text(JS_PATH)
@@ -546,8 +550,8 @@ class TestStyles(unittest.TestCase):
         # 6px و12px و16px للتبويب (فراغ، سهم، دائرة الحبر)، و18px و1px للضباب،
         # و520px حد الشاشة القصيرة التي تنتقل إلى عمودين،
         # وفحص دعمه في @supports،
-        # وحشو اللوح، 8px هامش الفصل بين المجموعات، و12px فاصل الإغلاق عن
-        # زر الإخفاء. وتبويب الحافة 24×96px، وجسم القلم داخله 22×76px بسهم
+        # وحشو اللوح، 8px هامش الفصل بين المجموعات، و28px فاصل الإغلاق عن
+        # زر الإخفاء (‏32px مع فراغ العمود). وتبويب الحافة 24×96px، وجسم القلم داخله 22×76px بلا
         # 12px؛ وخرج 16px مع دائرة الحبر التي حلّ القلم محلها.
         # وحُذف استثناء 430px بحذف استعلام الهاتف. `800px` حد
         # استعلام سطح المكتب و`0px` احتياطي env()، ولا يقبل أيٌّ منهما متغيّرًا.
@@ -557,7 +561,7 @@ class TestStyles(unittest.TestCase):
         )
         self.assertEqual(
             sorted(set(measurements)),
-            ["0px", "1.5px", "12px", "18px", "1px", "22px", "24px", "2px", "3px", "4px", "520px", "6px", "76px", "800px", "8px", "96px"],
+            ["0px", "1.5px", "18px", "1px", "22px", "24px", "28px", "2px", "3px", "4px", "520px", "6px", "76px", "800px", "8px", "96px"],
         )
         self.assertNotIn("430px", measurements, "لا استعلام هاتف يقلب الحافة")
         self.assertEqual(
