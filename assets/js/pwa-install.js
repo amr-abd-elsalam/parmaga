@@ -200,11 +200,15 @@
     svg.setAttribute('stroke-linejoin', 'round');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('focusable', 'false');
+    /* السهم إلى الداخل والصينية أعرض وأثقل (2.6): عند 22px لا يتّسع داخل
+       الهاتف لسهم وحدّين فراغ بينهما، أما الصينية العريضة فتصمد عند 1×
+       وتوازن كتلة رمز واتساب الممتلئ المجاور. */
     var arrow = document.createElementNS(SVG_NS, 'path');
-    /* السهم إلى الداخل: رأسه أسفل عند فتحة الصينية، لا خارجها. */
-    arrow.setAttribute('d', 'M12 3v9M8 8l4 4 4-4');
+    arrow.setAttribute('d', 'M12 2v10M7 8l5 5 5-5');
+    arrow.setAttribute('stroke-width', '2');
     var tray = document.createElementNS(SVG_NS, 'path');
-    tray.setAttribute('d', 'M5 13v7h14v-7');
+    tray.setAttribute('d', 'M3 12v9h18v-9');
+    tray.setAttribute('stroke-width', '2.6');
     svg.appendChild(arrow);
     svg.appendChild(tray);
     return svg;
