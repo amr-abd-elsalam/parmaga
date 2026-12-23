@@ -195,13 +195,13 @@ class TestADR0022(unittest.TestCase):
     def test_tools_have_short_visible_text_and_full_arabic_names(self):
         expected = {
             "BD": "فتح البورد",
-            "NV": "الرسم باللون الكحلي",
-            "RD": "الرسم باللون الأحمر",
-            "ER": "الممحاة",
-            "PAN": "تمرير البورد رأسيًا",
-            "UN": "تراجع",
-            "RE": "إعادة",
-            "CLR": "مسح كل الكتابة",
+            "pencil": "الرسم باللون الكحلي",
+            "red": "الرسم باللون الأحمر",
+            "eraser": "الممحاة",
+            "hand": "تمرير البورد رأسيًا",
+            "undo": "تراجع",
+            "redo": "إعادة",
+            "trash": "مسح كل الكتابة",
             "X": "إخفاء البورد",
         }
         for visible, accessible_name in expected.items():
@@ -549,11 +549,19 @@ class TestStyles(unittest.TestCase):
         self.assertNotIn("touch-action: none;", self.css[: self.css.index(SECTION_BEGIN)])
 
     def test_logical_properties_and_no_rtl_canvas_mirroring(self):
+        # استثناء واحد بقرار المالك (2026-12-23): شريط أدوات البورد على الهاتف
+        # يقف على الحافة اليسرى الفيزيائية. القاعدة كانت منطقية، وفي RTL تنقلب
+        # إلى اليمين حيث تبدأ سطور العربية، فغطّت 77px من عنوان الدرس — عكس ما
+        # يقوله تعليق القاعدة نفسها. فالثنائي الفيزيائي هنا مقصود ومثبّت.
+        code = self.code
+        self.assertEqual(code.count("left:"), 1, "استثناء فيزيائي واحد")
+        self.assertEqual(code.count("right:"), 1, "استثناء فيزيائي واحد")
+        code = code.replace("left:", "inline:").replace("right:", "inline:")
         forbidden = re.compile(
             r"(?<![-\w])(?:left|right|top|bottom|margin-left|margin-right|"
             r"padding-left|padding-right)\s*:"
         )
-        self.assertEqual(forbidden.findall(self.code), [])
+        self.assertEqual(forbidden.findall(code), [])
         self.assertNotIn("scaleX(", self.code)
         self.assertNotIn("direction: ltr", self.code)
 
@@ -854,19 +862,14 @@ class TestScriptContract(unittest.TestCase):
             r"(?:stroke|command)\.mode\s*=",
         )
 
-    def test_short_visible_labels_and_full_arabic_names_exist(self):
-        for visible in (
-            "'BD'",
-            "'NV'",
-            "'RD'",
-            "'ER'",
-            "'PAN'",
-            "'UN'",
-            "'RE'",
-            "'CLR'",
-            "'X'",
-        ):
-            self.assertIn(visible, self.js, visible)
+    def test_glyph_classes_and_full_arabic_names_exist(self):
+        # الحروف اللاتينية لم تبق في الأزرار؛ الأيقونة قناع CSS والاسم عربي.
+        for glyph in ("'nv'", "'rd'", "'er'", "'pan'", "'un'", "'re'", "'clr'"):
+            self.assertIn(glyph, self.js, glyph)
+        for gone in ("'NV'", "'RD'", "'PAN'", "'CLR'"):
+            self.assertNotIn(gone, self.js, gone)
+        self.assertIn("'BD'", self.js)
+        self.assertIn("'X'", self.js)
 
         for accessible_name in (
             "فتح البورد",

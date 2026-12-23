@@ -1943,8 +1943,11 @@ body:not(.page-lesson) .site-footer {
      أقصى يترك للرسم مساحة. من النموذج المرجعي، 16 سطرًا. */
   @media screen and (max-width: 430px) {
     .pg-lesson-board-toolbar {
-      inset-inline-end: auto;
-      inset-inline-start: max(var(--pg-space-1), env(safe-area-inset-left, 0px));
+      /* الحافة اليسرى الفيزيائية عن قصد: الخاصية المنطقية تنقلب مع اتجاه
+         الصفحة، فـinset-inline-start في RTL هو اليمين — حيث تبدأ سطور
+         العربية — وهو عكس ما يقول هذا التعليق. اليسار هو حيث تنتهي السطور. */
+      right: auto;
+      left: max(var(--pg-space-1), env(safe-area-inset-left, 0px));
       inset-block-start: max(var(--pg-space-1), env(safe-area-inset-top, 0px));
       max-inline-size: calc(100% - (var(--pg-space-1) * 2) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
       max-block-size: calc(100% - (var(--pg-space-1) * 2) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
@@ -1985,6 +1988,35 @@ body:not(.page-lesson) .site-footer {
     cursor: pointer;
   }
 
+
+  /* أيقونات أدوات البورد: قناع SVG بلون الزر الحالي، فالرسم هو رسم
+     الصفحة (خط 2، أطراف مستديرة) ولا حرف لاتيني على صفحة عربية.
+     الاسم العربي الكامل يبقى في aria-label، فلم يتغيّر ما يُقرأ.
+     المسار مكتوب مرة واحدة في متغيّر، فلا يتكرر في الملف. */
+  .pg-lesson-board-button[class*="pg-i-"]::before {
+    content: "";
+    display: block;
+    inline-size: calc(var(--pg-touch-target) / 2);
+    block-size: calc(var(--pg-touch-target) / 2);
+    margin: auto;
+    background-color: currentColor;
+    -webkit-mask-image: var(--pg-glyph);
+    mask-image: var(--pg-glyph);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+  }
+  .pg-i-nv::before { --pg-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4L16 5l3 3L8 19z'/%3E%3C/svg%3E"); }
+  .pg-i-rd::before { --pg-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4L16 5l3 3L8 19z'/%3E%3C/svg%3E"); }
+  .pg-i-er::before { --pg-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 20h12M4.5 16.5l7-7 4 4-7 7H6z'/%3E%3C/svg%3E"); }
+  .pg-i-pan::before { --pg-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 13V6.5a1.5 1.5 0 013 0V11m0 0V5.5a1.5 1.5 0 013 0V11m0 .5a1.5 1.5 0 013 0V16a5 5 0 01-5 5h-1a5 5 0 01-4.3-2.5L5 15.2a1.6 1.6 0 012.6-1.8L8 14'/%3E%3C/svg%3E"); }
+  .pg-i-un::before { --pg-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14l-4-4 4-4M5 10h8a5 5 0 010 10h-3'/%3E%3C/svg%3E"); }
+  .pg-i-re::before { --pg-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14l4-4-4-4M19 10h-8a5 5 0 000 10h3'/%3E%3C/svg%3E"); }
+  .pg-i-clr::before { --pg-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7h14M9.5 7V5h5v2M7 7l1 13h8l1-13M10.5 11v6M13.5 11v6'/%3E%3C/svg%3E"); }
+  .pg-lesson-board-button.pg-i-rd::before { background-color: var(--pg-red-600); }
   .pg-lesson-board-button[aria-pressed="true"] {
     background: var(--pg-navy-700);
     color: var(--pg-paper);

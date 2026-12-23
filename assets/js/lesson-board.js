@@ -79,13 +79,12 @@
   var lastAcceptedClientY = null;
   var navyColor = '';
   var redColor = '';
-  function makeButton(label, accessibleName, className) {
+  function makeButton(label, accessibleName, className, glyph) {
     var button = document.createElement('button');
     button.type = 'button';
-    button.className = className;
-    button.textContent = label;
+    button.className = className + (glyph ? ' pg-i-' + glyph : '');
     button.setAttribute('aria-label', accessibleName);
-    button.title = accessibleName;
+    button.textContent = glyph ? '' : label;
     return button;
   }
   function setStatus(message) {
@@ -778,7 +777,7 @@
     var computedStyle;
     root = document.createElement('div');
     root.className = 'pg-lesson-board-root';
-    /* زر داخل الشريط إن وُجد، وإلا الزر العائم كما كان. */
+    /* الزر من ورقة المزيد إن وُجد. */
     var externalOpen = document.querySelector('[data-board-open]');
     openButton = externalOpen || makeButton(
     'BD',
@@ -799,31 +798,36 @@
     railTools = document.createElement('div');
     railTools.className = 'pg-lesson-board-tools';
     drawButton = makeButton(
-    'NV',
+    0,
     'الرسم باللون الكحلي',
-    'pg-lesson-board-button pg-lesson-board-tool'
+    'pg-lesson-board-button pg-lesson-board-tool',
+    'nv'
     );
     redButton = makeButton(
-    'RD',
+    0,
     'الرسم باللون الأحمر',
-    'pg-lesson-board-button pg-lesson-board-tool'
+    'pg-lesson-board-button pg-lesson-board-tool',
+    'rd'
     );
     eraseButton = makeButton(
-    'ER',
+    0,
     'الممحاة',
-    'pg-lesson-board-button pg-lesson-board-tool'
+    'pg-lesson-board-button pg-lesson-board-tool',
+    'er'
     );
     panButton = makeButton(
-    'PAN',
+    0,
     'تمرير البورد رأسيًا',
-    'pg-lesson-board-button pg-lesson-board-tool'
+    'pg-lesson-board-button pg-lesson-board-tool',
+    'pan'
     );
-    undoButton = makeButton('UN', 'تراجع', 'pg-lesson-board-button');
-    redoButton = makeButton('RE', 'إعادة', 'pg-lesson-board-button');
+    undoButton = makeButton('', 'تراجع', 'pg-lesson-board-button', 'un');
+    redoButton = makeButton('', 'إعادة', 'pg-lesson-board-button', 're');
     clearButton = makeButton(
-    'CLR',
+    0,
     'مسح كل الكتابة',
-    'pg-lesson-board-button'
+    'pg-lesson-board-button',
+    'clr'
     );
     closeButton = makeButton(
     'X',
