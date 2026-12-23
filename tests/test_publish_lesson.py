@@ -643,7 +643,7 @@ class StructuredDataTests(unittest.TestCase):
     ثم أُعيد الشكل بعد مراجعتين: لا `offers` ولا `hasCourseInstance` (نتيجة
     «معلومات المقرر» أُزيلت من جوجل في سبتمبر 2025)، ولا `hasPart` ولا
     `isAccessibleForFree` على المقرر (كانا يُنتجان «Paywalled Content»)،
-    والمنهج سبع وحدات في `syllabusSections`، والدرس `Article` و`LearningResource`
+    والمنهج سبع وحدات في `syllabusSections`، والدرس `LearningResource` وحده
     معًا، ورقمه في `isPartOf` إلى وحدته ومقرره.
     """
 
@@ -708,18 +708,21 @@ class StructuredDataTests(unittest.TestCase):
                 page = pages[0]
                 self.assertEqual(page["@id"], self.SITE + url + "#webpage")
                 self.assertEqual(page["url"], self.SITE + url)
-                self.assertEqual(page["inLanguage"], "ar")
+                # صفحة الدرس تحمل اللغتين فتقولهما؛ وغيرها عربية وحدها.
+                expected_lang = (["ar", "en"] if "/lesson-" in url else "ar")
+                self.assertEqual(page["inLanguage"], expected_lang)
                 self.assertEqual(page["isPartOf"], {"@id": self.SITE + "/#website"})
                 self.assertRegex(page["dateModified"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$")
                 self.assertRegex(page["datePublished"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$")
                 self.assertLessEqual(page["datePublished"], page["dateModified"])
 
     def test_profiles_belong_to_the_node_the_owner_named(self):
-        """القناة للمؤسسة بصاحبها، وفيسبوك للمدرّس بصاحبه.
+        """القناة على المؤسسة وعلى صاحبها، وفيسبوك خارج القائمة حتى يُتحقق منه.
 
         المالك كتب «youtube.com/@parmagaa دا لينك قناتى الرسمية»، فكلمته تحسم
-        الهوية ولو بدا الاسم شخصيًّا. وصفحة فيسبوك عنوانها «مدرس البرمجة و الذكاء
-        الإصطناعي - عمرو عبدالسلام»، فهي صفحته الشخصية. و`youtube.com/@parmaga`
+        الهوية ولو بدا الاسم شخصيًّا، فالقناة تُذكر على الاثنين: المؤسسة التي
+        تنشر، والمدرّس الذي يظهر فيها. أما فيسبوك فقد أُخرج بقرار: لا يُثبَّت
+        رابطٌ لم يُقرأ بنفسه، وفيسبرك يحجب القراءة الآلية. و`youtube.com/@parmaga`
         قناة أخرى، فيديو واحد عمره 17 سنة، ليست له، فلا تُضاف.
         """
         for url, path in self._pages().items():
@@ -727,8 +730,16 @@ class StructuredDataTests(unittest.TestCase):
                 graph = self._graph(path)
                 org = self._by_type(graph, "EducationalOrganization")[0]
                 person = self._by_type(graph, "Person")[0]
-                self.assertEqual(org["sameAs"], ["https://www.youtube.com/@parmagaa"])
-                self.assertEqual(person["sameAs"], ["https://www.facebook.com/parmaga"])
+                channel = "https://www.youtube.com/@parmagaa"
+                self.assertEqual(org["sameAs"], [channel])
+                self.assertEqual(person["sameAs"], [channel])
+                # صاحب المؤسسة يُشار إليه من المؤسسة، ورابط الشخص لم يعد
+                # يشير إلى صفحة المدرسة.
+                self.assertEqual(org["founder"], {"@id": self.SITE + "/#instructor"})
+                self.assertNotIn("url", person)
+                # صورة للمؤسسة إلى جانب الشعار، ولا عنوان مقدَّر لها.
+                self.assertTrue(org["image"].startswith(self.SITE + "/assets/images/"))
+                self.assertNotIn("address", org)
                 self.assertEqual(org["logo"]["url"], self.SITE + "/assets/images/fav192.png")
                 for node in graph:
                     for profile in node.get("sameAs", []):
@@ -766,7 +777,8 @@ class StructuredDataTests(unittest.TestCase):
                 resource = self._by_type(graph, "LearningResource")
                 self.assertEqual(len(resource), 1)
                 resource = resource[0]
-                self.assertEqual(resource["@type"], ["Article", "LearningResource"])
+                # ليس خبرًا: النوع LearningResource وحده بقرار المالك.
+                self.assertEqual(resource["@type"], "LearningResource")
                 unit = url.rsplit("/lesson-", 1)[0] + "/"
                 # الوحدة تُعرَّف في السطر نفسه بمعرّفها واسمها ورابطها، فلا إحالة
                 # معلّقة إلى عقدة لا وجود لها في هذه الصفحة.
@@ -782,7 +794,8 @@ class StructuredDataTests(unittest.TestCase):
                 self.assertEqual(resource["inLanguage"], ["ar", "en"])
                 self.assertEqual(resource["accessMode"], ["textual", "visual", "auditory"])
                 self.assertNotIn("isAccessibleForFree", resource)
-                self.assertEqual(resource["headline"], resource["alternateName"])
+                # العنوان في headline عربيًّا، والإنجليزي في alternateName وحده.
+                self.assertEqual(resource["headline"], resource["name"])
                 manifest = os.path.join(REPO_ROOT, "docs/content/manifests",
                                         "programming-ai-baccalaureate-2/term-1",
                                         url.split("/term-1/")[1].rstrip("/") + ".json")
@@ -791,8 +804,9 @@ class StructuredDataTests(unittest.TestCase):
                 self.assertEqual(resource["provider"], {"@id": self.SITE + "/#org"})
                 self.assertEqual(resource["author"], {"@id": self.SITE + "/#instructor"})
                 self.assertTrue(resource["teaches"].startswith("شرح "))
-                self.assertRegex(resource["dateModified"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$")
-                self.assertRegex(resource["datePublished"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$")
+                # التواريخ على الصفحة لا على المورد، فلا تتكرر في عقدتين.
+                self.assertNotIn("datePublished", resource)
+                self.assertNotIn("dateModified", resource)
                 course = self._by_type(graph, "Course")
                 self.assertEqual(len(course), 1)
                 self.assertEqual(course[0]["@id"], self.COURSE_ID)

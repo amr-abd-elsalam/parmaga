@@ -30,7 +30,7 @@ EXPECTED = {
              "Person", "Course"},
     "chapter": {"CollectionPage", "BreadcrumbList", "WebSite", "EducationalOrganization",
                 "Person", "Course", "Syllabus"},
-    "lesson": {"Article", "LearningResource", "BreadcrumbList", "WebPage", "Course",
+    "lesson": {"LearningResource", "BreadcrumbList", "WebPage", "Course",
                "WebSite", "EducationalOrganization", "Person", "Syllabus"},
     "terms": {"WebPage", "BreadcrumbList", "WebSite", "EducationalOrganization", "Person"},
 }
@@ -151,7 +151,13 @@ def check_page(root, rel, known_urls, canonical=None):
                 problems.append("%s: Course stub %s differs from the canonical node"
                                 % (url, field))
 
-    lessons = [node for node in graph if "Article" in types_of(node)]
+    # وصف المقرر يُحسب من عدد ما نُشر؛ فحارسٌ يقرأه من الملف يقارنه بالحساب.
+    computed = publish_lesson.course_description()
+    for node in graph:
+        if node.get("@type") == "Course" and node.get("description") != computed:
+            problems.append("%s: Course description is not the computed one" % url)
+
+    lessons = [node for node in graph if "LearningResource" in types_of(node)]
     for node in lessons:
         if isinstance(node.get("isPartOf"), dict):
             problems.append("%s: lesson isPartOf must list its unit and the course" % url)

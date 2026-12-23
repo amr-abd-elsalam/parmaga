@@ -230,6 +230,82 @@ _STATIC_SCHEMA_ROUTES = {"index.html": "/", "terms/index.html": "/terms/"}
 _LD_BLOCK = re.compile(r'<script type="application/ld\+json">.*?</script>', re.S)
 
 
+def course_counts():
+    """(وحدات الترم الأول, دروسه, وحدات الترم الثاني, دروسه) من الإعدادات نفسها."""
+    units = {"term-1": set(), "term-2": set()}
+    lessons = {"term-1": 0, "term-2": 0}
+    for path in glob.glob(os.path.join(TOOLS_DIR, "publish_configs", "**", "*.json"),
+                          recursive=True):
+        config = load_config(path)
+        term = config["term"]
+        if term in units:
+            units[term].add(config["chapter"])
+            lessons[term] += 1
+    # وحدات الترم الثاني لا إعدادات لها بعد، فعددها من منهج المقرر نفسه:
+    # كل الوحدات في syllabusSections ناقص ما نُشر منها في الترم الأول.
+    with open(SCHEMA_BLOCKS_PATH, encoding="utf-8") as handle:
+        blocks = json.load(handle)
+    total = 0
+    for entries in blocks.values():
+        for block in entries:
+            for node in block.get("@graph", []):
+                if node.get("@type") == "Course" and node.get("syllabusSections"):
+                    total = max(total, len(node["syllabusSections"]))
+    term2_units = max(total - len(units["term-1"]), 0)
+    return (len(units["term-1"]), lessons["term-1"], term2_units, lessons["term-2"])
+
+
+def course_description():
+    """وصف المقرر من عدد ما نُشر فعلًا.
+
+    الجملة القديمة كانت تقول إن الترم الثاني «لم يُنشر بعد»، وهي تصير كذبًا في
+    أول يوم يُنشر فيه درس منه، وتُكرَّر على كل صفحة. فتُحسب من الإعدادات:
+    ما دام عدده صفرًا قيلت الجملة، وأول ما يصير عددًا قيل العدد.
+    """
+    units_1, lessons_1, units_2, lessons_2 = course_counts()
+    text = ("منهج البرمجة والذكاء الاصطناعي للصف الثاني الثانوي في نظام البكالوريا "
+            "المصرية، سبع وحدات موزعة على ترمين: الترم الأول %s و%s"
+            % (_ar_count(units_1, "وحدة", "وحدتان", "وحدات"),
+               _ar_count(lessons_1, "درس", "درسان", "دروس")))
+    if lessons_2 == 0:
+        return text + "، والترم الثاني %s لم تُنشر بعد." % _ar_count(
+            units_2, "وحدة", "وحدتان", "وحدات")
+    return text + "، والترم الثاني %s و%s." % (
+        _ar_count(units_2, "وحدة", "وحدتان", "وحدات"),
+        _ar_count(lessons_2, "درس", "درسان", "دروس"))
+
+
+def _ar_count(n, one, two, many):
+    """العدد ومعدوده بالعربية: 1 وحدة، 2 وحدتان، 3 وحدات، 14 درسًا."""
+    if n == 1:
+        return "%d %s" % (n, one)
+    if n == 2:
+        return two
+    if n <= 10:
+        return "%d %s" % (n, many)
+    return "%d %sًا" % (n, one)
+
+
+def sync_course_description():
+    """وصف المقرر في كل عقدة Course يُكتب من الحساب، فلا يبقى رقم مكتوب بيد."""
+    text = course_description()
+    path = SCHEMA_BLOCKS_PATH
+    with open(path, encoding="utf-8") as handle:
+        blocks = json.load(handle)
+    changed = 0
+    for url, entries in blocks.items():
+        for block in entries:
+            for node in block.get("@graph", []):
+                if node.get("@type") == "Course" and node.get("description") != text:
+                    node["description"] = text
+                    changed += 1
+    if changed:
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(blocks, handle, ensure_ascii=False, indent=1)
+            handle.write("\n")
+    return changed
+
+
 def sync_static_schema():
     """كتلة JSON-LD في الصفحات المكتوبة بيد تُولَّد من الملف، لا تُنسخ بيد.
 
@@ -1401,6 +1477,10 @@ def build_hub_pages():
 
 
 def cmd_hubs(in_place=False, output_dir=None, force=False):
+    # وصف المقرر يُحسب قبل بناء الصفحات، فلا يُبنى منه نصٌّ قديم.
+    synced = sync_course_description()
+    if synced:
+        print("hubs: course description recomputed in %d nodes" % synced)
     pages = build_hub_pages()
     for path, html in pages:
         rel = path.strip("/") + "/index.html"
