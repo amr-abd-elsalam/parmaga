@@ -121,6 +121,8 @@ CSS_LINK_RE = re.compile(r'href="/assets/css/parmaga\.css(?:\?v=[0-9a-f]+)?"')
 # تغيير JavaScript وحده لا يراه الزائر. فتُختم بصمته كما تُختم الورقة، من
 # الملف نفسه وفي مسار الختم الواحد، لا بخطوة يدوية ثانية.
 SCRIPT_LINK_RE = re.compile(r'src="/assets/js/pwa-install\.js(?:\?v=[0-9a-f]+)?"')
+# كل سكربت في الصفحة، لا سكربت التثبيت وحده: العارض يتغيّر كثيرًا ويُخدَم بأربع ساعات.
+JS_SRC_RE = re.compile(r'src="(/assets/js/([A-Za-z0-9_.-]+\.js))(?:\?v=[0-9a-f]+)?"')
 
 # سنة الحقوق في التذييل تُطبع من الثابت الواحد ACADEMIC_YEAR، لا من رقم مكتوب
 # في أربعة مواضع. والنمط يمسك أي سنة رباعية قبل «©» داخل تذييل الموقع، فتصحيح
@@ -140,9 +142,9 @@ def css_version():
     return hashlib.sha256(path.read_bytes()).hexdigest()[:8] if path.is_file() else ""
 
 
-def script_version():
-    """بصمة سكربت التثبيت: نفس مبدأ الورقة، من الملف المخدوم نفسه."""
-    path = Path(REPO_ROOT) / "assets" / "js" / "pwa-install.js"
+def script_version(name="pwa-install.js"):
+    """بصمة سكربت من الملف المخدوم نفسه: نفس مبدأ الورقة."""
+    path = Path(REPO_ROOT) / "assets" / "js" / name
     return hashlib.sha256(path.read_bytes()).hexdigest()[:8] if path.is_file() else ""
 
 
@@ -153,9 +155,19 @@ def stamp_css_version(html, version=None):
 
 
 def stamp_script_version(html, version=None):
-    """يضع بصمة سكربت التثبيت في وسمه، فلا تُخدَم نسخة قديمة بعد تعديله."""
-    version = version or script_version()
-    return SCRIPT_LINK_RE.sub('src="/assets/js/pwa-install.js?v=%s"' % version, html)
+    """بصمة لكل سكربت في وسوم الصفحة، فلا تُخدَم نسخة قديمة بعد تعديله.
+
+    `version` يخصّ سكربت التثبيت وحده، ويبقى لبقية السكربتات بصمتها من ملفها."""
+    pinned = version or script_version()
+
+    def replace(match):
+        path, name = match.group(1), match.group(2)
+        stamp = pinned if name == "pwa-install.js" else script_version(name)
+        if not stamp:
+            return 'src="%s"' % path
+        return 'src="%s?v=%s"' % (path, stamp)
+
+    return JS_SRC_RE.sub(replace, html)
 
 
 def audio_version(config):
