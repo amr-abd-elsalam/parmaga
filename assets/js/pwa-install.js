@@ -36,8 +36,7 @@
   var LABEL_BANNER = 'Parmaga على شاشتك الرئيسية';
   var LABEL_ACTION_PROMPT = 'Install app';
   var LABEL_ACTION_IOS = 'طريقة الإضافة';
-  var LABEL_CTA_PROMPT = 'ثبّت التطبيق';
-  var LABEL_CTA_IOS = 'أضفها من زر المشاركة إلى الشاشة الرئيسية';
+  var LABEL_CTA = 'أضف إلى الشاشة الرئيسية';
   var LABEL_DISMISS = 'ليس الآن';
   var LABEL_TITLE = 'إضافة Parmaga إلى الشاشة الرئيسية';
   var LABEL_CLOSE = 'إغلاق';
@@ -348,22 +347,18 @@
 
   /* ADR-0020 ملحق 1: زر حقيقي بفئة الموقع الثانوية action-link وفئة pg-install-cta،
      يُدرج بعد رابط واتساب في الحاضن نفسه. لا نقل للرابط ولا تعديل ولا حاضن جديد،
-     ولا لون محلي ولا موضع مطلق: الشكل من المكوّن العام. */
+     ولا لون محلي ولا موضع مطلق: الشكل من المكوّن العام. والنصّ واحد على المنصتين
+     لأنه صحيح عليهما، والميكانيزم في الإجراء نفسه: خطوات Safari في نافذة iOS،
+     والمطالبة الأصلية في Chromium، فلا يوحي الزر بتثبيت برمجي على iOS (E5). */
   function buildCta() {
     var node = document.createElement('button');
     node.type = 'button';
     node.id = CTA_ID;
     node.className = 'action-link pg-install-cta';
     node.hidden = true;
-    node.appendChild(document.createTextNode(ctaLabel()));
+    node.appendChild(document.createTextNode(LABEL_CTA));
     node.addEventListener('click', onCtaClick);
     return node;
-  }
-
-  /* النص يقول ما يفعله الزر على منصة الزائر: تثبيت مباشر في مسار Chromium،
-     وخطوات المشاركة في مسار iOS. ولا نصّ يوحي بتثبيت برمجي على iOS (E5). */
-  function ctaLabel() {
-    return mode === 'ios' ? LABEL_CTA_IOS : LABEL_CTA_PROMPT;
   }
 
   function ensureCta() {
@@ -430,7 +425,7 @@
     if (!ensureCta()) {
       return;
     }
-    cta.textContent = ctaLabel();
+    cta.textContent = LABEL_CTA;
     cta.hidden = false;
   }
 

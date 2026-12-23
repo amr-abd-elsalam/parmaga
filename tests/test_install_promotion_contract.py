@@ -242,16 +242,19 @@ class TestScriptContract(unittest.TestCase):
         self.assertNotIn("createElement('div')", body)
         self.assertIn("node.className = 'action-link pg-install-cta';", self.js)
 
-    def test_cta_label_names_the_action_on_the_visitors_platform(self):
-        """النص يقول ما يفعله الزر: تثبيت في Chromium، وخطوات المشاركة في iOS."""
-        self.assertIn("var LABEL_CTA_PROMPT = 'ثبّت التطبيق';", self.js)
+    def test_cta_has_one_short_label_and_the_mechanism_lives_in_the_action(self):
+        """نصّ واحد قصير على المنصتين، والميكانيزم في النافذة أو في المطالبة الأصلية."""
+        self.assertIn("var LABEL_CTA = 'أضف إلى الشاشة الرئيسية';", self.js)
+        self.assertEqual(self.js.count("var LABEL_CTA"), 1)
+        for long_label in ('ثبّت التطبيق',
+                           'أضفها من زر المشاركة إلى الشاشة الرئيسية'):
+            self.assertNotIn(long_label, self.js, long_label)
         self.assertIn(
-            "var LABEL_CTA_IOS = 'أضفها من زر المشاركة إلى الشاشة الرئيسية';",
-            self.js)
-        body = function_body(self.js, 'ctaLabel')
-        self.assertIn("mode === 'ios' ? LABEL_CTA_IOS : LABEL_CTA_PROMPT", body)
+            'cta.textContent = LABEL_CTA;', function_body(self.js, 'revealCta'))
         self.assertIn(
-            'cta.textContent = ctaLabel();', function_body(self.js, 'revealCta'))
+            'document.createTextNode(LABEL_CTA)', function_body(self.js, 'buildCta'))
+        self.assertIn('var STEPS = [', self.js)
+        self.assertIn('اضغط زر المشاركة في Safari.', self.js)
 
     def test_ios_dialog_creates_its_root_on_demand(self):
         """زر iOS يفتح النافذة من أول ضغطة، لا بعد أن ينشئها الشريط بعد 30 ثانية."""
@@ -354,8 +357,7 @@ class TestScriptContract(unittest.TestCase):
 
     def test_approved_texts_and_language_tagging(self):
         for text in ('Parmaga على شاشتك الرئيسية', 'Install app',
-                     'طريقة الإضافة', 'ثبّت التطبيق',
-                     'أضفها من زر المشاركة إلى الشاشة الرئيسية',
+                     'طريقة الإضافة', 'أضف إلى الشاشة الرئيسية',
                      'ليس الآن', 'إضافة Parmaga إلى الشاشة الرئيسية',
                      'إغلاق', 'اضغط زر المشاركة في Safari.',
                      'ترويج تثبيت التطبيق'):
