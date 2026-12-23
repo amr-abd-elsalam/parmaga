@@ -969,6 +969,18 @@ summary:focus-visible {
   color: var(--pg-slate-600);
 }
 
+/* مسار الدرس تحت وصفه: مقياس الصفحة نفسه، ولون النص الثانوي، فيُقرأ مسارًا
+   لا عنوانًا. لا يدخل مخطط العناوين لأنه ليس عنوانًا. */
+.lesson-trail {
+  margin: var(--pg-space-2) var(--pg-space-0) var(--pg-space-0);
+  color: var(--pg-slate-600);
+}
+
+.lesson-trail a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
 .skip-link {
   position: absolute;
   inset-inline-start: -9999px;
