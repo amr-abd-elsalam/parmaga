@@ -236,8 +236,8 @@ class ToolInventoryTests(unittest.TestCase):
     added to this recorded set in the same pull request."""
 
     RECORDED = ["annotate_svg_title.py", "browser_baseline.py", "build_sitemap.py",
-                "fix_bidi_numbers.py", "indexnow.py", "normalize_rtl_svg.py",
-                "publish_lesson.py", "verify_lesson.py"]
+                "check_schema.py", "fix_bidi_numbers.py", "indexnow.py",
+                "normalize_rtl_svg.py", "publish_lesson.py", "verify_lesson.py"]
 
     def test_tools_python_files_are_the_recorded_set(self):
         base = os.path.join(REPO_ROOT, "tools")
@@ -629,24 +629,25 @@ class SeoTitlesTests(unittest.TestCase):
         self.assertNotIn("\u0645\u0639 \u062a\u0633\u062c\u064a\u0644 \u0635\u0648\u062a\u064a", without)
 
 class StructuredDataTests(unittest.TestCase):
-    """JSON-LD: كتلة @graph واحدة على كل صفحة من 23، كلها تُحلَّل.
+    """JSON-LD: كتلة @graph واحدة على كل صفحة من 23، تُحلَّل وتُطابق مصدرها.
 
-    الكتل مصدرها `tools/schema_blocks.json`، والصفحات المخدومة تُقارن به، فلا
-    تدخل كتلة إلى صفحة بغير ما ورد في المواصفة، ولا تسقط كتلة بصمت.
+    الكتل مصدرها `tools/schema_blocks.json`، و`dateModified` يُحسب عند النشر من
+    تاريخ محتوى الصفحة لا من تاريخ التشغيل، فالمقارنة هنا مع ناتج
+    `publish_lesson.schema_for_path` لا مع الملف الخام.
 
-    تغيّر العقد مرتين بقرار: أُضيف فتات المسار إلى الدروس بعد أن كان ممنوعًا،
-    ثم أُعيدت صياغة الشكل بعد مراجعة خارجية ثبتت أن جوجل أزالت نتيجة «معلومات
-    المقرر» في سبتمبر 2025، وأن «قائمة المقررات» إنجليزية وتشترط ثلاثة مقررات،
-    فلم يبقَ لهذا الموقع من نتيجة غنية إلا فتات المسار. ولذلك لا `offers` ولا
-    `hasCourseInstance` ولا `hasPart`، والكيان الواحد يعرَّف مرة ويُشار إليه
-    بـ`@id`.
+    وتغيّر العقد مرات بقرار: أُضيف فتات المسار إلى الدروس بعد أن كان ممنوعًا،
+    ثم أُعيد الشكل بعد مراجعتين: لا `offers` ولا `hasCourseInstance` (نتيجة
+    «معلومات المقرر» أُزيلت من جوجل في سبتمبر 2025)، ولا `hasPart` ولا
+    `isAccessibleForFree` على المقرر (كانا يُنتجان «Paywalled Content»)،
+    والمنهج سبع وحدات في `syllabusSections`، والدرس `Article` و`LearningResource`
+    معًا، ورقمه في `isPartOf` إلى وحدته ومقرره.
     """
 
     COURSE_URL = "/courses/programming-ai-baccalaureate-2/"
     COURSE_ID = "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
     SITE = "https://parmaga.com"
     DEAD = ("offers", "hasCourseInstance", "courseMode", "hasPart", "aggregateRating",
-            "review", "aggregateRating")
+            "review")
 
     def _pages(self):
         root = pathlib.Path(REPO_ROOT)
@@ -669,18 +670,24 @@ class StructuredDataTests(unittest.TestCase):
         return block["@graph"]
 
     def _by_type(self, graph, wanted):
-        return [n for n in graph if n["@type"] == wanted]
+        out = []
+        for node in graph:
+            kind = node["@type"]
+            if (wanted in kind) if isinstance(kind, list) else (kind == wanted):
+                out.append(node)
+        return out
 
-    def test_every_page_parses_and_the_total_is_twenty_three(self):
-        expected = publish_lesson.schema_blocks()
+    def test_every_page_matches_the_published_blocks(self):
         pages = self._pages()
+        expected = publish_lesson.schema_blocks()
         self.assertEqual(sorted(pages), sorted(expected))
         total = 0
         for url, path in pages.items():
             with self.subTest(url=url):
-                raw = self._blocks(path)
-                parsed = [json.loads(item.replace("<\\/", "</")) for item in raw]
-                self.assertEqual(parsed, expected[url])
+                published = re.findall(r'<script type="application/ld\+json">(.*?)</script>',
+                                       publish_lesson.schema_for_path(url), flags=re.S)
+                parsed = [json.loads(item.replace("<\\/", "</")) for item in self._blocks(path)]
+                self.assertEqual(parsed, [json.loads(item.replace("<\\/", "</")) for item in published])
                 total += len(parsed)
         self.assertEqual(total, 23)
 
@@ -699,33 +706,31 @@ class StructuredDataTests(unittest.TestCase):
                 self.assertEqual(page["url"], self.SITE + url)
                 self.assertEqual(page["inLanguage"], "ar")
                 self.assertEqual(page["isPartOf"], {"@id": self.SITE + "/#website"})
+                self.assertRegex(page["dateModified"], r"^\d{4}-\d{2}-\d{2}$")
 
-    def test_the_organisation_carries_the_logo_and_only_confirmed_profiles(self):
+    def test_profiles_belong_to_the_person_and_the_brand_carries_none(self):
+        """صفحة فيسبوك صفحته التعليمية الشخصية، والقناة باسمه؛ ولا شيء للمؤسسة.
+
+        `youtube.com/@parmaga` قناة أخرى، فيديو واحد عمره 17 سنة، ليست له،
+        فلا تُضاف. وغياب `sameAs` عن المؤسسة أصدق من إحالة غير متحقَّق منها.
+        """
         for url, path in self._pages().items():
             with self.subTest(url=url):
-                org = self._by_type(self._graph(path), "EducationalOrganization")[0]
+                graph = self._graph(path)
+                org = self._by_type(graph, "EducationalOrganization")[0]
+                person = self._by_type(graph, "Person")[0]
+                self.assertNotIn("sameAs", org)
                 self.assertEqual(org["logo"]["url"], self.SITE + "/assets/images/fav192.png")
-                self.assertEqual(org["logo"]["width"], 192)
-                self.assertEqual(org["sameAs"], ["https://www.facebook.com/parmaga",
-                                                 "https://www.youtube.com/@parmagaa"])
-                # رقم المالك اختاره بنفسه في 2026-12-23، وهو على الرئيسة وحدها:
-                # تكرار عنصر «Local businesses» بملاحظة غير حرجة على 23 صفحة ضجيج
-                # بلا مقابل. وأرقام المراكز السبعة ليست أرقام الموقع.
+                self.assertEqual(person["sameAs"], ["https://www.facebook.com/parmaga",
+                                                    "https://www.youtube.com/@parmagaa"])
+                # القناة الأخرى @parmaga ليست له؛ ولا تُضاف إلى أي عقدة.
+                for node in graph:
+                    for profile in node.get("sameAs", []):
+                        self.assertFalse(profile.rstrip("/").endswith("@parmaga"))
                 if url == "/":
                     self.assertEqual(org["telephone"], "+201556450850")
                 else:
                     self.assertNotIn("telephone", org)
-
-    def test_the_course_does_not_claim_to_be_paywalled(self):
-        """`isAccessibleForFree` على المقرر وحدها تُنتج «Paywalled Content» في فحص جوجل.
-
-        قيس في 2026-12-23 على تبويب Code: بلا `hasPart` وبلا `offers`، وبقاء
-        `isAccessibleForFree: true` وحده أعاد العنصر. والموقع مجاني كله، فالوصف
-        الصحيح هو ألّا يُوصف بشيء، لا أن يُوصف بضدّه.
-        """
-        graph = self._graph(self._pages()[self.COURSE_URL])
-        course = self._by_type(graph, "Course")[0]
-        self.assertNotIn("isAccessibleForFree", course)
 
     def test_no_dead_course_info_properties_anywhere(self):
         for url, blocks in publish_lesson.schema_blocks().items():
@@ -734,7 +739,7 @@ class StructuredDataTests(unittest.TestCase):
                 for field in self.DEAD:
                     self.assertNotIn('"%s"' % field, body)
 
-    def test_lesson_pages_carry_their_breadcrumb_and_reference_the_course_by_id(self):
+    def test_lesson_pages_carry_breadcrumb_article_and_both_parents(self):
         for url, path in self._pages().items():
             if "/lesson-" not in url:
                 continue
@@ -748,11 +753,27 @@ class StructuredDataTests(unittest.TestCase):
                 resource = self._by_type(graph, "LearningResource")
                 self.assertEqual(len(resource), 1)
                 resource = resource[0]
-                self.assertEqual(resource["isPartOf"], {"@id": self.COURSE_ID})
+                self.assertEqual(resource["@type"], ["Article", "LearningResource"])
+                unit = url.rsplit("/lesson-", 1)[0] + "/"
+                # الوحدة تُعرَّف في السطر نفسه بمعرّفها واسمها ورابطها، فلا إحالة
+                # معلّقة إلى عقدة لا وجود لها في هذه الصفحة.
+                self.assertEqual(len(resource["isPartOf"]), 2)
+                parent_unit, parent_course = resource["isPartOf"]
+                self.assertEqual(parent_unit["@id"], self.SITE + unit + "#webpage")
+                self.assertEqual(parent_unit["@type"], "CollectionPage")
+                self.assertEqual(parent_unit["url"], self.SITE + unit)
+                self.assertTrue(parent_unit["name"])
+                self.assertEqual(parent_course, {"@id": self.COURSE_ID})
                 self.assertEqual(resource["provider"], {"@id": self.SITE + "/#org"})
                 self.assertEqual(resource["author"], {"@id": self.SITE + "/#instructor"})
+                self.assertTrue(resource["teaches"].startswith("شرح "))
+                self.assertRegex(resource["dateModified"], r"^\d{4}-\d{2}-\d{2}$")
+                course = self._by_type(graph, "Course")
+                self.assertEqual(len(course), 1)
+                self.assertEqual(course[0]["@id"], self.COURSE_ID)
+                for field in ("name", "description", "url", "provider"):
+                    self.assertIn(field, course[0])
                 page = [n for n in graph if n["@type"] in ("WebPage", "CollectionPage")][0]
-                self.assertEqual(page["breadcrumb"], {"@id": self.SITE + url + "#breadcrumb"})
                 self.assertEqual(page["mainEntity"], {"@id": resource["@id"]})
 
     def test_the_course_page_defines_the_entity_lessons_point_at(self):
@@ -762,24 +783,46 @@ class StructuredDataTests(unittest.TestCase):
         course = course[0]
         self.assertEqual(course["@id"], self.COURSE_ID)
         for field in ("name", "description", "url", "inLanguage", "educationalLevel",
-                      "provider", "author", "instructor"):
+                      "provider", "author", "instructor", "syllabusSections"):
             with self.subTest(field=field):
                 self.assertIn(field, course)
-        self.assertEqual(course["provider"], {"@id": self.SITE + "/#org"})
-        self.assertEqual(course["author"], {"@id": self.SITE + "/#instructor"})
+        self.assertNotIn("isAccessibleForFree", course)
+        sections = course["syllabusSections"]
+        self.assertEqual(len(sections), 7)
+        self.assertEqual([s["@type"] for s in sections], ["Syllabus"] * 7)
+        published = [s for s in sections if "url" in s]
+        self.assertEqual(len(published), 4)
+        for section in published:
+            self.assertTrue(section["url"].startswith(self.SITE + self.COURSE_URL))
         crumbs = self._by_type(graph, "BreadcrumbList")[0]["itemListElement"]
         self.assertEqual([c["name"] for c in crumbs], ["الرئيسية", "المنهج"])
-        self.assertNotIn("item", crumbs[-1])
         page = [n for n in graph if n["@type"] in ("WebPage", "CollectionPage")][0]
         self.assertEqual(page["mainEntity"], {"@id": self.COURSE_ID})
 
-    def test_every_id_reference_resolves_inside_its_own_page(self):
-        """الدرس وحده يحمل إحالة معلّقة إلى `#course`، وهي المقصودة.
+    def test_each_unit_declares_its_lessons_in_order(self):
+        root = pathlib.Path(REPO_ROOT)
+        for path in sorted(root.glob("courses/**/chapter-*/index.html")):
+            url = "/" + str(path.relative_to(root)).replace("\\", "/")[:-len("index.html")]
+            with self.subTest(url=url):
+                page = [n for n in self._graph(path) if n["@type"] == "CollectionPage"][0]
+                listing = page["mainEntity"]
+                self.assertEqual(listing["@type"], "ItemList")
+                items = listing["itemListElement"]
+                self.assertEqual(listing["numberOfItems"], len(items))
+                self.assertEqual([i["position"] for i in items], list(range(1, len(items) + 1)))
+                for item in items:
+                    self.assertTrue(item["url"].startswith(self.SITE + url))
+                    self.assertTrue(item["name"])
 
-        جوجل يحلّ `@id` داخل المستند الذي يقرأه وحده، فإحالة الدرس أو الترم أو
-        الوحدة إلى المقرر لا تُبنى على تلك الصفحة. هذا ما يمنع بناء `Course`
-        ناقص فيها، وهو المقصود؛ وما عداه يجب أن يُحلّ في صفحته.
-        """
+    def test_the_schema_check_tool_finds_nothing(self):
+        sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
+        import check_schema
+        problems, pages = check_schema.check(REPO_ROOT)
+        self.assertEqual(pages, 23)
+        self.assertEqual(problems, [])
+
+    def test_every_id_reference_resolves_inside_its_own_page(self):
+        """لا إحالة معلّقة: المقرر معرَّف في صفحة الدرس كما في صفحته."""
         for url, path in self._pages().items():
             with self.subTest(url=url):
                 graph = self._graph(path)
@@ -797,11 +840,7 @@ class StructuredDataTests(unittest.TestCase):
                             walk(value)
 
                 walk(graph)
-                dangling = referenced - defined
-                points_at_the_course = ("/lesson-" in url or "/term-" in url
-                                        or "/chapter-" in url)
-                expected = {self.COURSE_ID} if points_at_the_course else set()
-                self.assertEqual(dangling, expected)
+                self.assertEqual(referenced - defined, set())
 
 
 class CacheBusterTests(unittest.TestCase):
