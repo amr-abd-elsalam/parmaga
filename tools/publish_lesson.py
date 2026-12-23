@@ -247,68 +247,13 @@ def schema_blocks():
         return json.load(handle)
 
 
-def schema_date_modified(path):
-    """تاريخ آخر تغيير حقيقي في محتوى الصفحة، لـ`dateModified` لا تاريخ التشغيل.
-
-    القاعدة هي قاعدة `build_sitemap.content_change_date` نفسها: صفحة لم يتغيّر
-    محتواها لا تأخذ تاريخًا جديدًا، وإلا صار `dateModified` ختمًا يوميًّا بلا معنى.
-    """
-    import build_sitemap
-
-    rel = "index.html" if path == "/" else path.strip("/") + "/index.html"
-    today = datetime.date.today().isoformat()
-    date, _note = build_sitemap.content_change_date(HISTORY_ROOT, rel, today)
-    return date
-
-
-def schema_date_published(path):
-    """تاريخ أول التزام أنشأ الصفحة، لـ`datePublished`؛ حقيقة عن الصفحة لا ختم.
-
-    `git log --diff-filter=A` يعطي الالتزام الذي أضاف الملف. وإن لم يوجد تاريخ
-    (نسخة بلا تاريخ، أو ملف جديد في الشجرة) يُعاد None فلا تُكتب خاصية كاذبة.
-    """
-    rel = "index.html" if path == "/" else path.strip("/") + "/index.html"
-    try:
-        out = subprocess.run(
-            ["git", "log", "--diff-filter=A", "--follow", "--format=%ad", "--date=short",
-             "--", rel],
-            cwd=HISTORY_ROOT, capture_output=True, text=True, timeout=30, check=False)
-    except (OSError, subprocess.SubprocessError):
-        return None
-    if out.returncode != 0:
-        return None
-    dates = [line.strip() for line in out.stdout.splitlines() if line.strip()]
-    return dates[-1] if dates else None
-
-
-DATE_MODIFIED_TYPES = ("WebPage", "CollectionPage")
-
-
-def schema_with_dates(blocks, path):
-    """الكتل كما تُنشر: `dateModified` على الصفحة وعلى مورد الدرس، من تاريخ الصفحة."""
-    date = schema_date_modified(path)
-    published = schema_date_published(path)
-    stamped = []
-    for block in blocks:
-        block = json.loads(json.dumps(block))
-        for node in block.get("@graph", []):
-            kind = node.get("@type")
-            kinds = kind if isinstance(kind, list) else [kind]
-            if any(item in DATE_MODIFIED_TYPES for item in kinds) or "Article" in kinds:
-                node["dateModified"] = date
-                if published and published <= date:
-                    node["datePublished"] = published
-        stamped.append(block)
-    return stamped
-
-
 def schema_for_path(path):
     """وسوم <script type="application/ld+json"> لمسار واحد، أو فراغ."""
     blocks = schema_blocks().get(path)
     if not blocks:
         return ""
     tags = []
-    for block in schema_with_dates(blocks, path):
+    for block in blocks:
         payload = json.dumps(block, ensure_ascii=False, indent=1)
         # </script> داخل البيانات ينهي الوسم مبكرًا؛ لا يقع اليوم، ويُحرس.
         payload = payload.replace("</", "<\\/")
