@@ -745,11 +745,9 @@ class StructuredDataTests(unittest.TestCase):
                 continue
             with self.subTest(url=url):
                 graph = self._graph(path)
-                crumbs = self._by_type(graph, "BreadcrumbList")
-                self.assertEqual(len(crumbs), 1)
-                items = crumbs[0]["itemListElement"]
-                self.assertEqual([c["position"] for c in items], [1, 2, 3, 4, 5])
-                self.assertEqual(items[1]["item"], self.SITE + self.COURSE_URL)
+                # صاحب الموقع حسم: المسار ظاهر في الشريط العلوي، فلا فتات في
+                # الوسم على الدروس؛ والفتات حيث يُعرض أثر المسار فعلًا.
+                self.assertEqual(self._by_type(graph, "BreadcrumbList"), [])
                 resource = self._by_type(graph, "LearningResource")
                 self.assertEqual(len(resource), 1)
                 resource = resource[0]
@@ -824,6 +822,19 @@ class StructuredDataTests(unittest.TestCase):
                 for item in items:
                     self.assertTrue(item["url"].startswith(self.SITE + url))
                     self.assertTrue(item["name"])
+
+    def test_the_terms_page_carries_the_trail_it_shows(self):
+        """صفحة الشروط تعرض «الرئيسية ‹ حقوق النشر وشروط الاستخدام»، فتحمله وسمًا."""
+        graph = self._graph(self._pages()["/terms/"])
+        crumbs = self._by_type(graph, "BreadcrumbList")
+        self.assertEqual(len(crumbs), 1)
+        items = crumbs[0]["itemListElement"]
+        self.assertEqual([(c["position"], c["name"]) for c in items],
+                         [(1, "الرئيسية"), (2, "حقوق النشر وشروط الاستخدام")])
+        self.assertEqual(items[0]["item"], self.SITE + "/")
+        self.assertNotIn("item", items[1])
+        page = [n for n in graph if n["@type"] in ("WebPage", "CollectionPage")][0]
+        self.assertEqual(page["breadcrumb"], {"@id": self.SITE + "/terms/#breadcrumb"})
 
     def test_the_schema_check_tool_finds_nothing(self):
         sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
