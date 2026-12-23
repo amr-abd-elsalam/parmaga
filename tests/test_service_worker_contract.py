@@ -64,23 +64,59 @@ class ServiceWorkerContract(unittest.TestCase):
                 path += 'index.html'
             self.assertTrue((ROOT / path.lstrip('/')).is_file(), 'مسار مفقود: %s' % url)
 
-    def test_cache_name_is_derived_from_build(self):
-        self.assertIn("var CACHE = 'parmaga-' + BUILD;", sw_text())
+    def test_shell_cache_is_versioned_and_content_cache_is_not(self):
+        text = sw_text()
+        self.assertIn("var SHELL_CACHE = 'parmaga-shell-' + BUILD;", text,
+                      'كاش القشرة يجب أن يحمل بصمة البناء')
+        self.assertIn("var CONTENT_CACHE = 'parmaga-content-v1';", text,
+                      'كاش المحتوى يجب ألا يحمل بصمة البناء، وإلا محا النشر كل درس منزَّل')
+        activate = text.split("self.addEventListener('activate'")[1].split('});')[0]
+        self.assertIn('key === CONTENT_CACHE', activate,
+                      'activate لا يستثني كاش المحتوى من الحذف')
+        self.assertIn("key.indexOf('parmaga-shell-') === 0", activate,
+                      'activate لا يحذف قشرة البناء السابق')
+        self.assertIn('/^parmaga-[0-9a-f]{8}$/', activate,
+                      'activate لا يحذف كاشات النظام القديم المدمجة مرة واحدة')
 
     def test_audio_cap_is_declared_and_enforced(self):
         text = sw_text()
         self.assertIn('var AUDIO_CAP = 60 * 1024 * 1024;', text)
-        self.assertIn('enforceCap', text)
-        self.assertIn("key.indexOf('parmaga-') === 0 && key !== CACHE", text,
-                      'الكاشات القديمة لا تُمسح في activate')
+        self.assertIn('async function evict(', text, 'لا قصّ عند السقف')
+        self.assertIn('await sweep(index, keep)', text,
+                      'لا كنس لما نزل في منتصف الطريق')
+        self.assertIn('await writeIndex(index);', text,
+                      'الفهرس لا يُكتب مع كل ملف، فانقطاع منتصف الطريق يضيّع الحساب')
+        self.assertIn('function withIndex(', text,
+                      'لا قفل على الفهرس، فتبويبان يتشابكان')
 
-    def test_navigation_is_network_first(self):
+    def test_narration_index_and_timelines_are_prefetched_and_cached(self):
+        reg = REGISTER.read_bytes().decode('utf-8')
+        for name in ('manifest.json', 'timeline-ar.json', 'timeline-en.json'):
+            self.assertIn("add(base + '%s'" % name, reg,
+                          'فهرس السرد أو خط الزمن ليس في قائمة التخزين: الدرس صامت بلا اتصال')
+        self.assertIn('|json)', sw_text(),
+                      'صيغة json ليست في STATIC_RE، فطلبها وقت التشغيل لا يُخدَم من الكاش')
+
+    def test_range_requests_are_answered_206_from_cache(self):
+        text = sw_text()
+        self.assertIn('async function rangedFromCached(', text)
+        self.assertIn('status: 206', text, 'لا ردّ 206 على Range، فالقفز داخل المقطع يعيد من أوله')
+        self.assertIn("headers.set('content-range'", text)
+        self.assertIn('status: 416', text, 'لا ردّ 416 على مدى غير قابل للتحقيق')
+        self.assertIn("if (response && response.status === 200)", text,
+                      'الردّ 206 من الشبكة قد يُخزَّن، فيصير الملف ناقصًا في الكاش')
+        self.assertIn('function withAcceptRanges(', text,
+                      'المخزَّن بلا Accept-Ranges، فلا قفز أصلًا')
+
+    def test_navigation_is_network_first_with_a_timeout(self):
         text = sw_text()
         self.assertIn("request.mode === 'navigate'", text)
         self.assertIn('respondWith(networkFirst(request))', text)
+        self.assertIn('var NAV_TIMEOUT_MS = 3000;', text,
+                      'بلا مهلة، شبكة تقبل ولا تجيب تُجلس الطالب أمام صفحة فارغة')
         body = text.split('async function networkFirst')[1].split('async function cacheFirst')[0]
-        self.assertLess(body.index('await fetch(request)'), body.index('cache.match'),
-                        'الشبكة يجب أن تُطلب قبل الكاش في التنقل')
+        self.assertIn('Promise.race', body)
+        self.assertIn('timeoutAfter(NAV_TIMEOUT_MS)', body)
 
     def test_new_worker_takes_over_immediately(self):
         text = sw_text()
