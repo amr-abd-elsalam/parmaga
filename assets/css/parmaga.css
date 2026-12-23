@@ -2065,6 +2065,9 @@ body:not(.page-lesson) .site-footer {
     color: var(--pg-navy-700);
     box-shadow: 0 0 0 1.5px var(--pg-navy-900), var(--pg-shadow-paper);
   }
+  /* hidden لا يكفي: display:flex أدناه يغلب قاعدة المتصفح للسمة. */
+  .pg-lesson-board-tab[hidden] { display: none !important; }
+
   /* التبويب يقول شيئين: ما في اليد (دائرة الحبر الحالي) وأنه يُفتح (سهم). */
   .pg-lesson-board-tab {
     display: flex;
