@@ -566,6 +566,13 @@ class TestStyles(unittest.TestCase):
             self.section.find(wide_query), self.section.find(wide)
         )
 
+    def test_cta_keeps_site_spacing_from_both_neighbours(self):
+        """مسافة من الرمز نفسه في الوضعين: 12px أفقًا، و12px رأسًا حين يلتف."""
+        cta = css_rule(self.section, '.pg-install-cta {')
+        self.assertIn('margin-inline-start: var(--pg-space-3);', cta)
+        self.assertIn('margin-block-start: var(--pg-space-3);', cta)
+        self.assertIsNone(re.search(r'\d+px', cta), cta)
+
     def test_cta_is_in_flow_and_the_hero_host_rule_is_gone(self):
         """لا خانة محجوزة ولا موضع مطلق: CTA في التدفق بعد رابط واتساب (ملحق 1)."""
         self.assertNotIn('.hero > div:first-child', self.css)
