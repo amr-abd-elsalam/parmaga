@@ -53,7 +53,7 @@
       open.click();
       await wait(200);
       var s = state();
-      check(!!s.tools && s.buttons === 8, 'the panel holds seven tools and the close',
+      check(!!s.tools && s.buttons === 9, 'the panel holds seven tools, hide and close',
             'buttons=' + s.buttons);
       check(s.role === 'group' && s.label === 'أدوات البورد',
             'the rail is a named group',
@@ -78,6 +78,18 @@
       check(s.toolsShown && !s.tabShown && s.expanded === 'true',
             'tapping the tab brings the rail back',
             'tools=' + s.toolsShown + ' tab=' + s.tabShown);
+
+      var hideBtn = s.tools.querySelector('.pg-lesson-board-hide');
+      check(!!hideBtn && hideBtn.getAttribute('aria-label') === 'إخفاء أدوات البورد',
+            'the manual hide button exists and is named');
+      hideBtn.click();
+      await wait(300);
+      s = state();
+      check(!s.toolsShown && s.tabShown, 'the hide button collapses the rail',
+            'tools=' + s.toolsShown + ' tab=' + s.tabShown);
+      s.tab.click();
+      await wait(300);
+      s = state();
 
       var tool = s.tools.querySelectorAll('button')[1];
       tool.click();

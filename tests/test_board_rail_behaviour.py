@@ -86,7 +86,9 @@ class TestBoardRailInBrowser(unittest.TestCase):
     def test_the_focus_contract_is_among_the_passes(self):
         text = self.result_text()
         self.assertIn("PASS: the rail is a named group", text)
-        self.assertIn("PASS: the panel holds seven tools and the close", text)
+        self.assertIn("PASS: the panel holds seven tools, hide and close", text)
+        self.assertIn("PASS: the manual hide button exists and is named", text)
+        self.assertIn("PASS: the hide button collapses the rail", text)
         self.assertIn("PASS: the idle timer collapses the rail to the edge tab", text)
         self.assertIn("PASS: the tab is a 24px strip on the edge", text)
         self.assertIn("PASS: tapping the tab brings the rail back", text)
