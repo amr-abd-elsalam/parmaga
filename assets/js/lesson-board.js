@@ -101,6 +101,13 @@
     redoButton.disabled = redoStack.length === 0;
     clearButton.disabled = undoStack.length === 0;
   }
+  /* القلم المطوي يحمل لون الحبر الذي في اليد: يُقرأ بلا فتح الأدوات، ويتبدّل
+     مع كل اختيار ولو كان البورد مخفيًّا. */
+  function syncTabInk() {
+    if (!railTab) { return; }
+    railTab.classList.toggle('pg-i-rd', selectedColor === redColor);
+    railTab.classList.toggle('pg-i-nv', selectedColor !== redColor);
+  }
   function setMode(mode, color) {
     activeMode = mode;
     if (mode === 'draw' && color) {
@@ -123,6 +130,7 @@
     mode === 'pan' ? 'true' : 'false'
     );
     currentToolName();
+    syncTabInk();
     if (mode === 'pan') {
     setStatus('وضع تمرير البورد رأسيًا مفعّل');
     } else if (mode === 'erase') {
@@ -881,6 +889,7 @@
     throw new Error('Ink tokens unavailable');
     }
     selectedColor = navyColor;
+    syncTabInk();
   }
   function bindEvents() {
     openButton.addEventListener('click', openBoard);
