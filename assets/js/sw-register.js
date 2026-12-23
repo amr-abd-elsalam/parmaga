@@ -88,7 +88,10 @@
 
   window.addEventListener('load', function () {
     if (off()) { return; }
-    navigator.serviceWorker.register(workerUrl(), { scope: '/' }).then(function () {
+    /* updateViaCache: 'none' — المتصفح لا يسأل كاش HTTP عن ملف العامل أبدًا.
+       والبصمة في العنوان تعالج ما لا يصلحه هذا الخيار: نسخة قديمة على حافة
+       Cloudflare. الاثنان معًا: الطلب يذهب إلى الشبكة، والعنوان جديد لكل نشر. */
+    navigator.serviceWorker.register(workerUrl(), { scope: '/', updateViaCache: 'none' }).then(function () {
       if (document.body && document.body.classList.contains('page-lesson')) {
         prefetchLessonAudio();
       }

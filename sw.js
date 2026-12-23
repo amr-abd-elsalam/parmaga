@@ -17,7 +17,7 @@
    ========================================================================== */
 'use strict';
 
-var BUILD = '73d3f64b';
+var BUILD = '43d8d08d';
 var PRECACHE = ["/",
   "/courses/programming-ai-baccalaureate-2/",
   "/courses/programming-ai-baccalaureate-2/term-1/",
@@ -27,7 +27,7 @@ var PRECACHE = ["/",
   "/assets/js/lesson-viewer.js?v=9c5c4a65",
   "/assets/js/pwa-install.js?v=72f01225",
   "/assets/js/scroll-top.js?v=d1235c8e",
-  "/assets/js/sw-register.js?v=7f1e6f90",
+  "/assets/js/sw-register.js?v=f9d09e5d",
   "/assets/fonts/Cairo-400.woff2",
   "/assets/fonts/Cairo-700.woff2",
   "/assets/images/fav32.png",

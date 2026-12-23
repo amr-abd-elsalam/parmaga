@@ -119,6 +119,11 @@ class ServiceWorkerContract(unittest.TestCase):
         self.assertIn("return '/sw.js';", text,
                       'لا مسار احتياطي إلى /sw.js بلا بصمة')
 
+    def test_registration_never_uses_the_http_cache(self):
+        text = REGISTER.read_bytes().decode('utf-8')
+        self.assertIn("updateViaCache: 'none'", text,
+                      'التسجيل بلا updateViaCache none، فيمكن أن يخدم كاش HTTP عاملاً قديمًا')
+
     def test_every_page_registers_the_worker(self):
         missing = []
         for page in pages():
