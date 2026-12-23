@@ -2467,12 +2467,29 @@ body:not(.page-lesson) .site-footer {
    الحاوية تُخفى إلا حين يكون حوار البورد مفتوحًا، فترسم فعليًا بدل أن تبتلع النقر. */
 .page-lesson .pg-lesson-board-root { display: none !important; }
 .page-lesson .pg-lesson-board-root > button { display: none !important; }
-.page-lesson .pg-lesson-board-root:has(.pg-lesson-board-dialog[open]) { display: block !important; }
+.page-lesson .pg-lesson-board-root:has(.pg-lesson-board-dialog[open]) {
+  display: block !important;
+  /* البصمة على الحاوية لا على الحوار وحده: الحاوية fixed بلا z-index،
+     فتُرسم شجرتها كلها في طبقة الصفحة، وz-index الحوار 45 داخلها لا يعلو
+     شيئًا. قيس في وضع التفاعل: الأدوات مقيسة وقابلة للّمس ولا تُرسم، وبإعطاء
+     الحاوية 45 ظهرت. وهذا هو سبب بقاء عيب ADR-0030 حيًّا بعد إصلاحه. */
+  z-index: 45 !important;
+}
 /* أثناء الرسم لا زخرفة صفحة على الشاشة: الشريط العلوي وزر الصعود يُخفيان
    بالآلية نفسها (:has) لا بجافاسكربت، فيعودان كما كانا عند الإغلاق —
-   و.pg-top يحتفظ بحالة is-visible لأن أحدًا لا يمسّ أصنافه. */
+   و.pg-top يحتفظ بحالة is-visible لأن أحدًا لا يمسّ أصنافه.
+   وشريحة «الرجوع للقراءة» (.lesson-return، تظهر في وضع التفاعل) زخرفة عائمة
+   فوق سطح الرسم وتأخذ لمسة وهو يرسم، فتُخفى حاويتها وزرّها بالآلية نفسها؛
+   نصّها في DOM لا يُمسّ، فتعود بلفظها عند الإغلاق. */
 .page-lesson:has(.pg-lesson-board-dialog[open]) .lesson-switch,
-.page-lesson:has(.pg-lesson-board-dialog[open]) .pg-top { display: none !important; }
+.page-lesson:has(.pg-lesson-board-dialog[open]) .pg-top,
+.page-lesson:has(.pg-lesson-board-dialog[open]) .lesson-return,
+.page-lesson:has(.pg-lesson-board-dialog[open]) [data-viewer-return-reading],
+.page-lesson:has(.pg-lesson-board-dialog[open]) #viewer-panel-nav [data-viewer-mode] { display: none !important; }
+/* شريط التشغيل يبقى فوق البورد: سطح الرسم يبتلع اللمس، فلو غطّى الشريط
+   لتوقّف الصوت بلا وسيلة إيقاف وهو يرسم. البورد يعلو الشريط العلوي وزر
+   الصعود، ولا يعلو شريط التشغيل. */
+.page-lesson:has(.pg-lesson-board-dialog[open]) .lesson-viewer-controls { z-index: 46; }
 /* أدوات البورد تُقرأ فوق أي رسم: لوح ورقي بإطار خشبي وظل، لأن الصفحة نفسها
    ورقية، فالأزرار الورقية بلا لوح تختفي في الرسم (قيس: أزرار بلون الورق
    فوق صورة صفحة بيضاء). */
