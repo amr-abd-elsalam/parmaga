@@ -783,7 +783,7 @@ class StructuredDataTests(unittest.TestCase):
                 for item in items[:-1]:
                     self.assertTrue(item["item"].startswith(self.SITE + "/"))
                 # والاسم الأخير هو ما تقوله اللوحة عن موضعك فيها.
-                panel = re.search(r'<nav class="lesson-trail"[^>]*>.*?'
+                panel = re.search(r'<nav class="hub-crumb"[^>]*>.*?'
                                   r'aria-current="page">([^<]*)<',
                                   path.read_text(encoding="utf-8"), re.S).group(1).strip()
                 self.assertEqual(items[-1]["name"], panel)

@@ -376,10 +376,15 @@ def schema_for_path(path):
 
 
 def lesson_trail_html_for(path):
-    """صفّ المسار المرئي تحت وصف الدرس، من فتات الموقع نفسه."""
+    """فتات المسار تحت وصف الدرس، بالمكوّن نفسه الذي تحمله صفحات الوحدة والترم.
+
+    لا سطر جديد ولا نمط جديد: `hub-crumb` و`_crumb` نفسهما، فتُقرأ الصفحات
+    الثلاث صفحةً واحدة. والمستويات: الرئيسية › المنهج › الترم › الوحدة › الدرس.
+    """
     for entry in published_lesson_catalog(REPO_ROOT):
         if entry["href"] == path:
-            return lesson_trail_html(entry, css_class="lesson-trail")
+            return ('<nav class="hub-crumb" aria-label="مسار التصفح">\r\n<ol>\r\n%s\r\n</ol>\r\n</nav>'
+                    % _crumb(lesson_trail(entry)))
     return ""
 
 
