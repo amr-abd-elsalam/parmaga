@@ -51,15 +51,10 @@
       await wait(200);
       var s = state();
       check(!!s.handle && !!s.tools, 'the board builds its handle and tools');
-      check(s.handleShown && !s.toolsShown && s.expanded === 'false',
-            'the board opens with the rail collapsed',
-            'handle=' + s.handleShown + ' tools=' + s.toolsShown + ' aria-expanded=' + s.expanded);
-
-      s.handle.click();
-      await wait(200);
-      s = state();
+      /* ADR-0031: البورد يُفتح بلمسة واحدة فيكون الشريط خارجًا جاهزًا للرسم،
+         والطيّ يبقى للخمول ولمسة اللوحة كما كان. */
       check(!s.handleShown && s.toolsShown && s.expanded === 'true',
-            'the handle tap expands the rail',
+            'the board opens with the rail out, ready to draw',
             'handle=' + s.handleShown + ' tools=' + s.toolsShown + ' aria-expanded=' + s.expanded);
 
       var firstTool = s.tools.querySelector('button');
