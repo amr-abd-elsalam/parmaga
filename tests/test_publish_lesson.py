@@ -756,6 +756,36 @@ class StructuredDataTests(unittest.TestCase):
                 else:
                     self.assertNotIn("telephone", org)
 
+    def test_every_breadcrumb_matches_the_visible_trail(self):
+        """الفتات يقول ما يراه الزائر: نفس الأسماء، ونفس العدد، والأخير بلا رابط.
+
+        وُجد الخلل فعلًا: صفحات الوحدات كانت تكتب «الوحدة الأولى: تكنولوجيا
+        المعلومات والمجتمع» في البيانات وتعرض «الوحدة الأولى» على الشاشة.
+        """
+        import html as html_mod
+        checked = 0
+        for url, path in self._pages().items():
+            body = path.read_text(encoding="utf-8")
+            trail = re.search(r'<nav class="hub-crumb"[^>]*>(.*?)</nav>', body, re.S)
+            if not trail:
+                continue
+            with self.subTest(url=url):
+                cells = re.findall(r"<li>(.*?)</li>", trail.group(1), re.S)
+                visible = [html_mod.unescape(re.sub(
+                    r"<[^>]+>", "",
+                    re.sub(r'<span class="crumb-sep".*?</span>', "", cell))).strip()
+                    for cell in cells]
+                crumbs = self._by_type(self._graph(path), "BreadcrumbList")
+                self.assertEqual(len(crumbs), 1)
+                items = crumbs[0]["itemListElement"]
+                self.assertEqual([i["name"] for i in items], visible)
+                self.assertEqual([i["position"] for i in items],
+                                 list(range(1, len(visible) + 1)))
+                self.assertEqual(items[0]["item"], self.SITE + "/")
+                self.assertNotIn("item", items[-1])
+                checked += 1
+        self.assertGreaterEqual(checked, 22)
+
     def test_no_dead_course_info_properties_anywhere(self):
         for url, blocks in publish_lesson.schema_blocks().items():
             with self.subTest(url=url):
