@@ -492,6 +492,10 @@ class TestStyles(unittest.TestCase):
         # الإخفاء فوقه 32px (28px هامش + 4px فراغ العمود) لأن 16px قرأها
         # مجموعة واحدة.
         self.assertIn("margin-block-start: 28px;", close)
+        # قرار المالك (2026-12-23): الإغلاق يُقرأ نوعًا آخر لا زرًّا كبقية
+        # الأدوات: شريحة حمراء مصمتة بعلامة ورقية، لا رمز كحلي على الزجاج.
+        self.assertIn("background: var(--pg-red-600);", close)
+        self.assertIn("color: var(--pg-paper);", close)
         # الإخفاء يفتح مجموعة جديدة بفاصل 12px في العمود، ويُصفَّر في شبكة
         # الشاشة القصيرة لأن الفاصل هناك من الشبكة نفسها.
         js = read_text(CSS_PATH)
