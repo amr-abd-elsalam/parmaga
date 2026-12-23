@@ -30,7 +30,7 @@ EXPECTED = {
              "Person", "Course"},
     "chapter": {"CollectionPage", "BreadcrumbList", "WebSite", "EducationalOrganization",
                 "Person", "Course", "Syllabus"},
-    "lesson": {"Article", "LearningResource", "WebPage", "Course",
+    "lesson": {"Article", "LearningResource", "BreadcrumbList", "WebPage", "Course",
                "WebSite", "EducationalOrganization", "Person", "Syllabus"},
     "terms": {"WebPage", "BreadcrumbList", "WebSite", "EducationalOrganization", "Person"},
 }

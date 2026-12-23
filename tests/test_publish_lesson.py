@@ -745,9 +745,18 @@ class StructuredDataTests(unittest.TestCase):
                 continue
             with self.subTest(url=url):
                 graph = self._graph(path)
-                # صاحب الموقع حسم: المسار ظاهر في الشريط العلوي، فلا فتات في
-                # الوسم على الدروس؛ والفتات حيث يُعرض أثر المسار فعلًا.
-                self.assertEqual(self._by_type(graph, "BreadcrumbList"), [])
+                # الفتات يوصف الشريط العلوي نفسه: الرئيسية، ثم موضع الدرس
+                # بعنوانه كما يُعرض فيه، والعنصر الأخير بلا item لأنه الصفحة.
+                crumbs = self._by_type(graph, "BreadcrumbList")
+                self.assertEqual(len(crumbs), 1)
+                items = crumbs[0]["itemListElement"]
+                self.assertEqual([c["position"] for c in items], [1, 2])
+                self.assertEqual(items[0]["name"], "الصفحة الرئيسية")
+                self.assertEqual(items[0]["item"], self.SITE + "/")
+                self.assertNotIn("item", items[1])
+                topbar = re.search(r'data-lesson-here>([^<]*)<',
+                                   path.read_text(encoding="utf-8")).group(1).strip()
+                self.assertEqual(items[1]["name"], topbar)
                 resource = self._by_type(graph, "LearningResource")
                 self.assertEqual(len(resource), 1)
                 resource = resource[0]
