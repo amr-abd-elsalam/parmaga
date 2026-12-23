@@ -56,14 +56,18 @@ class _LessonParser(html.parser.HTMLParser):
             self.meta[a.get("name") or a.get("property")] = a.get("content")
         elif tag == "div" and a.get("class") == "transcript-body":
             self._in_body = True
-        elif tag in ("title", "h1") or (tag == "p" and self._in_body):
+        elif tag in ("title", "h1"):
+            self._capture = tag
+            self._buf = []
+        # عنوان الصفحة صار h3 والمتن بقي p؛ كلاهما سطر في نص الصفحة.
+        elif tag in ("p", "h3") and self._in_body:
             self._capture = tag
             self._buf = []
 
     def handle_endtag(self, tag):
         if self._capture is not None and tag == self._capture:
             text = "".join(self._buf)
-            if tag == "p":
+            if tag in ("p", "h3"):
                 self.items.append(text)
             else:
                 self.heads[tag] = text
@@ -109,7 +113,7 @@ class RenderPageBlockEscapeTests(unittest.TestCase):
         self.assertIn(' alt="%s">' % HOSTILE_ESCAPED, self._block())
 
     def test_transcript_paragraph_is_escaped(self):
-        self.assertIn('<p lang="en" dir="ltr">%s</p>' % HOSTILE_ESCAPED,
+        self.assertIn('<h3 lang="en" dir="ltr">%s</h3>' % HOSTILE_ESCAPED,
                       self._block())
 
     def test_parser_recovers_original_text(self):

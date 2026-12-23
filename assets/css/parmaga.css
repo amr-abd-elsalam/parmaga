@@ -1524,12 +1524,18 @@ body:not(.page-lesson) .site-footer {
   padding: var(--pg-space-0) var(--pg-space-4) var(--pg-space-4);
 }
 
-.transcript-body p {
+.transcript-body p,
+.transcript-body h3 {
   margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-3);
   line-height: var(--pg-line-height-body);
+  /* عنوان الصفحة صار h3 ليدخل مخطط العناوين، ويرث خطّ الفقرة ولونها فلا
+     يتغيّر حجم ولا وزن ولا لون ولا تباعد عمّا كان. */
+  font: inherit;
+  color: inherit;
 }
 
-.transcript-body p[lang="en"] {
+.transcript-body p[lang="en"],
+.transcript-body h3[lang="en"] {
   color: var(--pg-slate-600);
 }
 
