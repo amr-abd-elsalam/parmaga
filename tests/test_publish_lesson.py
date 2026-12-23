@@ -767,6 +767,9 @@ class StructuredDataTests(unittest.TestCase):
                 self.assertEqual(resource["provider"], {"@id": self.SITE + "/#org"})
                 self.assertEqual(resource["author"], {"@id": self.SITE + "/#instructor"})
                 self.assertTrue(resource["teaches"].startswith("شرح "))
+                # الموقع مجاني إلى الأبد بقول المالك؛ والخاصية صادقة هنا ولا تُنتج
+                # عنصر «Paywalled Content» (قيس في 2026-12-23 على تبويب Code).
+                self.assertTrue(resource["isAccessibleForFree"])
                 self.assertRegex(resource["dateModified"], r"^\d{4}-\d{2}-\d{2}$")
                 course = self._by_type(graph, "Course")
                 self.assertEqual(len(course), 1)
