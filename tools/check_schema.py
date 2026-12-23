@@ -29,10 +29,10 @@ EXPECTED = {
     "term": {"CollectionPage", "BreadcrumbList", "WebSite", "EducationalOrganization",
              "Person", "Course"},
     "chapter": {"CollectionPage", "BreadcrumbList", "WebSite", "EducationalOrganization",
-                "Person", "Course"},
+                "Person", "Course", "Syllabus"},
     "lesson": {"Article", "LearningResource", "BreadcrumbList", "WebPage", "Course",
-               "WebSite", "EducationalOrganization", "Person"},
-    "terms": {"WebPage", "WebSite", "EducationalOrganization", "Person"},
+               "WebSite", "EducationalOrganization", "Person", "Syllabus"},
+    "terms": {"WebPage", "BreadcrumbList", "WebSite", "EducationalOrganization", "Person"},
 }
 
 
@@ -66,7 +66,19 @@ def collect_refs(value, found):
             collect_refs(item, found)
 
 
-def check_page(root, rel, known_urls):
+def canonical_course():
+    """عقدة المقرر الكاملة من كتل النشر، وهي المرجع الذي تُقاس عليه النسخ المصغّرة."""
+    fullest = None
+    for _url, blocks in publish_lesson.schema_blocks().items():
+        for node in blocks[0].get("@graph", []):
+            if node.get("@type") != "Course":
+                continue
+            if fullest is None or len(node) > len(fullest):
+                fullest = node
+    return fullest
+
+
+def check_page(root, rel, known_urls, canonical=None):
     """مشكلات صفحة واحدة، كنص."""
     problems = []
     path = os.path.join(root, rel)
@@ -121,6 +133,24 @@ def check_page(root, rel, known_urls):
             problems.append("%s: %s datePublished is after dateModified"
                             % (url, node.get("@type")))
 
+    # النسخة المصغّرة من المقرر تُقارن بالكامل حقلًا بحقل، لا بوجود @id فقط:
+    # خطر الانحراف أن تعيش جملة الوصف في عشرين مستندًا بألفاظ مختلفة.
+    for node in graph:
+        if node.get("@type") != "Course" or canonical is None:
+            continue
+        if node.get("@id") != canonical.get("@id"):
+            problems.append("%s: Course @id is not the canonical one" % url)
+            continue
+        for field, value in node.items():
+            if field in ("dateModified", "datePublished"):
+                continue
+            if field not in canonical:
+                problems.append("%s: Course stub carries %s the canonical node does not"
+                                % (url, field))
+            elif canonical[field] != value:
+                problems.append("%s: Course stub %s differs from the canonical node"
+                                % (url, field))
+
     lessons = [node for node in graph if "Article" in types_of(node)]
     for node in lessons:
         if isinstance(node.get("isPartOf"), dict):
@@ -134,8 +164,9 @@ def check(root):
     rels = build_sitemap.pages_on_disk(root)
     known_urls = {build_sitemap.url_for(rel).replace(build_sitemap.BASE_URL, "") for rel in rels}
     problems = []
+    canonical = canonical_course()
     for rel in rels:
-        problems.extend(check_page(root, rel, known_urls))
+        problems.extend(check_page(root, rel, known_urls, canonical))
     return problems, len(rels)
 
 

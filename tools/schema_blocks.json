@@ -61,6 +61,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -85,8 +86,28 @@
      "isPartOf": {
       "@id": "https://parmaga.com/#website"
      },
+     "breadcrumb": {
+      "@id": "https://parmaga.com/terms/#breadcrumb"
+     },
      "dateModified": "2026-12-23",
      "datePublished": "2026-12-22"
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://parmaga.com/terms/#breadcrumb",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "الرئيسية",
+       "item": "https://parmaga.com/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "حقوق النشر وشروط الاستخدام"
+      }
+     ]
     },
     {
      "@type": "WebSite",
@@ -120,6 +141,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -152,24 +174,32 @@
      "instructor": {
       "@id": "https://parmaga.com/#instructor"
      },
+     "availableLanguage": [
+      "ar",
+      "en"
+     ],
      "syllabusSections": [
       {
        "@type": "Syllabus",
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/#unit",
        "name": "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع",
        "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/"
       },
       {
        "@type": "Syllabus",
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/#unit",
        "name": "الوحدة الثانية: الأمن السيبراني",
        "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/"
       },
       {
        "@type": "Syllabus",
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/#unit",
        "name": "الوحدة الثالثة: تطبيقات الويب",
        "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/"
       },
       {
        "@type": "Syllabus",
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/#unit",
        "name": "الوحدة الرابعة: تصميم الويب والوسائط",
        "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/"
       },
@@ -254,6 +284,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -349,6 +380,12 @@
      ]
     },
     {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/#unit",
+     "name": "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/"
+    },
+    {
      "@type": "Course",
      "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course",
      "name": "البرمجة والذكاء الاصطناعي — الصف الثاني الثانوي، البكالوريا",
@@ -390,6 +427,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -414,11 +452,18 @@
      "name": "تطور تكنولوجيا المعلومات والتحول الاجتماعي",
      "description": "كيف تطورت تكنولوجيا المعلومات عبر مراحلها الرئيسية، وكيف غيّرت كل مرحلة المجتمع؟",
      "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-01/",
-     "inLanguage": "ar",
+     "inLanguage": [
+      "ar",
+      "en"
+     ],
+     "accessMode": [
+      "textual",
+      "visual",
+      "auditory"
+     ],
      "learningResourceType": "درس",
      "educationalLevel": "الصف الثاني الثانوي — البكالوريا",
      "teaches": "شرح تطور تكنولوجيا المعلومات والتحول الاجتماعي",
-     "isAccessibleForFree": true,
      "author": {
       "@id": "https://parmaga.com/#instructor"
      },
@@ -428,15 +473,14 @@
      "image": "https://parmaga.com/assets/images/og-cover.png",
      "isPartOf": [
       {
-       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/#webpage",
-       "@type": "CollectionPage",
-       "name": "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع",
-       "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/"
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/#unit"
       },
       {
        "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
       }
      ],
+     "alternateName": "Development of Information Technology and Social Transformation",
+     "headline": "Development of Information Technology and Social Transformation",
      "dateModified": "2026-12-23",
      "datePublished": "2026-08-30"
     },
@@ -447,31 +491,13 @@
       {
        "@type": "ListItem",
        "position": 1,
-       "name": "الرئيسية",
+       "name": "الصفحة الرئيسية",
        "item": "https://parmaga.com/"
       },
       {
        "@type": "ListItem",
        "position": 2,
-       "name": "المنهج",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 3,
-       "name": "الترم الأول",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 4,
-       "name": "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 5,
-       "name": "تطور تكنولوجيا المعلومات والتحول الاجتماعي"
+       "name": "الوحدة الأولى ـ الدرس الأول"
       }
      ]
     },
@@ -492,6 +518,12 @@
      },
      "dateModified": "2026-12-23",
      "datePublished": "2026-08-30"
+    },
+    {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/#unit",
+     "name": "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/"
     },
     {
      "@type": "Course",
@@ -535,6 +567,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -559,11 +592,18 @@
      "name": "كيف يعمل الذكاء الاصطناعي",
      "description": "ما هو الذكاء الاصطناعي، وكيف يرتبط التعلّم الآلي والتعلم العميق والذكاء الاصطناعي التوليدي ببعضهم البعض؟",
      "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-02/",
-     "inLanguage": "ar",
+     "inLanguage": [
+      "ar",
+      "en"
+     ],
+     "accessMode": [
+      "textual",
+      "visual",
+      "auditory"
+     ],
      "learningResourceType": "درس",
      "educationalLevel": "الصف الثاني الثانوي — البكالوريا",
      "teaches": "شرح كيف يعمل الذكاء الاصطناعي",
-     "isAccessibleForFree": true,
      "author": {
       "@id": "https://parmaga.com/#instructor"
      },
@@ -573,15 +613,14 @@
      "image": "https://parmaga.com/assets/images/og-cover.png",
      "isPartOf": [
       {
-       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/#webpage",
-       "@type": "CollectionPage",
-       "name": "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع",
-       "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/"
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/#unit"
       },
       {
        "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
       }
      ],
+     "alternateName": "How AI Works",
+     "headline": "How AI Works",
      "dateModified": "2026-12-23",
      "datePublished": "2026-09-22"
     },
@@ -592,31 +631,13 @@
       {
        "@type": "ListItem",
        "position": 1,
-       "name": "الرئيسية",
+       "name": "الصفحة الرئيسية",
        "item": "https://parmaga.com/"
       },
       {
        "@type": "ListItem",
        "position": 2,
-       "name": "المنهج",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 3,
-       "name": "الترم الأول",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 4,
-       "name": "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 5,
-       "name": "كيف يعمل الذكاء الاصطناعي"
+       "name": "الوحدة الأولى ـ الدرس الثاني"
       }
      ]
     },
@@ -637,6 +658,12 @@
      },
      "dateModified": "2026-12-23",
      "datePublished": "2026-09-22"
+    },
+    {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/#unit",
+     "name": "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/"
     },
     {
      "@type": "Course",
@@ -680,6 +707,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -704,11 +732,18 @@
      "name": "الذكاء الاصطناعي في الحياة اليومية والصناعة",
      "description": "أين يُستخدم الذكاء الاصطناعي في الحياة اليومية والصناعة، وما الذي يبرع فيه، وما الذي يتطلب الحذر؟",
      "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-03/",
-     "inLanguage": "ar",
+     "inLanguage": [
+      "ar",
+      "en"
+     ],
+     "accessMode": [
+      "textual",
+      "visual",
+      "auditory"
+     ],
      "learningResourceType": "درس",
      "educationalLevel": "الصف الثاني الثانوي — البكالوريا",
      "teaches": "شرح الذكاء الاصطناعي في الحياة اليومية والصناعة",
-     "isAccessibleForFree": true,
      "author": {
       "@id": "https://parmaga.com/#instructor"
      },
@@ -718,15 +753,14 @@
      "image": "https://parmaga.com/assets/images/og-cover.png",
      "isPartOf": [
       {
-       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/#webpage",
-       "@type": "CollectionPage",
-       "name": "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع",
-       "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/"
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/#unit"
       },
       {
        "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
       }
      ],
+     "alternateName": "AI in Daily Life and Industry",
+     "headline": "AI in Daily Life and Industry",
      "dateModified": "2026-12-23",
      "datePublished": "2026-09-24"
     },
@@ -737,31 +771,13 @@
       {
        "@type": "ListItem",
        "position": 1,
-       "name": "الرئيسية",
+       "name": "الصفحة الرئيسية",
        "item": "https://parmaga.com/"
       },
       {
        "@type": "ListItem",
        "position": 2,
-       "name": "المنهج",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 3,
-       "name": "الترم الأول",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 4,
-       "name": "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 5,
-       "name": "الذكاء الاصطناعي في الحياة اليومية والصناعة"
+       "name": "الوحدة الأولى ـ الدرس الثالث"
       }
      ]
     },
@@ -782,6 +798,12 @@
      },
      "dateModified": "2026-12-23",
      "datePublished": "2026-09-24"
+    },
+    {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/#unit",
+     "name": "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/"
     },
     {
      "@type": "Course",
@@ -825,6 +847,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -849,11 +872,18 @@
      "name": "القضايا الأخلاقية للذكاء الاصطناعي",
      "description": "ما القضايا الأخلاقية التي تنشأ مع انتشار الذكاء الاصطناعي، وما المبادئ التي ينبغي أن توجه كيفية استخدامنا له؟",
      "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-04/",
-     "inLanguage": "ar",
+     "inLanguage": [
+      "ar",
+      "en"
+     ],
+     "accessMode": [
+      "textual",
+      "visual",
+      "auditory"
+     ],
      "learningResourceType": "درس",
      "educationalLevel": "الصف الثاني الثانوي — البكالوريا",
      "teaches": "شرح القضايا الأخلاقية للذكاء الاصطناعي",
-     "isAccessibleForFree": true,
      "author": {
       "@id": "https://parmaga.com/#instructor"
      },
@@ -863,15 +893,14 @@
      "image": "https://parmaga.com/assets/images/og-cover.png",
      "isPartOf": [
       {
-       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/#webpage",
-       "@type": "CollectionPage",
-       "name": "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع",
-       "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/"
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/#unit"
       },
       {
        "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
       }
      ],
+     "alternateName": "Ethical Issues with AI",
+     "headline": "Ethical Issues with AI",
      "dateModified": "2026-12-23",
      "datePublished": "2026-09-24"
     },
@@ -882,31 +911,13 @@
       {
        "@type": "ListItem",
        "position": 1,
-       "name": "الرئيسية",
+       "name": "الصفحة الرئيسية",
        "item": "https://parmaga.com/"
       },
       {
        "@type": "ListItem",
        "position": 2,
-       "name": "المنهج",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 3,
-       "name": "الترم الأول",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 4,
-       "name": "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 5,
-       "name": "القضايا الأخلاقية للذكاء الاصطناعي"
+       "name": "الوحدة الأولى ـ الدرس الرابع"
       }
      ]
     },
@@ -927,6 +938,12 @@
      },
      "dateModified": "2026-12-23",
      "datePublished": "2026-09-24"
+    },
+    {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/#unit",
+     "name": "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/"
     },
     {
      "@type": "Course",
@@ -970,6 +987,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -1059,6 +1077,12 @@
      ]
     },
     {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/#unit",
+     "name": "الوحدة الثانية: الأمن السيبراني",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/"
+    },
+    {
      "@type": "Course",
      "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course",
      "name": "البرمجة والذكاء الاصطناعي — الصف الثاني الثانوي، البكالوريا",
@@ -1100,6 +1124,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -1124,11 +1149,18 @@
      "name": "تقنيات التشفير والمصادقة",
      "description": "كيف تعمل تقنيات التشفير والمصادقة معًا للحفاظ على أمان الاتصال والخدمات عبر الإنترنت؟",
      "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-01/",
-     "inLanguage": "ar",
+     "inLanguage": [
+      "ar",
+      "en"
+     ],
+     "accessMode": [
+      "textual",
+      "visual",
+      "auditory"
+     ],
      "learningResourceType": "درس",
      "educationalLevel": "الصف الثاني الثانوي — البكالوريا",
      "teaches": "شرح تقنيات التشفير والمصادقة",
-     "isAccessibleForFree": true,
      "author": {
       "@id": "https://parmaga.com/#instructor"
      },
@@ -1138,15 +1170,14 @@
      "image": "https://parmaga.com/assets/images/og-cover.png",
      "isPartOf": [
       {
-       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/#webpage",
-       "@type": "CollectionPage",
-       "name": "الوحدة الثانية: الأمن السيبراني",
-       "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/"
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/#unit"
       },
       {
        "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
       }
      ],
+     "alternateName": "Cryptographic Technologies and Authentication",
+     "headline": "Cryptographic Technologies and Authentication",
      "dateModified": "2026-12-23",
      "datePublished": "2026-09-26"
     },
@@ -1157,31 +1188,13 @@
       {
        "@type": "ListItem",
        "position": 1,
-       "name": "الرئيسية",
+       "name": "الصفحة الرئيسية",
        "item": "https://parmaga.com/"
       },
       {
        "@type": "ListItem",
        "position": 2,
-       "name": "المنهج",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 3,
-       "name": "الترم الأول",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 4,
-       "name": "الوحدة الثانية: الأمن السيبراني",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 5,
-       "name": "تقنيات التشفير والمصادقة"
+       "name": "الوحدة الثانية ـ الدرس الأول"
       }
      ]
     },
@@ -1202,6 +1215,12 @@
      },
      "dateModified": "2026-12-23",
      "datePublished": "2026-09-26"
+    },
+    {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/#unit",
+     "name": "الوحدة الثانية: الأمن السيبراني",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/"
     },
     {
      "@type": "Course",
@@ -1245,6 +1264,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -1269,11 +1289,18 @@
      "name": "تصميم أمن الشبكات",
      "description": "كيف يمكن لمؤسسة أن تصمم شبكتها بحيث، حتى لو تم اختراق أحد الدفاعات، يظل النظام محميًا؟",
      "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-02/",
-     "inLanguage": "ar",
+     "inLanguage": [
+      "ar",
+      "en"
+     ],
+     "accessMode": [
+      "textual",
+      "visual",
+      "auditory"
+     ],
      "learningResourceType": "درس",
      "educationalLevel": "الصف الثاني الثانوي — البكالوريا",
      "teaches": "شرح تصميم أمن الشبكات",
-     "isAccessibleForFree": true,
      "author": {
       "@id": "https://parmaga.com/#instructor"
      },
@@ -1283,15 +1310,14 @@
      "image": "https://parmaga.com/assets/images/og-cover.png",
      "isPartOf": [
       {
-       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/#webpage",
-       "@type": "CollectionPage",
-       "name": "الوحدة الثانية: الأمن السيبراني",
-       "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/"
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/#unit"
       },
       {
        "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
       }
      ],
+     "alternateName": "Network Security Design",
+     "headline": "Network Security Design",
      "dateModified": "2026-12-23",
      "datePublished": "2026-09-27"
     },
@@ -1302,31 +1328,13 @@
       {
        "@type": "ListItem",
        "position": 1,
-       "name": "الرئيسية",
+       "name": "الصفحة الرئيسية",
        "item": "https://parmaga.com/"
       },
       {
        "@type": "ListItem",
        "position": 2,
-       "name": "المنهج",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 3,
-       "name": "الترم الأول",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 4,
-       "name": "الوحدة الثانية: الأمن السيبراني",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 5,
-       "name": "تصميم أمن الشبكات"
+       "name": "الوحدة الثانية ـ الدرس الثاني"
       }
      ]
     },
@@ -1347,6 +1355,12 @@
      },
      "dateModified": "2026-12-23",
      "datePublished": "2026-09-27"
+    },
+    {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/#unit",
+     "name": "الوحدة الثانية: الأمن السيبراني",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/"
     },
     {
      "@type": "Course",
@@ -1390,6 +1404,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -1414,11 +1429,18 @@
      "name": "الاستجابة للحوادث وإدارة المخاطر",
      "description": "عندما يقع حادث أمني، كيف ينبغي للمؤسسة أن تنظّم استجابتها عبر مراحلها العامة — وكيف تقرر أي المخاطر تعالجها أولًا؟",
      "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-03/",
-     "inLanguage": "ar",
+     "inLanguage": [
+      "ar",
+      "en"
+     ],
+     "accessMode": [
+      "textual",
+      "visual",
+      "auditory"
+     ],
      "learningResourceType": "درس",
      "educationalLevel": "الصف الثاني الثانوي — البكالوريا",
      "teaches": "شرح الاستجابة للحوادث وإدارة المخاطر",
-     "isAccessibleForFree": true,
      "author": {
       "@id": "https://parmaga.com/#instructor"
      },
@@ -1428,15 +1450,14 @@
      "image": "https://parmaga.com/assets/images/og-cover.png",
      "isPartOf": [
       {
-       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/#webpage",
-       "@type": "CollectionPage",
-       "name": "الوحدة الثانية: الأمن السيبراني",
-       "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/"
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/#unit"
       },
       {
        "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
       }
      ],
+     "alternateName": "Incident Response and Risk Management",
+     "headline": "Incident Response and Risk Management",
      "dateModified": "2026-12-23",
      "datePublished": "2026-11-01"
     },
@@ -1447,31 +1468,13 @@
       {
        "@type": "ListItem",
        "position": 1,
-       "name": "الرئيسية",
+       "name": "الصفحة الرئيسية",
        "item": "https://parmaga.com/"
       },
       {
        "@type": "ListItem",
        "position": 2,
-       "name": "المنهج",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 3,
-       "name": "الترم الأول",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 4,
-       "name": "الوحدة الثانية: الأمن السيبراني",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 5,
-       "name": "الاستجابة للحوادث وإدارة المخاطر"
+       "name": "الوحدة الثانية ـ الدرس الثالث"
       }
      ]
     },
@@ -1492,6 +1495,12 @@
      },
      "dateModified": "2026-12-23",
      "datePublished": "2026-11-01"
+    },
+    {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/#unit",
+     "name": "الوحدة الثانية: الأمن السيبراني",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/"
     },
     {
      "@type": "Course",
@@ -1535,6 +1544,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -1624,6 +1634,12 @@
      ]
     },
     {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/#unit",
+     "name": "الوحدة الثالثة: تطبيقات الويب",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/"
+    },
+    {
      "@type": "Course",
      "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course",
      "name": "البرمجة والذكاء الاصطناعي — الصف الثاني الثانوي، البكالوريا",
@@ -1665,6 +1681,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -1689,11 +1706,18 @@
      "name": "البنية العامة لتطبيقات الويب",
      "description": "كيف يُبنى تطبيق الويب، وكيف تعمل طبقاته الثلاث معًا للاستجابة لما يفعله المستخدم؟",
      "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/lesson-01/",
-     "inLanguage": "ar",
+     "inLanguage": [
+      "ar",
+      "en"
+     ],
+     "accessMode": [
+      "textual",
+      "visual",
+      "auditory"
+     ],
      "learningResourceType": "درس",
      "educationalLevel": "الصف الثاني الثانوي — البكالوريا",
      "teaches": "شرح البنية العامة لتطبيقات الويب",
-     "isAccessibleForFree": true,
      "author": {
       "@id": "https://parmaga.com/#instructor"
      },
@@ -1703,15 +1727,14 @@
      "image": "https://parmaga.com/assets/images/og-cover.png",
      "isPartOf": [
       {
-       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/#webpage",
-       "@type": "CollectionPage",
-       "name": "الوحدة الثالثة: تطبيقات الويب",
-       "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/"
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/#unit"
       },
       {
        "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
       }
      ],
+     "alternateName": "The Overall Structure of Web Applications",
+     "headline": "The Overall Structure of Web Applications",
      "dateModified": "2026-12-23",
      "datePublished": "2026-11-02"
     },
@@ -1722,31 +1745,13 @@
       {
        "@type": "ListItem",
        "position": 1,
-       "name": "الرئيسية",
+       "name": "الصفحة الرئيسية",
        "item": "https://parmaga.com/"
       },
       {
        "@type": "ListItem",
        "position": 2,
-       "name": "المنهج",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 3,
-       "name": "الترم الأول",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 4,
-       "name": "الوحدة الثالثة: تطبيقات الويب",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 5,
-       "name": "البنية العامة لتطبيقات الويب"
+       "name": "الوحدة الثالثة ـ الدرس الأول"
       }
      ]
     },
@@ -1767,6 +1772,12 @@
      },
      "dateModified": "2026-12-23",
      "datePublished": "2026-11-02"
+    },
+    {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/#unit",
+     "name": "الوحدة الثالثة: تطبيقات الويب",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/"
     },
     {
      "@type": "Course",
@@ -1810,6 +1821,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -1834,11 +1846,18 @@
      "name": "طرق الاتصال في تطبيقات الويب",
      "description": "كيف يتواصل العميل والخادم لتشغيل تطبيق الويب، وما القواعد والرسائل التي يستخدمانها؟",
      "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/lesson-02/",
-     "inLanguage": "ar",
+     "inLanguage": [
+      "ar",
+      "en"
+     ],
+     "accessMode": [
+      "textual",
+      "visual",
+      "auditory"
+     ],
      "learningResourceType": "درس",
      "educationalLevel": "الصف الثاني الثانوي — البكالوريا",
      "teaches": "شرح طرق الاتصال في تطبيقات الويب",
-     "isAccessibleForFree": true,
      "author": {
       "@id": "https://parmaga.com/#instructor"
      },
@@ -1848,15 +1867,14 @@
      "image": "https://parmaga.com/assets/images/og-cover.png",
      "isPartOf": [
       {
-       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/#webpage",
-       "@type": "CollectionPage",
-       "name": "الوحدة الثالثة: تطبيقات الويب",
-       "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/"
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/#unit"
       },
       {
        "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
       }
      ],
+     "alternateName": "Web Application Communication Methods",
+     "headline": "Web Application Communication Methods",
      "dateModified": "2026-12-23",
      "datePublished": "2026-11-02"
     },
@@ -1867,31 +1885,13 @@
       {
        "@type": "ListItem",
        "position": 1,
-       "name": "الرئيسية",
+       "name": "الصفحة الرئيسية",
        "item": "https://parmaga.com/"
       },
       {
        "@type": "ListItem",
        "position": 2,
-       "name": "المنهج",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 3,
-       "name": "الترم الأول",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 4,
-       "name": "الوحدة الثالثة: تطبيقات الويب",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 5,
-       "name": "طرق الاتصال في تطبيقات الويب"
+       "name": "الوحدة الثالثة ـ الدرس الثاني"
       }
      ]
     },
@@ -1912,6 +1912,12 @@
      },
      "dateModified": "2026-12-23",
      "datePublished": "2026-11-02"
+    },
+    {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/#unit",
+     "name": "الوحدة الثالثة: تطبيقات الويب",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/"
     },
     {
      "@type": "Course",
@@ -1955,6 +1961,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -1979,11 +1986,18 @@
      "name": "أساسيات تكنولوجيا الواجهة الأمامية",
      "description": "كيف تعمل HTML وCSS وJavaScript معًا لبناء صفحة ويب، وما الذي يجعل الواجهة الأمامية الحديثة ذات معنى وقابلة للتكيف وفعّالة في البناء؟",
      "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/lesson-03/",
-     "inLanguage": "ar",
+     "inLanguage": [
+      "ar",
+      "en"
+     ],
+     "accessMode": [
+      "textual",
+      "visual",
+      "auditory"
+     ],
      "learningResourceType": "درس",
      "educationalLevel": "الصف الثاني الثانوي — البكالوريا",
      "teaches": "شرح أساسيات تكنولوجيا الواجهة الأمامية",
-     "isAccessibleForFree": true,
      "author": {
       "@id": "https://parmaga.com/#instructor"
      },
@@ -1993,15 +2007,14 @@
      "image": "https://parmaga.com/assets/images/og-cover.png",
      "isPartOf": [
       {
-       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/#webpage",
-       "@type": "CollectionPage",
-       "name": "الوحدة الثالثة: تطبيقات الويب",
-       "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/"
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/#unit"
       },
       {
        "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
       }
      ],
+     "alternateName": "Fundamentals of Frontend Technology",
+     "headline": "Fundamentals of Frontend Technology",
      "dateModified": "2026-12-23",
      "datePublished": "2026-11-02"
     },
@@ -2012,31 +2025,13 @@
       {
        "@type": "ListItem",
        "position": 1,
-       "name": "الرئيسية",
+       "name": "الصفحة الرئيسية",
        "item": "https://parmaga.com/"
       },
       {
        "@type": "ListItem",
        "position": 2,
-       "name": "المنهج",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 3,
-       "name": "الترم الأول",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 4,
-       "name": "الوحدة الثالثة: تطبيقات الويب",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 5,
-       "name": "أساسيات تكنولوجيا الواجهة الأمامية"
+       "name": "الوحدة الثالثة ـ الدرس الثالث"
       }
      ]
     },
@@ -2057,6 +2052,12 @@
      },
      "dateModified": "2026-12-23",
      "datePublished": "2026-11-02"
+    },
+    {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/#unit",
+     "name": "الوحدة الثالثة: تطبيقات الويب",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-03/"
     },
     {
      "@type": "Course",
@@ -2100,6 +2101,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -2195,6 +2197,12 @@
      ]
     },
     {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/#unit",
+     "name": "الوحدة الرابعة: تصميم الويب والوسائط",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/"
+    },
+    {
      "@type": "Course",
      "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course",
      "name": "البرمجة والذكاء الاصطناعي — الصف الثاني الثانوي، البكالوريا",
@@ -2236,6 +2244,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -2260,11 +2269,18 @@
      "name": "أنواع الوسائط وخصائصها",
      "description": "ما هي نقاط القوة والقيود في الوسائط المختلفة، وكيف تختار الوسيلة المناسبة لغرض وجمهور معينين؟",
      "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-01/",
-     "inLanguage": "ar",
+     "inLanguage": [
+      "ar",
+      "en"
+     ],
+     "accessMode": [
+      "textual",
+      "visual",
+      "auditory"
+     ],
      "learningResourceType": "درس",
      "educationalLevel": "الصف الثاني الثانوي — البكالوريا",
      "teaches": "شرح أنواع الوسائط وخصائصها",
-     "isAccessibleForFree": true,
      "author": {
       "@id": "https://parmaga.com/#instructor"
      },
@@ -2274,15 +2290,14 @@
      "image": "https://parmaga.com/assets/images/og-cover.png",
      "isPartOf": [
       {
-       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/#webpage",
-       "@type": "CollectionPage",
-       "name": "الوحدة الرابعة: تصميم الويب والوسائط",
-       "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/"
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/#unit"
       },
       {
        "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
       }
      ],
+     "alternateName": "Types and Characteristics of Media",
+     "headline": "Types and Characteristics of Media",
      "dateModified": "2026-12-23",
      "datePublished": "2026-11-02"
     },
@@ -2293,31 +2308,13 @@
       {
        "@type": "ListItem",
        "position": 1,
-       "name": "الرئيسية",
+       "name": "الصفحة الرئيسية",
        "item": "https://parmaga.com/"
       },
       {
        "@type": "ListItem",
        "position": 2,
-       "name": "المنهج",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 3,
-       "name": "الترم الأول",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 4,
-       "name": "الوحدة الرابعة: تصميم الويب والوسائط",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 5,
-       "name": "أنواع الوسائط وخصائصها"
+       "name": "الوحدة الرابعة ـ الدرس الأول"
       }
      ]
     },
@@ -2338,6 +2335,12 @@
      },
      "dateModified": "2026-12-23",
      "datePublished": "2026-11-02"
+    },
+    {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/#unit",
+     "name": "الوحدة الرابعة: تصميم الويب والوسائط",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/"
     },
     {
      "@type": "Course",
@@ -2381,6 +2384,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -2405,11 +2409,18 @@
      "name": "تصميم المعلومات وتجربة المستخدم للمواقع",
      "description": "كيف يخطط المصممون لموقع إلكتروني حول مستخدميه، وما المبادئ التي تجعل الصفحة واضحة وسهلة الاستخدام؟",
      "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-02/",
-     "inLanguage": "ar",
+     "inLanguage": [
+      "ar",
+      "en"
+     ],
+     "accessMode": [
+      "textual",
+      "visual",
+      "auditory"
+     ],
      "learningResourceType": "درس",
      "educationalLevel": "الصف الثاني الثانوي — البكالوريا",
      "teaches": "شرح تصميم المعلومات وتجربة المستخدم للمواقع",
-     "isAccessibleForFree": true,
      "author": {
       "@id": "https://parmaga.com/#instructor"
      },
@@ -2419,15 +2430,14 @@
      "image": "https://parmaga.com/assets/images/og-cover.png",
      "isPartOf": [
       {
-       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/#webpage",
-       "@type": "CollectionPage",
-       "name": "الوحدة الرابعة: تصميم الويب والوسائط",
-       "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/"
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/#unit"
       },
       {
        "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
       }
      ],
+     "alternateName": "Information Design and User Experience for Websites",
+     "headline": "Information Design and User Experience for Websites",
      "dateModified": "2026-12-23",
      "datePublished": "2026-11-03"
     },
@@ -2438,31 +2448,13 @@
       {
        "@type": "ListItem",
        "position": 1,
-       "name": "الرئيسية",
+       "name": "الصفحة الرئيسية",
        "item": "https://parmaga.com/"
       },
       {
        "@type": "ListItem",
        "position": 2,
-       "name": "المنهج",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 3,
-       "name": "الترم الأول",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 4,
-       "name": "الوحدة الرابعة: تصميم الويب والوسائط",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 5,
-       "name": "تصميم المعلومات وتجربة المستخدم للمواقع"
+       "name": "الوحدة الرابعة ـ الدرس الثاني"
       }
      ]
     },
@@ -2483,6 +2475,12 @@
      },
      "dateModified": "2026-12-23",
      "datePublished": "2026-11-03"
+    },
+    {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/#unit",
+     "name": "الوحدة الرابعة: تصميم الويب والوسائط",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/"
     },
     {
      "@type": "Course",
@@ -2526,6 +2524,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -2550,11 +2549,18 @@
      "name": "أساليب تقييم المواقع الإلكترونية",
      "description": "كيف يمكن تقييم موقع إلكتروني، ولماذا من المفيد الجمع بين الأرقام وآراء المستخدمين؟",
      "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-03/",
-     "inLanguage": "ar",
+     "inLanguage": [
+      "ar",
+      "en"
+     ],
+     "accessMode": [
+      "textual",
+      "visual",
+      "auditory"
+     ],
      "learningResourceType": "درس",
      "educationalLevel": "الصف الثاني الثانوي — البكالوريا",
      "teaches": "شرح أساليب تقييم المواقع الإلكترونية",
-     "isAccessibleForFree": true,
      "author": {
       "@id": "https://parmaga.com/#instructor"
      },
@@ -2564,15 +2570,14 @@
      "image": "https://parmaga.com/assets/images/og-cover.png",
      "isPartOf": [
       {
-       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/#webpage",
-       "@type": "CollectionPage",
-       "name": "الوحدة الرابعة: تصميم الويب والوسائط",
-       "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/"
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/#unit"
       },
       {
        "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
       }
      ],
+     "alternateName": "Methods for Evaluating Websites",
+     "headline": "Methods for Evaluating Websites",
      "dateModified": "2026-12-23",
      "datePublished": "2026-11-03"
     },
@@ -2583,31 +2588,13 @@
       {
        "@type": "ListItem",
        "position": 1,
-       "name": "الرئيسية",
+       "name": "الصفحة الرئيسية",
        "item": "https://parmaga.com/"
       },
       {
        "@type": "ListItem",
        "position": 2,
-       "name": "المنهج",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 3,
-       "name": "الترم الأول",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 4,
-       "name": "الوحدة الرابعة: تصميم الويب والوسائط",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 5,
-       "name": "أساليب تقييم المواقع الإلكترونية"
+       "name": "الوحدة الرابعة ـ الدرس الثالث"
       }
      ]
     },
@@ -2628,6 +2615,12 @@
      },
      "dateModified": "2026-12-23",
      "datePublished": "2026-11-03"
+    },
+    {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/#unit",
+     "name": "الوحدة الرابعة: تصميم الويب والوسائط",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/"
     },
     {
      "@type": "Course",
@@ -2671,6 +2664,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -2695,11 +2689,18 @@
      "name": "عملية التحسين التكراري للمواقع",
      "description": "لماذا يُعد تحسين الموقع الإلكتروني عملية متكررة بدلًا من مهمة تُنجز مرة واحدة، وكيف تقرر الفرق ما الذي يجب تغييره؟",
      "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04/",
-     "inLanguage": "ar",
+     "inLanguage": [
+      "ar",
+      "en"
+     ],
+     "accessMode": [
+      "textual",
+      "visual",
+      "auditory"
+     ],
      "learningResourceType": "درس",
      "educationalLevel": "الصف الثاني الثانوي — البكالوريا",
      "teaches": "شرح عملية التحسين التكراري للمواقع",
-     "isAccessibleForFree": true,
      "author": {
       "@id": "https://parmaga.com/#instructor"
      },
@@ -2709,15 +2710,14 @@
      "image": "https://parmaga.com/assets/images/og-cover.png",
      "isPartOf": [
       {
-       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/#webpage",
-       "@type": "CollectionPage",
-       "name": "الوحدة الرابعة: تصميم الويب والوسائط",
-       "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/"
+       "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/#unit"
       },
       {
        "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
       }
      ],
+     "alternateName": "The Iterative Improvement Process for Websites",
+     "headline": "The Iterative Improvement Process for Websites",
      "dateModified": "2026-12-23",
      "datePublished": "2026-11-03"
     },
@@ -2728,31 +2728,13 @@
       {
        "@type": "ListItem",
        "position": 1,
-       "name": "الرئيسية",
+       "name": "الصفحة الرئيسية",
        "item": "https://parmaga.com/"
       },
       {
        "@type": "ListItem",
        "position": 2,
-       "name": "المنهج",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 3,
-       "name": "الترم الأول",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 4,
-       "name": "الوحدة الرابعة: تصميم الويب والوسائط",
-       "item": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/"
-      },
-      {
-       "@type": "ListItem",
-       "position": 5,
-       "name": "عملية التحسين التكراري للمواقع"
+       "name": "الوحدة الرابعة ـ الدرس الرابع"
       }
      ]
     },
@@ -2773,6 +2755,12 @@
      },
      "dateModified": "2026-12-23",
      "datePublished": "2026-11-03"
+    },
+    {
+     "@type": "Syllabus",
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/#unit",
+     "name": "الوحدة الرابعة: تصميم الويب والوسائط",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-04/"
     },
     {
      "@type": "Course",
@@ -2816,6 +2804,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -2914,6 +2903,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"
@@ -3012,6 +3002,7 @@
      "@id": "https://parmaga.com/#instructor",
      "name": "م. عمرو عبدالسلام",
      "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+     "alternateName": "Amr Abdelsalam",
      "url": "https://parmaga.com/",
      "sameAs": [
       "https://www.facebook.com/parmaga"

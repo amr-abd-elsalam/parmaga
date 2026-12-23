@@ -498,7 +498,7 @@ def render_page_block(page, transcript, total, is_first, config):
         config["course"], config["term"], config["chapter"], config["lesson"], page_id)
     lines = [
         '<li class="lesson-page" id="%s" data-page-index="%d">' % (html_id, n),
-        "<h2>الصفحة %d من %d</h2>" % (n, total),
+        '<h2 role="presentation">الصفحة %d من %d</h2>' % (n, total),
         '<img class="lesson-page-image" data-page-image src="%s" width="%s" height="%s"%s%s alt="%s">'
             % (src, page["width"], page["height"], lazy, priority, alt),
         '<details class="lesson-transcript">',

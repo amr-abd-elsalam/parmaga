@@ -747,11 +747,18 @@ class StructuredDataTests(unittest.TestCase):
                 continue
             with self.subTest(url=url):
                 graph = self._graph(path)
+                # الفتات يوصف الشريط العلوي نفسه: الرئيسية، ثم موضع الدرس
+                # بعنوانه كما يُعرض فيه، والعنصر الأخير بلا item لأنه الصفحة.
                 crumbs = self._by_type(graph, "BreadcrumbList")
                 self.assertEqual(len(crumbs), 1)
                 items = crumbs[0]["itemListElement"]
-                self.assertEqual([c["position"] for c in items], [1, 2, 3, 4, 5])
-                self.assertEqual(items[1]["item"], self.SITE + self.COURSE_URL)
+                self.assertEqual([c["position"] for c in items], [1, 2])
+                self.assertEqual(items[0]["name"], "الصفحة الرئيسية")
+                self.assertEqual(items[0]["item"], self.SITE + "/")
+                self.assertNotIn("item", items[1])
+                topbar = re.search(r'data-lesson-here>([^<]*)<',
+                                   path.read_text(encoding="utf-8")).group(1).strip()
+                self.assertEqual(items[1]["name"], topbar)
                 resource = self._by_type(graph, "LearningResource")
                 self.assertEqual(len(resource), 1)
                 resource = resource[0]
@@ -759,19 +766,27 @@ class StructuredDataTests(unittest.TestCase):
                 unit = url.rsplit("/lesson-", 1)[0] + "/"
                 # الوحدة تُعرَّف في السطر نفسه بمعرّفها واسمها ورابطها، فلا إحالة
                 # معلّقة إلى عقدة لا وجود لها في هذه الصفحة.
-                self.assertEqual(len(resource["isPartOf"]), 2)
-                parent_unit, parent_course = resource["isPartOf"]
-                self.assertEqual(parent_unit["@id"], self.SITE + unit + "#webpage")
-                self.assertEqual(parent_unit["@type"], "CollectionPage")
-                self.assertEqual(parent_unit["url"], self.SITE + unit)
-                self.assertTrue(parent_unit["name"])
-                self.assertEqual(parent_course, {"@id": self.COURSE_ID})
+                # الوحدة صارت عقدة Syllabus معرَّفة في الصفحة نفسها، والدرس
+                # يحيل إليها بـ@id كما يحيل إلى المقرر.
+                self.assertEqual(resource["isPartOf"], [{"@id": self.SITE + unit + "#unit"},
+                                                        {"@id": self.COURSE_ID}])
+                syllabus = self._by_type(graph, "Syllabus")
+                self.assertEqual(len(syllabus), 1)
+                self.assertEqual(syllabus[0]["@id"], self.SITE + unit + "#unit")
+                self.assertEqual(syllabus[0]["url"], self.SITE + unit)
+                self.assertTrue(syllabus[0]["name"])
+                self.assertEqual(resource["inLanguage"], ["ar", "en"])
+                self.assertEqual(resource["accessMode"], ["textual", "visual", "auditory"])
+                self.assertNotIn("isAccessibleForFree", resource)
+                self.assertEqual(resource["headline"], resource["alternateName"])
+                manifest = os.path.join(REPO_ROOT, "docs/content/manifests",
+                                        "programming-ai-baccalaureate-2/term-1",
+                                        url.split("/term-1/")[1].rstrip("/") + ".json")
+                self.assertEqual(resource["alternateName"],
+                                 json.load(open(manifest, encoding="utf-8"))["displayTitleEn"])
                 self.assertEqual(resource["provider"], {"@id": self.SITE + "/#org"})
                 self.assertEqual(resource["author"], {"@id": self.SITE + "/#instructor"})
                 self.assertTrue(resource["teaches"].startswith("شرح "))
-                # الموقع مجاني إلى الأبد بقول المالك؛ والخاصية صادقة هنا ولا تُنتج
-                # عنصر «Paywalled Content» (قيس في 2026-12-23 على تبويب Code).
-                self.assertTrue(resource["isAccessibleForFree"])
                 self.assertRegex(resource["dateModified"], r"^\d{4}-\d{2}-\d{2}$")
                 self.assertRegex(resource["datePublished"], r"^\d{4}-\d{2}-\d{2}$")
                 course = self._by_type(graph, "Course")
@@ -819,6 +834,19 @@ class StructuredDataTests(unittest.TestCase):
                 for item in items:
                     self.assertTrue(item["url"].startswith(self.SITE + url))
                     self.assertTrue(item["name"])
+
+    def test_the_terms_page_carries_the_trail_it_shows(self):
+        """صفحة الشروط تعرض «الرئيسية ‹ حقوق النشر وشروط الاستخدام»، فتحمله وسمًا."""
+        graph = self._graph(self._pages()["/terms/"])
+        crumbs = self._by_type(graph, "BreadcrumbList")
+        self.assertEqual(len(crumbs), 1)
+        items = crumbs[0]["itemListElement"]
+        self.assertEqual([(c["position"], c["name"]) for c in items],
+                         [(1, "الرئيسية"), (2, "حقوق النشر وشروط الاستخدام")])
+        self.assertEqual(items[0]["item"], self.SITE + "/")
+        self.assertNotIn("item", items[1])
+        page = [n for n in graph if n["@type"] in ("WebPage", "CollectionPage")][0]
+        self.assertEqual(page["breadcrumb"], {"@id": self.SITE + "/terms/#breadcrumb"})
 
     def test_the_schema_check_tool_finds_nothing(self):
         sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
