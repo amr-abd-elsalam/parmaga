@@ -2073,7 +2073,10 @@ body:not(.page-lesson) .site-footer {
   .pg-lesson-board-tab {
     /* قلم على الحافة لا تبويب: الشكل نفسه هو ما يُستدعى به البورد، ولونه
        لون الحبر الذي في اليد (يبدّله syncTabInk مع كل اختيار). */
-    --pg-pen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 96'%3E%3Crect x='15' y='0' width='3' height='10' rx='1.5'/%3E%3Crect x='6' y='5' width='12' height='58' rx='2.5'/%3E%3Crect x='7' y='63' width='10' height='6' rx='1'/%3E%3Cpath d='M7 69h10l-5 21z'/%3E%3C/svg%3E");
+    --pg-pen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 96'%3E%3Crect x='4' y='1' width='3' height='24' rx='1.5'/%3E%3Crect x='6' y='5' width='12' height='59' rx='2.5'/%3E%3Crect x='7' y='66' width='10' height='5' rx='1'/%3E%3Cpath d='M8 71h8l-4 20z'/%3E%3C/svg%3E");
+    /* الهالة: الهيئة نفسها بحدّ 3 وحدات حولها، تُرسم على عنصر خلف القلم
+       فيبقى الحدّ الورقي ظاهرًا على إطار الخشب (‏2.1:1 بلا حدّ). */
+    --pg-pen-halo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 96' fill='%23fff' stroke='%23fff' stroke-width='3' stroke-linejoin='round'%3E%3Crect x='4' y='1' width='3' height='24' rx='1.5'/%3E%3Crect x='6' y='5' width='12' height='59' rx='2.5'/%3E%3Crect x='7' y='66' width='10' height='5' rx='1'/%3E%3Cpath d='M8 71h8l-4 20z'/%3E%3C/svg%3E");
     position: absolute;
     inset-inline-end: 0;
     inset-block-start: 50%;
@@ -2097,37 +2100,41 @@ body:not(.page-lesson) .site-footer {
     justify-content: center;
     gap: 6px;
   }
-  .pg-lesson-board-tab::after {
-    content: "";
-    display: block;
-    inline-size: 12px;
-    block-size: 12px;
-    background-color: currentColor;
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
-  }
   /* جسم القلم قناع واحد بلون الحبر، والحلقة الورقية حوله تمنع اختفاءه فوق
      رسم داكن. الحجم 22×76 داخل مقاس التبويب نفسه 24×96، فالهندسة لم تتغيّر. */
   .pg-lesson-board-button.pg-lesson-board-tab::before {
     order: 2;
     inline-size: 22px;
     block-size: 76px;
+    margin-block-start: -76px;
     border-radius: 0;
     background-color: var(--pg-navy-700);
     -webkit-mask-image: var(--pg-pen);
     mask-image: var(--pg-pen);
     box-shadow: none;
-    /* هالة ورقية وظل ناعم: القلم يقف على الورق لا داخله. */
-    filter: drop-shadow(0 0 1px var(--pg-paper)) drop-shadow(0 0 2px var(--pg-paper)) drop-shadow(2px 2px 6px rgba(20, 30, 50, .3));
   }
   .pg-lesson-board-button.pg-lesson-board-tab.pg-i-rd::before {
     background-color: var(--pg-red-600);
   }
   /* سهم الفتح فوق القلم يبقى مقروءًا فوق أي رسم بالحلقة نفسها. */
+  /* الهالة خلف القلم عنصر مستقل: الحدّ الورقي لا يرسمه filter لأن الظل يغطّيه،
+     والقلم يعبر إطار الخشب في حافة الصفحة (‏2.1:1 بلا حدّ). ترتيبها 1 فيُرسم
+     قبل القلم، وهامش القلم السالب يجعلها في صندوقه نفسه. */
   .pg-lesson-board-tab::after {
-    /* السهم فوق القلم: القلم يشير إلى أسفل، والسهم يقول إن اللمس يفتح. */
+    content: "";
     order: 1;
-    filter: drop-shadow(0 0 1px var(--pg-paper)) drop-shadow(0 0 2px var(--pg-paper));
+    display: block;
+    inline-size: 22px;
+    block-size: 76px;
+    background-color: var(--pg-paper);
+    -webkit-mask-image: var(--pg-pen-halo);
+    mask-image: var(--pg-pen-halo);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
   }
 
   /* ✕ آخر عنصر داخل اللوح نفسه: بطاقة واحدة لا بطاقتان، والفاصل 12px
