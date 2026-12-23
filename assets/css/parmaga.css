@@ -2071,6 +2071,9 @@ body:not(.page-lesson) .site-footer {
   /* مطويًا يبقى تبويب رفيع على الحافة نفسها، لا قرص فوق الرسم: ما تبقّى من
      عرض العمود (من 24 إلى 74) يعود قماشًا يُكتب عليه. */
   .pg-lesson-board-tab {
+    /* قلم على الحافة لا تبويب: الشكل نفسه هو ما يُستدعى به البورد، ولونه
+       لون الحبر الذي في اليد (يبدّله syncTabInk مع كل اختيار). */
+    --pg-pen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 96'%3E%3Crect x='15' y='0' width='3' height='10' rx='1.5'/%3E%3Crect x='6' y='5' width='12' height='58' rx='2.5'/%3E%3Crect x='7' y='63' width='10' height='6' rx='1'/%3E%3Cpath d='M7 69h10l-5 21z'/%3E%3C/svg%3E");
     position: absolute;
     inset-inline-end: 0;
     inset-block-start: 50%;
@@ -2078,15 +2081,10 @@ body:not(.page-lesson) .site-footer {
     inline-size: 24px;
     block-size: 96px;
     padding: 0;
-    border: var(--pg-border-width-strong) solid var(--pg-wood-700);
-    border-inline-end: 0;
-    border-start-end-radius: 12px;
-    border-end-end-radius: 12px;
-    background: linear-gradient(90deg, rgba(253, 251, 242, .82), rgba(253, 251, 242, .92));
-    -webkit-backdrop-filter: blur(18px) saturate(1.3);
-    backdrop-filter: blur(18px) saturate(1.3);
+    border: 0;
+    background: transparent;
     color: var(--pg-navy-700);
-    box-shadow: 0 0 0 1.5px var(--pg-navy-900), 2px 2px 12px rgba(20, 30, 50, .22);
+    box-shadow: none;
   }
   /* hidden لا يكفي: display:flex أدناه يغلب قاعدة المتصفح للسمة. */
   .pg-lesson-board-tab[hidden] { display: none !important; }
@@ -2108,15 +2106,28 @@ body:not(.page-lesson) .site-footer {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
   }
-  .pg-lesson-board-tab::before {
-    content: "";
-    display: block;
-    inline-size: 16px;
-    block-size: 16px;
-    margin: auto;
-    background-color: currentColor;
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
+  /* جسم القلم قناع واحد بلون الحبر، والحلقة الورقية حوله تمنع اختفاءه فوق
+     رسم داكن. الحجم 22×76 داخل مقاس التبويب نفسه 24×96، فالهندسة لم تتغيّر. */
+  .pg-lesson-board-button.pg-lesson-board-tab::before {
+    order: 2;
+    inline-size: 22px;
+    block-size: 76px;
+    border-radius: 0;
+    background-color: var(--pg-navy-700);
+    -webkit-mask-image: var(--pg-pen);
+    mask-image: var(--pg-pen);
+    box-shadow: none;
+    /* هالة ورقية وظل ناعم: القلم يقف على الورق لا داخله. */
+    filter: drop-shadow(0 0 1px var(--pg-paper)) drop-shadow(0 0 2px var(--pg-paper)) drop-shadow(2px 2px 6px rgba(20, 30, 50, .3));
+  }
+  .pg-lesson-board-button.pg-lesson-board-tab.pg-i-rd::before {
+    background-color: var(--pg-red-600);
+  }
+  /* سهم الفتح فوق القلم يبقى مقروءًا فوق أي رسم بالحلقة نفسها. */
+  .pg-lesson-board-tab::after {
+    /* السهم فوق القلم: القلم يشير إلى أسفل، والسهم يقول إن اللمس يفتح. */
+    order: 1;
+    filter: drop-shadow(0 0 1px var(--pg-paper)) drop-shadow(0 0 2px var(--pg-paper));
   }
 
   /* ✕ آخر عنصر داخل اللوح نفسه: بطاقة واحدة لا بطاقتان، والفاصل 12px
@@ -2125,8 +2136,10 @@ body:not(.page-lesson) .site-footer {
     margin-block-start: 8px;
   }
 
+  /* الإغلاق آخر العمود بفاصل ظاهر عن زر الإخفاء فوقه (12px فوق فاصل
+     المجموعة 8px)، فيُقرأ زرين لا زرًّا واحدًا. */
   .pg-lesson-board-close {
-    margin-block-start: 0;
+    margin-block-start: 12px;
   }
 
   /* متصفح بلا ضباب: لوح ورقي معتم بدل نص على خلفية لا نعرفها. */
