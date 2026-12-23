@@ -78,24 +78,34 @@
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
- "@type": "WebSite",
- "name": "برمجة",
- "alternateName": "Parmaga",
- "url": "https://parmaga.com/",
- "inLanguage": "ar"
-}
-</script>
-<script type="application/ld+json">
-{
- "@context": "https://schema.org",
- "@type": "Person",
- "name": "م. عمرو عبدالسلام",
- "url": "https://parmaga.com/",
- "worksFor": {
-  "@type": "EducationalOrganization",
-  "name": "Parmaga",
-  "url": "https://parmaga.com/"
- }
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://parmaga.com/#website",
+   "name": "Parmaga",
+   "alternateName": "برمجة",
+   "url": "https://parmaga.com/",
+   "inLanguage": "ar",
+   "publisher": {
+    "@id": "https://parmaga.com/#org"
+   }
+  },
+  {
+   "@type": "EducationalOrganization",
+   "@id": "https://parmaga.com/#org",
+   "name": "Parmaga",
+   "url": "https://parmaga.com/"
+  },
+  {
+   "@type": "Person",
+   "@id": "https://parmaga.com/#instructor",
+   "name": "م. عمرو عبدالسلام",
+   "url": "https://parmaga.com/",
+   "worksFor": {
+    "@id": "https://parmaga.com/#org"
+   }
+  }
+ ]
 }
 </script>
 
