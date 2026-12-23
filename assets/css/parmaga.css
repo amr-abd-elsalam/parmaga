@@ -1974,7 +1974,10 @@ body:not(.page-lesson) .site-footer {
     .pg-lesson-board-tools {
       display: grid;
       grid-template-columns: repeat(2, var(--pg-touch-target));
-      gap: 4px;
+      /* فراغ 2px وحشو 2px في الشاشة القصيرة: يوفّران 12px حتى يبقى فاصل
+         الإغلاق 32px واللوح كله داخل النافذة بلا تمرير. */
+      gap: 2px;
+      padding: 2px;
     }
     .pg-lesson-board-tools > :nth-child(3),
     .pg-lesson-board-tools > :nth-child(5),
@@ -2143,10 +2146,10 @@ body:not(.page-lesson) .site-footer {
     margin-block-start: 8px;
   }
 
-  /* الإغلاق آخر العمود بفاصل ظاهر عن زر الإخفاء فوقه (12px فوق فاصل
-     المجموعة 8px)، فيُقرأ زرين لا زرًّا واحدًا. */
+  /* الإغلاق آخر العمود بفاصل ظاهر عن زر الإخفاء فوقه: 28px هامش + 4px فراغ
+     العمود = 32px، لأن 16px قرأها المالك مجموعة واحدة. */
   .pg-lesson-board-close {
-    margin-block-start: 12px;
+    margin-block-start: 28px;
   }
 
   /* متصفح بلا ضباب: لوح ورقي معتم بدل نص على خلفية لا نعرفها. */
