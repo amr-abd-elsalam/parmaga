@@ -1603,10 +1603,11 @@ body:not(.page-lesson) .site-footer {
 
    ADR-0020: شريط سفلي كامل العرض على index وعلى 404 وحدهما، ولا شريط في
    صفحة الدرس (E4 = تفعيل مسار F1 المنصوص في §11.6). والحجز دائم غير مشروط
-   اقتداءً بحجز أدوات العارض القائم، فصفر إزاحة عند الظهور والإخفاء. وخانة
-   CTA محجوزة داخل ابن .hero الأول فظهور الزر لا يغيّر ارتفاعه (E7). وثلاث
-   قواعد على عناصر مضيفة فقط ولا رابعة (E2). ولا قاعدة :focus-visible هنا:
-   القاعدة العامة element-based وثنائية الطبقة وأقوى على كل سطح (E10).
+   اقتداءً بحجز أدوات العارض القائم، فصفر إزاحة عند الظهور والإخفاء.
+   وCTA المقدمة في تدفق الحاضن بفئة الموقع الثانوية .action-link، فلا خانة
+   محجوزة ولا موضع مطلق ولا لون محلي (ADR-0020 ملحق 1)، وبقيت قاعدتان على
+   عناصر مضيفة لا ثلاث (E2). ولا قاعدة :focus-visible هنا: القاعدة العامة
+   element-based وثنائية الطبقة وأقوى على كل سطح (E10).
    ========================================================================== */
 
 .pg-install,
@@ -1640,14 +1641,6 @@ body:not(.page-lesson) .site-footer {
       var(--pg-space-4) + var(--pg-install-bar-block-size) +
         env(safe-area-inset-bottom, 0px)
     );
-  }
-
-  /* قاعدة مضيفة 3 (E7): خانة CTA محجوزة من أول رسم، فظهور الزر لا يغيّر
-     ارتفاع الحاضن ولا مرة، ولا يحرّك h1 عبر align-items: center في .hero. */
-  .hero > div:first-child {
-    --pg-install-cta-slot: calc(var(--pg-touch-target) + var(--pg-space-9));
-    position: relative;
-    padding-block-end: var(--pg-install-cta-slot);
   }
 
   /* الشريط: ارتفاعه معرَّف صراحةً لا مشتقًا من المحتوى، وطوله الكلي يساوي
@@ -1709,38 +1702,22 @@ body:not(.page-lesson) .site-footer {
     appearance: none;
   }
 
-  /* CTA في خانته المحجوزة. التطبيع بخصائص مفردة لا شورت-هاند: font: inherit
-     يمسح font-weight: 700 الموروث من مجموعة .button لأن قسمنا لاحق (E10). */
+  /* CTA في تدفق الحاضن بفئة .action-link، فالشكل كله من المكوّن العام ولا
+     لون محلي ولا موضع مطلق (ADR-0020 ملحق 1). والتطبيع هنا لفروق UA بين a
+     وbutton وحدها، بخصائص مفردة لا شورت-هاند: font: inherit يمسح
+     font-weight: 700 الموروث من المجموعة المشتركة لأن قسمنا لاحق (E10). */
   .pg-install-cta {
-    position: absolute;
     display: inline-flex;
-    inset-block-end: 0;
-    inset-inline-start: 0;
-    max-inline-size: 100%;
     margin-block: var(--pg-space-0);
     font-family: inherit;
     font-size: inherit;
     line-height: inherit;
     cursor: pointer;
     appearance: none;
-    border-color: var(--pg-blue-500);
-    background: var(--pg-blue-500);
-    color: var(--pg-paper);
   }
 
   .pg-install-cta[hidden] {
     display: none;
-  }
-
-  /* الخلفية تبقى زرقاء في hover فلا يعود CTA إلى Navy الموروث من
-     .button:hover ذي الوزن النوعي المساوي؛ والفرق غير اللوني تسطير وحدّ
-     أغمق. وقاعدة active العامة لا تضبط خلفية فتبقى الخانة زرقاء فيها. */
-  .pg-install-cta:hover {
-    border-color: var(--pg-navy-900);
-    background: var(--pg-blue-500);
-    color: var(--pg-paper);
-    text-decoration: underline;
-    text-underline-offset: var(--pg-space-1);
   }
 
   .pg-install-button {
@@ -1816,10 +1793,6 @@ body:not(.page-lesson) .site-footer {
   .page-home,
   .page-not-found {
     --pg-install-bar-block-size: calc(var(--pg-touch-target) + var(--pg-space-7));
-  }
-
-  .hero > div:first-child {
-    --pg-install-cta-slot: calc(var(--pg-touch-target) + var(--pg-space-3));
   }
 
   .pg-install-banner {
