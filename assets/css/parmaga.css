@@ -1968,6 +1968,21 @@ body:not(.page-lesson) .site-footer {
     margin-block-start: 8px;
   }
 
+  /* شاشة قصيرة: تسعة أهداف 44px لا تسع عمودًا واحدًا داخل 390px، والعمود
+     الواحد كان يمرّر داخليًا فيحبس زر الإغلاق. عمودان بدل تمرير. */
+  @media (max-height: 520px) {
+    .pg-lesson-board-tools {
+      display: grid;
+      grid-template-columns: repeat(2, var(--pg-touch-target));
+      gap: 4px;
+    }
+    .pg-lesson-board-tools > :nth-child(3),
+    .pg-lesson-board-tools > :nth-child(5),
+    .pg-lesson-board-hide {
+      margin-block-start: 0;
+    }
+  }
+
   .pg-lesson-board-button {
     flex: 0 0 auto;
     inline-size: var(--pg-touch-target);
