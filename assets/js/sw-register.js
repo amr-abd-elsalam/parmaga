@@ -74,9 +74,21 @@
     }).catch(function () {});
   }
 
+  /* العنوان يحمل بصمة البناء: الصفحة لا تُخزَّن على الحافة، و/sw.js يُخزَّن
+     أربع ساعات، فبلا البصمة يبقى العامل القديم يخدم الزائر بعد النشر. وتبقى
+     /sw.js بلا بصمة، فيستطيع عامل قديم مسجَّل عليها أن يحدّث نفسه ويسلّم. */
+  function workerUrl() {
+    var el = document.currentScript || document.querySelector('script[data-sw-build]');
+    var build = el && el.getAttribute('data-sw-build');
+    if (build && /^[0-9a-f]{8}$/.test(build) && build !== '00000000') {
+      return '/sw.js?v=' + build;
+    }
+    return '/sw.js';
+  }
+
   window.addEventListener('load', function () {
     if (off()) { return; }
-    navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(function () {
+    navigator.serviceWorker.register(workerUrl(), { scope: '/' }).then(function () {
       if (document.body && document.body.classList.contains('page-lesson')) {
         prefetchLessonAudio();
       }

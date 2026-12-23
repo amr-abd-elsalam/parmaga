@@ -235,7 +235,7 @@ def stamp_footer_year(html, year=None):
 def stamp_versions(html, css_v=None, js_v=None):
     """الختم من مكان واحد: الورقة والسكربت والسنة وصور الدروس معًا."""
     stamped = stamp_footer_year(stamp_script_version(stamp_css_version(html, css_v), js_v))
-    return stamp_svg_versions(stamped)
+    return stamp_sw_build(stamp_svg_versions(stamped))
 
 
 _STATIC_SCHEMA_ROUTES = {"index.html": "/", "terms/index.html": "/terms/"}
@@ -342,16 +342,34 @@ def service_worker_precache():
     return urls
 
 
-def stamp_service_worker():
-    """BUILD وقائمة القشرة في sw.js من الملفات نفسها، لا من رقم مكتوب بيد."""
-    if not os.path.isfile(SW_PATH):
-        return None
+def service_worker_build():
+    """بصمة البناء: CSS وJS مرتّبة، نفسها في sw.js وفي الصفحات."""
     digest = hashlib.sha256()
     for path in [Path(REPO_ROOT) / "assets" / "css" / "parmaga.css"] + \
             sorted((Path(REPO_ROOT) / "assets" / "js").glob("*.js")):
         if path.is_file():
             digest.update(hashlib.sha256(path.read_bytes()).hexdigest().encode("ascii"))
-    build = digest.hexdigest()[:8]
+    return digest.hexdigest()[:8]
+
+
+def stamp_sw_build(html):
+    """بصمة العامل في الصفحة، فيُسجَّل /sw.js?v=<build> لا عنوانًا ثابتًا.
+
+    الصفحات لا تُخزَّن على الحافة (max-age=600 وcf-cache-status: DYNAMIC)،
+    بخلاف /sw.js الذي يُخزَّن أربع ساعات. فالبصمة في الصفحة تجعل لكل نشر
+    عنوان عامل جديدًا، فيُخفق الكاش على الحافة ويصل العامل الجديد في الزيارة
+    التالية لا بعد أربع ساعات. و/sw.js نفسه يبقى بلا بصمة، فيستطيع عامل قديم
+    مسجَّل عليه أن يحدّث نفسه ويسلّم.
+    """
+    return re.sub(r'data-sw-build="[0-9a-f]{8}"',
+                  'data-sw-build="%s"' % service_worker_build(), html)
+
+
+def stamp_service_worker():
+    """BUILD وقائمة القشرة في sw.js من الملفات نفسها، لا من رقم مكتوب بيد."""
+    if not os.path.isfile(SW_PATH):
+        return None
+    build = service_worker_build()
     precache = service_worker_precache()
     before = read_text(SW_PATH)
     after = re.sub(r"var BUILD = '[^']*';", "var BUILD = '%s';" % build, before, count=1)
