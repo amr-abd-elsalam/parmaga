@@ -28,36 +28,25 @@
  "@graph": [
   {
    "@type": "Course",
+   "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course",
    "name": "البرمجة والذكاء الاصطناعي — الصف الثاني الثانوي، البكالوريا",
    "description": "منهج البرمجة والذكاء الاصطناعي للصف الثاني الثانوي في نظام البكالوريا المصرية، سبع وحدات موزعة على ترمين: الترم الأول أربع وحدات، والترم الثاني ثلاث لم تُنشر بعد.",
    "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/",
    "inLanguage": "ar",
    "educationalLevel": "الصف الثاني الثانوي",
-   "isAccessibleForFree": true,
    "provider": {
     "@id": "https://parmaga.com/#org"
    },
    "author": {
     "@id": "https://parmaga.com/#instructor"
    },
-   "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course",
-   "offers": {
-    "@type": "Offer",
-    "category": "Free",
-    "price": "0",
-    "priceCurrency": "EGP",
-    "availability": "https://schema.org/InStock"
-   },
-   "hasCourseInstance": [
-    {
-     "@type": "CourseInstance",
-     "courseMode": "online",
-     "name": "دروس مسجلة تُقرأ وتُسمع في أي وقت"
-    }
-   ]
+   "instructor": {
+    "@id": "https://parmaga.com/#instructor"
+   }
   },
   {
    "@type": "BreadcrumbList",
+   "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#breadcrumb",
    "itemListElement": [
     {
      "@type": "ListItem",
@@ -73,15 +62,54 @@
    ]
   },
   {
+   "@type": "WebPage",
+   "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#webpage",
+   "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/",
+   "name": "البرمجة والذكاء الاصطناعي — الصف الثاني الثانوي، البكالوريا",
+   "inLanguage": "ar",
+   "isPartOf": {
+    "@id": "https://parmaga.com/#website"
+   },
+   "breadcrumb": {
+    "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#breadcrumb"
+   },
+   "mainEntity": {
+    "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://parmaga.com/#website",
+   "name": "Parmaga",
+   "alternateName": "برمجة",
+   "url": "https://parmaga.com/",
+   "inLanguage": "ar",
+   "publisher": {
+    "@id": "https://parmaga.com/#org"
+   }
+  },
+  {
    "@type": "EducationalOrganization",
    "@id": "https://parmaga.com/#org",
    "name": "Parmaga",
-   "url": "https://parmaga.com/"
+   "alternateName": "برمجة",
+   "url": "https://parmaga.com/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://parmaga.com/assets/images/fav192.png",
+    "width": 192,
+    "height": 192
+   },
+   "sameAs": [
+    "https://www.facebook.com/parmaga",
+    "https://www.youtube.com/@parmagaa"
+   ]
   },
   {
    "@type": "Person",
    "@id": "https://parmaga.com/#instructor",
    "name": "م. عمرو عبدالسلام",
+   "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
    "url": "https://parmaga.com/",
    "worksFor": {
     "@id": "https://parmaga.com/#org"

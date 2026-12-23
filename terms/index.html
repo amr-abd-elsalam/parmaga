@@ -44,15 +44,51 @@
  "@graph": [
   {
    "@type": "WebPage",
-   "name": "حقوق النشر وشروط الاستخدام",
+   "@id": "https://parmaga.com/terms/#webpage",
    "url": "https://parmaga.com/terms/",
+   "name": "حقوق النشر وشروط الاستخدام",
    "inLanguage": "ar",
    "isPartOf": {
-    "@type": "WebSite",
-    "name": "برمجة",
-    "url": "https://parmaga.com/"
+    "@id": "https://parmaga.com/#website"
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://parmaga.com/#website",
+   "name": "Parmaga",
+   "alternateName": "برمجة",
+   "url": "https://parmaga.com/",
+   "inLanguage": "ar",
+   "publisher": {
+    "@id": "https://parmaga.com/#org"
+   }
+  },
+  {
+   "@type": "EducationalOrganization",
+   "@id": "https://parmaga.com/#org",
+   "name": "Parmaga",
+   "alternateName": "برمجة",
+   "url": "https://parmaga.com/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "https://parmaga.com/assets/images/fav192.png",
+    "width": 192,
+    "height": 192
    },
-   "@id": "https://parmaga.com/terms/#webpage"
+   "sameAs": [
+    "https://www.facebook.com/parmaga",
+    "https://www.youtube.com/@parmagaa"
+   ]
+  },
+  {
+   "@type": "Person",
+   "@id": "https://parmaga.com/#instructor",
+   "name": "م. عمرو عبدالسلام",
+   "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
+   "url": "https://parmaga.com/",
+   "worksFor": {
+    "@id": "https://parmaga.com/#org"
+   }
   }
  ]
 }
