@@ -77,7 +77,7 @@ ALLOWED_URL_LITERALS = (
     "'.hero a.button[href^=\"https://wa.me/\"]'",
 )
 
-ALLOWED_HOST_SELECTORS = ('.page-home', '.page-not-found', '.hero > div:first-child')
+ALLOWED_HOST_SELECTORS = ('.page-home', '.page-not-found')
 
 
 def read_bytes(path):
@@ -181,8 +181,8 @@ class TestPages(unittest.TestCase):
         """الوحدانية المقصودة هي وحدانية ما يطابق WA_SELECTOR داخل .hero.
 
         ensureCta يُدرج بعد أول مطابقة لـ.hero a.button[href^="https://wa.me/"]،
-        والخانة محجوزة في .hero > div:first-child، فتعدد المراسي داخل البطل
-        وحده هو ما يجعل الموضع رهين ترتيب المصدر ويكسر E7. روابط واتساب
+        فتعدد المراسي داخل البطل وحده هو ما يجعل الموضع رهين ترتيب المصدر.
+        روابط واتساب
         خارج البطل (action-link في قسم التواصل) لا يراها المحدد.
         """
         text = read_text(INDEX_PATH)
@@ -240,7 +240,26 @@ class TestScriptContract(unittest.TestCase):
         self.assertNotIn('anchor.remove', body)
         self.assertNotIn("setAttribute('href'", body)
         self.assertNotIn("createElement('div')", body)
-        self.assertIn("node.className = 'button pg-install-cta';", self.js)
+        self.assertIn("node.className = 'action-link pg-install-cta';", self.js)
+
+    def test_cta_has_one_short_label_and_the_mechanism_lives_in_the_action(self):
+        """نصّ واحد قصير على المنصتين، والميكانيزم في النافذة أو في المطالبة الأصلية."""
+        self.assertIn("var LABEL_CTA = 'أضف إلى الشاشة الرئيسية';", self.js)
+        self.assertEqual(self.js.count("var LABEL_CTA"), 1)
+        for long_label in ('ثبّت التطبيق',
+                           'أضفها من زر المشاركة إلى الشاشة الرئيسية'):
+            self.assertNotIn(long_label, self.js, long_label)
+        self.assertIn(
+            'cta.textContent = LABEL_CTA;', function_body(self.js, 'revealCta'))
+        self.assertIn(
+            'document.createTextNode(LABEL_CTA)', function_body(self.js, 'buildCta'))
+        self.assertIn('var STEPS = [', self.js)
+        self.assertIn('اضغط زر المشاركة في Safari.', self.js)
+
+    def test_ios_dialog_creates_its_root_on_demand(self):
+        """زر iOS يفتح النافذة من أول ضغطة، لا بعد أن ينشئها الشريط بعد 30 ثانية."""
+        body = function_body(self.js, 'openDialog')
+        self.assertIn('if (!root && !ensureRoot()) {', body)
 
     def test_prompt_is_gesture_only(self):
         self.assertEqual(self.js.count('.prompt()'), 1)
@@ -338,7 +357,7 @@ class TestScriptContract(unittest.TestCase):
 
     def test_approved_texts_and_language_tagging(self):
         for text in ('Parmaga على شاشتك الرئيسية', 'Install app',
-                     'طريقة الإضافة', 'أضف Parmaga إلى شاشتك الرئيسية',
+                     'طريقة الإضافة', 'أضف إلى الشاشة الرئيسية',
                      'ليس الآن', 'إضافة Parmaga إلى الشاشة الرئيسية',
                      'إغلاق', 'اضغط زر المشاركة في Safari.',
                      'ترويج تثبيت التطبيق'):
@@ -453,26 +472,23 @@ class TestStyles(unittest.TestCase):
                      'will-change:', 'animation:', 'transition:'):
             self.assertNotIn(prop, self.section, prop)
 
-    def test_cta_is_distinct_from_whatsapp_by_tokens_only(self):
-        """CTA أزرق حدًّا وخلفية ونصه ورقي، بلا قيمة خام وبلا حركة."""
+    def test_cta_takes_its_look_from_the_site_secondary_component(self):
+        """الشكل من .action-link العام: لا لون ولا حشوة ولا حدّ محلي في قاعدة CTA."""
         cta = css_rule(self.section, '.pg-install-cta {')
-        self.assertIn('border-color: var(--pg-blue-500);', cta)
-        self.assertIn('background: var(--pg-blue-500);', cta)
-        self.assertIn('color: var(--pg-paper);', cta)
-        self.assertNotIn('var(--pg-navy-700)', cta)
-        hover = css_rule(self.section, '.pg-install-cta:hover {')
-        self.assertIn('background: var(--pg-blue-500);', hover)
-        self.assertIn('color: var(--pg-paper);', hover)
-        self.assertIn('border-color: var(--pg-navy-900);', hover)
-        self.assertIn('text-decoration: underline;', hover)
-        self.assertIn('text-underline-offset: var(--pg-space-1);', hover)
-        self.assertNotIn('background: var(--pg-navy-900);', hover)
-        self.assertNotIn('background: var(--pg-navy-700);', hover)
-        for rule in (cta, hover):
-            self.assertIsNone(re.search(r'#[0-9A-Fa-f]{3,8}', rule), rule)
-            for prop in ('transform', 'transition', 'animation'):
-                self.assertNotIn(prop, rule, prop)
+        for prop in ('background', 'border', 'border-color', 'color',
+                     'padding', 'font-weight'):
+            self.assertIsNone(
+                re.search(r'(^|[\s;{])' + prop + r'\s*:', cta), (prop, cta))
+        self.assertIsNone(re.search(r'#[0-9A-Fa-f]{3,8}', cta), cta)
+        self.assertNotIn('.pg-install-cta:hover', self.css)
         self.assertNotIn('.pg-install-cta:focus-visible', self.css)
+        for prop in ('transform', 'transition', 'animation'):
+            self.assertNotIn(prop, cta, prop)
+        secondary = css_rule(self.css, '.action-link,\r\n.phone-link {')
+        self.assertIn('border: var(--pg-border-width) solid var(--pg-navy-700);',
+                      secondary)
+        self.assertIn('background: var(--pg-paper-2);', secondary)
+        self.assertIn('color: var(--pg-navy-700);', secondary)
 
     def test_shared_button_contract_is_unchanged(self):
         """واتساب يبقى Navy: عقد .button العام لم يمسّه تمييز CTA."""
@@ -493,7 +509,7 @@ class TestStyles(unittest.TestCase):
         self.assertIn('text-underline-offset: var(--pg-space-1);', active)
         self.assertNotIn('background:', active)
 
-    def test_only_three_host_rules_exist(self):
+    def test_only_two_host_rules_exist(self):
         selectors = selector_lines(self.section)
         for host in ALLOWED_HOST_SELECTORS:
             self.assertIn(host, selectors, host)
@@ -541,16 +557,15 @@ class TestStyles(unittest.TestCase):
             self.section.find(wide_query), self.section.find(wide)
         )
 
-    def test_cta_slot_guarantees_zero_shift(self):
-        host = css_rule(self.section, '.hero > div:first-child')
-        self.assertIn('position: relative;', host)
-        self.assertIn('padding-block-end: var(--pg-install-cta-slot);', host)
-        self.assertNotIn('padding:', host)
+    def test_cta_is_in_flow_and_the_hero_host_rule_is_gone(self):
+        """لا خانة محجوزة ولا موضع مطلق: CTA في التدفق بعد رابط واتساب (ملحق 1)."""
+        self.assertNotIn('.hero > div:first-child', self.css)
+        self.assertNotIn('--pg-install-cta-slot', self.css)
         cta = css_rule(self.section, '.pg-install-cta {')
-        self.assertIn('position: absolute;', cta)
-        self.assertIn('inset-block-end: 0;', cta)
-        self.assertIn('inset-inline-start: 0;', cta)
-        self.assertEqual(self.section.count('--pg-install-cta-slot:'), 2)
+        self.assertNotIn('position: absolute;', cta)
+        self.assertNotIn('inset-block-end', cta)
+        self.assertNotIn('inset-inline-start', cta)
+        self.assertIn('display: inline-flex;', cta)
 
     def test_single_layer_below_thirty(self):
         layers = re.findall(r'z-index:\s*(\d+)', self.section)
