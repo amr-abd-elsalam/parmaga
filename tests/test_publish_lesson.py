@@ -757,13 +757,24 @@ class StructuredDataTests(unittest.TestCase):
                 unit = url.rsplit("/lesson-", 1)[0] + "/"
                 # الوحدة تُعرَّف في السطر نفسه بمعرّفها واسمها ورابطها، فلا إحالة
                 # معلّقة إلى عقدة لا وجود لها في هذه الصفحة.
-                self.assertEqual(len(resource["isPartOf"]), 2)
-                parent_unit, parent_course = resource["isPartOf"]
-                self.assertEqual(parent_unit["@id"], self.SITE + unit + "#webpage")
-                self.assertEqual(parent_unit["@type"], "CollectionPage")
-                self.assertEqual(parent_unit["url"], self.SITE + unit)
-                self.assertTrue(parent_unit["name"])
-                self.assertEqual(parent_course, {"@id": self.COURSE_ID})
+                # الوحدة صارت عقدة Syllabus معرَّفة في الصفحة نفسها، والدرس
+                # يحيل إليها بـ@id كما يحيل إلى المقرر.
+                self.assertEqual(resource["isPartOf"], [{"@id": self.SITE + unit + "#unit"},
+                                                        {"@id": self.COURSE_ID}])
+                syllabus = self._by_type(graph, "Syllabus")
+                self.assertEqual(len(syllabus), 1)
+                self.assertEqual(syllabus[0]["@id"], self.SITE + unit + "#unit")
+                self.assertEqual(syllabus[0]["url"], self.SITE + unit)
+                self.assertTrue(syllabus[0]["name"])
+                self.assertEqual(resource["inLanguage"], ["ar", "en"])
+                self.assertEqual(resource["accessMode"], ["textual", "visual", "auditory"])
+                self.assertNotIn("isAccessibleForFree", resource)
+                self.assertEqual(resource["headline"], resource["alternateName"])
+                manifest = os.path.join(REPO_ROOT, "docs/content/manifests",
+                                        "programming-ai-baccalaureate-2/term-1",
+                                        url.split("/term-1/")[1].rstrip("/") + ".json")
+                self.assertEqual(resource["alternateName"],
+                                 json.load(open(manifest, encoding="utf-8"))["displayTitleEn"])
                 self.assertEqual(resource["provider"], {"@id": self.SITE + "/#org"})
                 self.assertEqual(resource["author"], {"@id": self.SITE + "/#instructor"})
                 self.assertTrue(resource["teaches"].startswith("شرح "))
