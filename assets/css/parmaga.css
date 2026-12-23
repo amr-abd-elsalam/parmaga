@@ -1924,6 +1924,9 @@ body:not(.page-lesson) .site-footer {
     white-space: nowrap;
   }
 
+  /* hidden لا يكفي وحده: قاعدة اللوح تضع display:flex فتغلبه. */
+  .pg-lesson-board-tools[hidden] { display: none !important; }
+
   /* الشريط على الحافة اليسرى في كل عرض: inset-inline-end هي اليسار في RTL،
      فلا استثناء للهاتف ولا انقلاب عند 430px. */
   .pg-lesson-board-toolbar {
@@ -1947,7 +1950,7 @@ body:not(.page-lesson) .site-footer {
     min-block-size: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: var(--pg-space-1);
+    padding: 4px;
     background: var(--pg-paper);
     border: var(--pg-border-width-strong) solid var(--pg-wood-700);
     border-radius: var(--pg-radius-control);
@@ -2042,6 +2045,52 @@ body:not(.page-lesson) .site-footer {
   .pg-lesson-board-button:focus-visible {
     outline: 3px solid #0b57d0;
     outline-offset: 2px;
+  }
+
+  /* مطويًا يبقى تبويب رفيع على الحافة نفسها، لا قرص فوق الرسم: ما تبقّى من
+     عرض العمود (من 24 إلى 74) يعود قماشًا يُكتب عليه. */
+  .pg-lesson-board-tab {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: 50%;
+    margin-block-start: -48px;
+    inline-size: 24px;
+    block-size: 96px;
+    padding: 0;
+    border: var(--pg-border-width-strong) solid var(--pg-wood-700);
+    border-inline-end: 0;
+    border-start-end-radius: var(--pg-radius-control);
+    border-end-end-radius: var(--pg-radius-control);
+    background: var(--pg-paper);
+    color: var(--pg-navy-700);
+    box-shadow: 0 0 0 1.5px var(--pg-navy-900), var(--pg-shadow-paper);
+  }
+  /* التبويب يقول شيئين: ما في اليد (دائرة الحبر الحالي) وأنه يُفتح (سهم). */
+  .pg-lesson-board-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .pg-lesson-board-tab::after {
+    content: "";
+    display: block;
+    inline-size: 12px;
+    block-size: 12px;
+    background-color: currentColor;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
+  }
+  .pg-lesson-board-tab::before {
+    content: "";
+    display: block;
+    inline-size: 16px;
+    block-size: 16px;
+    margin: auto;
+    background-color: currentColor;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
   }
 
   /* ✕ آخر عنصر داخل اللوح نفسه: بطاقة واحدة لا بطاقتان، والفاصل 12px
@@ -2552,17 +2601,6 @@ body:not(.page-lesson) .site-footer {
    لتوقّف الصوت بلا وسيلة إيقاف وهو يرسم. البورد يعلو الشريط العلوي وزر
    الصعود، ولا يعلو شريط التشغيل. */
 .page-lesson:has(.pg-lesson-board-dialog[open]) .lesson-viewer-controls { z-index: 46; }
-/* أدوات البورد تُقرأ فوق أي رسم: لوح ورقي بإطار خشبي وظل، لأن الصفحة نفسها
-   ورقية، فالأزرار الورقية بلا لوح تختفي في الرسم (قيس: أزرار بلون الورق
-   فوق صورة صفحة بيضاء). */
-.pg-lesson-board-tools {
-  background: var(--pg-paper);
-  border: var(--pg-focus-width, 2px) solid var(--pg-wood-700);
-  border-radius: var(--pg-radius-control);
-  padding: var(--pg-space-1);
-  box-shadow: var(--pg-shadow-panel);
-}
-
 /* كل ما يمكن الضغط عليه داخل الحاوية يستعيد المؤشر: الحاوية نفسها شفافة للنقر. */
 .page-lesson .lesson-viewer-controls .viewer-bar,
 .page-lesson .lesson-viewer-controls .viewer-progress,

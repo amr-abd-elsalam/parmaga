@@ -386,42 +386,39 @@ class TestStyles(unittest.TestCase):
         self.assertIn("overflow-y: auto;", tools)
         self.assertIn("overflow-x: hidden;", tools)
 
-    def test_the_rail_never_collapses(self):
-        """الشريط خارج ما دام البورد مفتوحًا: لا مؤقّت ولا لمسة ولا قرص.
+    def test_the_rail_collapses_to_an_edge_tab(self):
+        """مطويًا يبقى تبويب رفيع على الحافة، وما تبقّى من العمود يعود قماشًا.
 
-        قرار المالك (2026-12-23): كل طيّ تلقائي كان يجعل تغيير الأداة لمستين،
-        فحُذف الطيّ كله. وهذا يسقط تعديل ADR-0021 رقم 3 بالكامل: لا مقبض، ولا
-        حالة مطوية يُشار إليها في السكربت أو في فحص المتصفح.
+        قرار المالك (2026-12-23): الإخفاء التلقائي يعود بشرط أن يكون ما يشغله
+        قابلاً للكتابة — لا مربع ميت في وسط سطح الرسم. فالمطوي ليس قرصًا فوق
+        الرسم بل شريط 24×96 على الحافة نفسها، والفتح بلمسة عليه.
         """
         js = read_text(JS_PATH)
-        for gone in (
-            "railHandle",
-            "setRail",
-            "armRailTimer",
-            "railTimer",
-            "aria-expanded",
-            "pg-lesson-board-handle",
-        ):
-            self.assertNotIn(gone, js, gone)
-        self.assertIn("pg-lesson-board-tools", js)
-        self.assertIn("'role', 'group'", js)
+        self.assertIn("function setRail(open) {", js)
+        self.assertIn("function armRailTimer() {", js)
+        self.assertIn("pg-lesson-board-tab", js)
+        self.assertIn("railTab.setAttribute('aria-expanded'", js)
+        self.assertIn("setRail(false);", js, "أول ضربة تنسحب")
         css = read_text(CSS_PATH)
-        self.assertNotIn("pg-lesson-board-handle", css)
-        self.assertNotIn(".pg-lesson-board-tools[hidden]", css)
+        self.assertIn(".pg-lesson-board-tab {", css)
+        self.assertIn("inline-size: 24px;", css)
+        self.assertIn("block-size: 96px;", css)
+        self.assertIn("inset-inline-end: 0;", css)
 
-    def test_the_rail_has_no_hidden_state_left(self):
-        """لا حالة طيّ تُقرأ في السكربت: حُذف setRail ومقبضه مع الطيّ.
+    def test_the_rail_state_is_declared_at_module_scope(self):
+        """ما يقرأه setRail معلَن في نطاق الوحدة، والتبويب موصول بالمجموعة.
 
         كان `tools` مُعلَنًا داخل `buildInterface`، فكل نداء إلى setRail يرمي
-        ReferenceError قبل أن يخفي شيئًا. والآن لا setRail أصلًا، فالفحص
-        يحرس الغياب: لا اسم مقبض ولا مؤقّت ولا سمة طيّ في الملف كله.
+        ReferenceError قبل أن يخفي شيئًا. الفحص يمنع عودته.
         """
         js = read_text(JS_PATH)
-        for gone in ("railHandle", "setRail", "armRailTimer", "railTimer"):
-            self.assertNotIn(gone, js, gone)
-        # ما بقي من حالة الشريط معلَن في نطاق الوحدة.
+        body = js.split("function setRail(open) {")[1].split("\n  }")[0]
+        names = set(re.findall(r"\b([a-z][A-Za-z0-9]*)\.", body))
         module_scope = js.split("function buildInterface()")[0]
-        self.assertIn("var railTools = null;", module_scope)
+        declared = set(re.findall(r"^\s*var ([A-Za-z0-9]+) = ", module_scope, re.M))
+        missing = sorted(n for n in names if n not in declared and n not in ("window", "document"))
+        self.assertEqual([], missing, "setRail reads names not declared at module scope")
+        self.assertIn("railTab.setAttribute('aria-controls', 'pg-lesson-board-tools')", js)
 
     def test_the_board_does_not_take_the_bar_hostage(self):
         """اللوحة غير نمطية: الشريط يبقى حيًّا فوقها، وما تحتها خامل صراحةً."""
@@ -519,18 +516,19 @@ class TestStyles(unittest.TestCase):
 
     def test_only_adr_approved_pixel_literals_are_used(self):
         # قائمة مغلقة، لا مفتوحة: كل بكسلة في هذه الطبقة معتمدة صراحةً.
-        # مواصفة الشريط (2026-12-23) أضافت: 24px للأيقونة، 1.5px للحلقة
-        # الكحلية، 2px للإطار، 3px للحلقة الداخلية والتركيز، 4px فراغ داخل
-        # المجموعة، 8px هامش اللوح. وحُذف استثناء 430px بحذف استعلام الهاتف:
-        # الشريط على الحافة اليسرى في كل عرض. `800px` حد استعلام سطح المكتب
-        # و`0px` احتياطي env()، ولا يقبل أيٌّ منهما متغيّرًا.
+        # مواصفة الشريط (2026-12-23): 24px للأيقونة، 1.5px للحلقة الكحلية،
+        # 2px للإطار، 3px للحلقة الداخلية والتركيز، 4px فراغ داخل المجموعة،
+        # 6px و12px و16px للتبويب (فراغ، سهم، دائرة الحبر)،
+        # وحشو اللوح، 8px هامش الفصل بين المجموعات. وتبويب الحافة 24×96px
+        # بسهم 16px. وحُذف استثناء 430px بحذف استعلام الهاتف. `800px` حد
+        # استعلام سطح المكتب و`0px` احتياطي env()، ولا يقبل أيٌّ منهما متغيّرًا.
         measurements = re.findall(
             r"(?<![-\w])\d+(?:\.\d+)?px",
             self.code,
         )
         self.assertEqual(
             sorted(set(measurements)),
-            ["0px", "1.5px", "24px", "2px", "3px", "4px", "800px", "8px"],
+            ["0px", "1.5px", "12px", "16px", "24px", "2px", "3px", "4px", "6px", "800px", "8px", "96px"],
         )
         self.assertNotIn("430px", measurements, "لا استعلام هاتف يقلب الحافة")
         self.assertEqual(

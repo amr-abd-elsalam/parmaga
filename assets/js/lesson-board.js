@@ -38,6 +38,8 @@
   var clearButton = null;
   var closeButton = null;
   var railTools = null;
+  var railTab = null;
+  var railTimer = null;
   var toolbar = null;
   var status = null;
   var undoStack = [];
@@ -489,6 +491,8 @@
     if (!canStartPointer(event)) {
     return;
     }
+    /* أول ضربة تُنهي الاختيار: الشريط ينسحب إلى تبويب الحافة. */
+    if (railTools && !railTools.hidden) { setRail(false); }
     event.preventDefault();
     activePointerId = event.pointerId;
     activePointerType = event.pointerType;
@@ -627,6 +631,27 @@
     clearBitmap();
     setStatus('تم مسح الكل ويمكن التراجع');
   }
+  function setRail(open) {
+    if (!railTools || !railTab) { return; }
+    if (railTimer) { window.clearTimeout(railTimer); railTimer = null; }
+    railTools.hidden = !open;
+    railTab.hidden = !!open;
+    railTab.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+    armRailTimer();
+    }
+  }
+
+  /* خمول 6 ثوانٍ ينسحب بعده الشريط، ما لم يكن التركيز داخل الأدوات. */
+  function armRailTimer() {
+    if (railTimer) { window.clearTimeout(railTimer); railTimer = null; }
+    railTimer = window.setTimeout(function () {
+    railTimer = null;
+    if (railTools && railTools.contains(document.activeElement)) { armRailTimer(); return; }
+    setRail(false);
+    }, 6000);
+  }
+
   function openBoard() {
     var pageScrollX;
     var pageScrollY;
@@ -640,6 +665,7 @@
     setPageInert(true);
     reserveBarSpace();
     window.scrollTo(pageScrollX, pageScrollY);
+    setRail(true);
     setStatus('البورد جاهز. الأداة الحالية: ' + currentToolName());
     window.requestAnimationFrame(function () {
     resizeCanvas();
@@ -762,6 +788,13 @@
     railTools.className = 'pg-lesson-board-tools';
     railTools.setAttribute('role', 'group');
     railTools.setAttribute('aria-label', 'أدوات البورد');
+    railTools.id = 'pg-lesson-board-tools';
+    railTab = makeButton('', 'أدوات البورد',
+    'pg-lesson-board-button pg-lesson-board-tab pg-i-nv');
+    railTab.setAttribute('aria-expanded', 'true');
+    railTab.setAttribute('aria-controls', 'pg-lesson-board-tools');
+    railTab.hidden = true;
+    railTab.addEventListener('click', function () { setRail(true); });
     drawButton = makeButton(
     0,
     'الرسم باللون الكحلي',
@@ -832,6 +865,7 @@
     dialog.appendChild(title);
     dialog.appendChild(scroller);
     dialog.appendChild(toolbar);
+    dialog.appendChild(railTab);
     dialog.appendChild(status);
     if (!externalOpen) { root.appendChild(openButton); }
     root.appendChild(dialog);

@@ -699,10 +699,10 @@ class TestPenContract(SourceTestCase):
         # طلب شبكة ولا خط أيقونات. تُزال أولًا ثم يُفحص الباقي، لأن مسار
         # xmlns في الـdata URI يحمل "http://www.w3.org" وهو ليس جلبًا خارجيًا.
         inline_masks = re.findall(r'url\("data:image/svg\+xml,[^"]*"\)', css)
-        # 5 بلاطات + 5 أيقونات بورد (الممحاة، التحريك، تراجع، إعادة، السلة).
+        # 5 بلاطات + 7 أيقونات بورد (الممحاة، التحريك، تراجع، إعادة، السلة، سهمان للتبويب).
         # لونا الحبر دائرة بلون لا قناع، فلا يُحسبان هنا. العدد مثبّت لا مفتوح.
         self.assertEqual(
-            len(inline_masks), 10, "خمس بلاطات وخمس أيقونات بورد مضمّنة"
+            len(inline_masks), 14, "خمس بلاطات وسبع أيقونات بورد مضمّنة"
         )
         css = re.sub(r'url\("data:image/svg\+xml,[^"]*"\)', " ", css)
         self.assert_absent(
