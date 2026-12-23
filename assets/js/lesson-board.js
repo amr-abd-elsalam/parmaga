@@ -638,7 +638,7 @@
     /* غير نمطية بقصد: النمطية تجعل الشريط ظاهرًا ومعطّلًا. */
     dialog.show();
     setPageInert(true);
-    setRail(false);
+    setRail(true);
     reserveBarSpace();
     window.scrollTo(pageScrollX, pageScrollY);
     window.requestAnimationFrame(function () {

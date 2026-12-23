@@ -2463,9 +2463,23 @@ body:not(.page-lesson) .site-footer {
 }
 /* زر البورد العائم لم يبق له دور: البورد من ورقة «المزيد».
    الحاوية تُخفى إلا حين يكون حوار البورد مفتوحًا، فترسم فعليًا بدل أن تبتلع النقر. */
-.page-lesson .pg-lesson-board-root { display: none !important; }
-.page-lesson .pg-lesson-board-root > button { display: none !important; }
-.page-lesson .pg-lesson-board-root:has(.pg-lesson-board-dialog[open]) { display: block !important; }
+/* زر البورد عاد إلى الصفحة بطلب المالك (ADR-0031): فتح البورد بلمسة واحدة.
+   يقف على الحافة المقابلة لـ.pg-top (25) وفوق شريط التشغيل (30)، بلا z-index
+   على الحاوية حتى لا يُحبَس حوار البورد في طبقتها. */
+.page-lesson .pg-lesson-board-root {
+  display: block !important;
+  /* فوق شريط التشغيل لا تحته، وعلى الحافة المقابلة لـ.pg-top: خصائص فيزيائية
+     لأن .pg-top يقف على اليمين في العرضين، والمنطقية تنقلب مع الاتجاه. */
+  inset-block-end: calc(var(--viewer-bar-h, 106px) + 12px + env(safe-area-inset-bottom, 0px)) !important;
+  left: max(12px, env(safe-area-inset-left, 0px)) !important;
+  right: auto !important;
+}
+.page-lesson .pg-lesson-board-root > button {
+  display: flex !important;
+  position: relative;
+  z-index: 26;
+}
+.page-lesson .pg-lesson-board-root:has(.pg-lesson-board-dialog[open]) > button { display: none !important; }
 
 /* كل ما يمكن الضغط عليه داخل الحاوية يستعيد المؤشر: الحاوية نفسها شفافة للنقر. */
 .page-lesson .lesson-viewer-controls .viewer-bar,
