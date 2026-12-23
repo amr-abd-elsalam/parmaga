@@ -86,7 +86,19 @@ def lesson_page_title(config, grade_label):
 
 
 def lesson_meta_description(config, grade_label):
-    """وصف الصفحة: سؤال الدرس أولًا، ثم ذيل رتبته المسجّلة."""
+    """وصف الصفحة: النص المعتمد إن وُجد، وإلا سؤال الدرس وذيل رتبته.
+
+    الأوصاف الأربعة عشر اعتمدها المالك نصًّا، فصارت بيانات في الإعداد نفسه:
+    لا تُعاد صياغتها عند النشر، ولا تُشتق من سؤال الدرس بعد اليوم.
+    """
+    approved = config.get("metaDescriptionAr")
+    if approved:
+        if len(approved) > META_DESCRIPTION_MAX:
+            raise SystemExit(
+                "build: approved description for lesson %s is %d chars (max %d)"
+                % (config["displayNumber"], len(approved), META_DESCRIPTION_MAX))
+        print("meta: lesson %s approved, %d chars" % (config["displayNumber"], len(approved)))
+        return approved
     code = config["displayNumber"]
     # الرتبة المسجّلة تحكم حيث وُجدت، فلا تتغيّر وصفًا منشورًا. ودرس جديد بلا
     # رتبة يأخذ أول رتبة يتّسع لها الوصف: الجدول اليدوي يتأخر دائمًا عن الدروس

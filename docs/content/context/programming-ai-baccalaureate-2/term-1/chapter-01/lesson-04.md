@@ -7,7 +7,7 @@
 
 - المسار الدائم: `/courses/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-04/`
 - مسار الأصول: `/assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-04/`
-- Course: `programming-ai-baccalaureate-2` — البرمجة والذكاء الاصطناعي، ثانية بكالوريا
+- Course: `programming-ai-baccalaureate-2` — البرمجة والذكاء الاصطناعي، تانية بكالوريا
 - Term: `term-1` — ترم أول
 - العنوان العربي: القضايا الأخلاقية للذكاء الاصطناعي
 - العنوان الإنجليزي: Ethical Issues with AI

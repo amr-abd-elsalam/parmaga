@@ -7,7 +7,7 @@
 
 - المسار الدائم: `/courses/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04/`
 - مسار الأصول: `/assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04/`
-- Course: `programming-ai-baccalaureate-2` — البرمجة والذكاء الاصطناعي، ثانية بكالوريا
+- Course: `programming-ai-baccalaureate-2` — البرمجة والذكاء الاصطناعي، تانية بكالوريا
 - Term: `term-1` — ترم أول
 - العنوان العربي: عملية التحسين التكراري للمواقع
 - العنوان الإنجليزي: The Iterative Improvement Process for Websites
