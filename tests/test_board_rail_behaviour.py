@@ -87,6 +87,7 @@ class TestBoardRailInBrowser(unittest.TestCase):
         text = self.result_text()
         self.assertIn("PASS: no puck exists: nothing collapses", text)
         self.assertIn("PASS: the rail is a named group", text)
+        self.assertIn("PASS: the panel holds seven tools and the close", text)
         self.assertIn("PASS: the idle timer does not collapse the rail", text)
         self.assertIn("PASS: picking a tool keeps the rail out", text)
         self.assertIn("PASS: the first pointerdown on the canvas keeps the rail out", text)

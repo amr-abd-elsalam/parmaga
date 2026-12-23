@@ -472,9 +472,12 @@ class TestStyles(unittest.TestCase):
         # قرار المالك (2026-12-23): كل شيء على خط رأسي واحد، والإغلاق آخر
         # العمود بعرضه نفسه — لا بطاقة منفصلة على اليمين.
         close = self._declarations_for(".pg-lesson-board-close")
-        self.assertIn("margin-block-start: auto;", close)
-        self.assertIn("align-self: stretch;", close)
+        # آخر عنصر داخل اللوح: فاصل 12px كالمجموعات، ولا بطاقة ثانية.
+        self.assertIn("margin-block-start: 8px;", close)
         self.assertNotIn("position: absolute;", close)
+        self.assertNotIn("box-shadow", close, "الظل على اللوح لا على الزر")
+        js = read_text(JS_PATH)
+        self.assertIn("railTools.appendChild(closeButton);", js, "الإغلاق داخل اللوح")
 
     def test_dialog_surface_canvas_and_backdrop_are_transparent(self):
         for selector in (
@@ -539,10 +542,11 @@ class TestStyles(unittest.TestCase):
             self.section.count("@media screen and (max-width: 430px)"),
             0,
         )
-        # اثنان: أسفل عمود الشريط، وأسفل الحاوية العائمة في القاعدة.
+        # واحد: أسفل الحاوية العائمة في القاعدة. عمود الشريط يلفّ محتواه
+        # فلا يحتاج حافة سفلية (بطاقة واحدة تنتهي عند ✕).
         self.assertEqual(
             self.section.count("env(safe-area-inset-bottom, 0px)"),
-            2,
+            1,
         )
 
     def test_touch_targets_use_existing_token(self):

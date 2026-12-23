@@ -810,8 +810,8 @@
     railTools.appendChild(undoButton);
     railTools.appendChild(redoButton);
     railTools.appendChild(clearButton);
+    railTools.appendChild(closeButton);
     toolbar.appendChild(railTools);
-    toolbar.appendChild(closeButton);
     scroller = document.createElement('div');
     scroller.className = 'pg-lesson-board-surface';
     canvas = document.createElement('canvas');

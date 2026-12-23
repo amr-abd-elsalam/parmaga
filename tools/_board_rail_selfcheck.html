@@ -52,7 +52,7 @@
       open.click();
       await wait(200);
       var s = state();
-      check(!!s.tools && s.buttons === 7, 'the board builds its seven tools',
+      check(!!s.tools && s.buttons === 8, 'the panel holds seven tools and the close',
             'buttons=' + s.buttons);
       check(s.role === 'group' && s.label === 'أدوات البورد',
             'the rail is a named group',

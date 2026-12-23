@@ -1929,7 +1929,7 @@ body:not(.page-lesson) .site-footer {
   .pg-lesson-board-toolbar {
     position: absolute;
     inset-block-start: max(var(--pg-space-1), env(safe-area-inset-top, 0px));
-    inset-block-end: calc(var(--pg-space-1) + env(safe-area-inset-bottom, 0px));
+    inset-block-end: auto;
     inset-inline-end: max(var(--pg-space-1), env(safe-area-inset-left, 0px));
     inset-inline-start: auto;
     display: flex;
@@ -2044,17 +2044,10 @@ body:not(.page-lesson) .site-footer {
     outline-offset: 2px;
   }
 
-  /* عمود واحد: الحبر، الأدوات، السجل، ثم ✕ في أسفل العمود بعرضه نفسه. */
+  /* ✕ آخر عنصر داخل اللوح نفسه: بطاقة واحدة لا بطاقتان، والفاصل 12px
+     نفسه بين المجموعات (4 فراغ + 8 هامش). */
   .pg-lesson-board-close {
-    align-self: stretch;
-    inline-size: auto;
-    margin-block-start: auto;
-    block-size: var(--pg-touch-target);
-    border: var(--pg-border-width-strong) solid var(--pg-wood-700);
-    border-radius: var(--pg-radius-control);
-    background: var(--pg-paper);
-    color: var(--pg-navy-700);
-    box-shadow: 0 0 0 1.5px var(--pg-navy-900), var(--pg-shadow-paper);
+    margin-block-start: 8px;
   }
 
   .pg-lesson-board-open {
