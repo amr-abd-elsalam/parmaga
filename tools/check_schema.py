@@ -123,10 +123,10 @@ def check_page(root, rel, known_urls, canonical=None):
     dated = [node for node in graph
              if types_of(node) & {"WebPage", "CollectionPage", "Article"}]
     for node in dated:
-        if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(node.get("dateModified", ""))):
+        if not re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$", str(node.get("dateModified", ""))):
             problems.append("%s: %s has no ISO dateModified"
                             % (url, node.get("@type")))
-        if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(node.get("datePublished", ""))):
+        if not re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$", str(node.get("datePublished", ""))):
             problems.append("%s: %s has no ISO datePublished"
                             % (url, node.get("@type")))
         elif str(node["datePublished"]) > str(node["dateModified"]):

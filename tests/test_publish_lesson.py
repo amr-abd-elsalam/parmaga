@@ -710,8 +710,8 @@ class StructuredDataTests(unittest.TestCase):
                 self.assertEqual(page["url"], self.SITE + url)
                 self.assertEqual(page["inLanguage"], "ar")
                 self.assertEqual(page["isPartOf"], {"@id": self.SITE + "/#website"})
-                self.assertRegex(page["dateModified"], r"^\d{4}-\d{2}-\d{2}$")
-                self.assertRegex(page["datePublished"], r"^\d{4}-\d{2}-\d{2}$")
+                self.assertRegex(page["dateModified"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$")
+                self.assertRegex(page["datePublished"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$")
                 self.assertLessEqual(page["datePublished"], page["dateModified"])
 
     def test_profiles_belong_to_the_node_the_owner_named(self):
@@ -791,8 +791,8 @@ class StructuredDataTests(unittest.TestCase):
                 self.assertEqual(resource["provider"], {"@id": self.SITE + "/#org"})
                 self.assertEqual(resource["author"], {"@id": self.SITE + "/#instructor"})
                 self.assertTrue(resource["teaches"].startswith("شرح "))
-                self.assertRegex(resource["dateModified"], r"^\d{4}-\d{2}-\d{2}$")
-                self.assertRegex(resource["datePublished"], r"^\d{4}-\d{2}-\d{2}$")
+                self.assertRegex(resource["dateModified"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$")
+                self.assertRegex(resource["datePublished"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$")
                 course = self._by_type(graph, "Course")
                 self.assertEqual(len(course), 1)
                 self.assertEqual(course[0]["@id"], self.COURSE_ID)
