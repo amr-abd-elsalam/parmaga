@@ -629,11 +629,24 @@ class SeoTitlesTests(unittest.TestCase):
         self.assertNotIn("\u0645\u0639 \u062a\u0633\u062c\u064a\u0644 \u0635\u0648\u062a\u064a", without)
 
 class StructuredDataTests(unittest.TestCase):
-    """JSON-LD: 24 كتلة على 22 صفحة، كلها تُحلَّل، ولا BreadcrumbList على درس.
+    """JSON-LD: كتلة @graph واحدة على كل صفحة من 23، كلها تُحلَّل.
 
     الكتل مصدرها `tools/schema_blocks.json`، والصفحات المخدومة تُقارن به، فلا
     تدخل كتلة إلى صفحة بغير ما ورد في المواصفة، ولا تسقط كتلة بصمت.
+
+    تغيّر العقد مرتين بقرار: أُضيف فتات المسار إلى الدروس بعد أن كان ممنوعًا،
+    ثم أُعيدت صياغة الشكل بعد مراجعة خارجية ثبتت أن جوجل أزالت نتيجة «معلومات
+    المقرر» في سبتمبر 2025، وأن «قائمة المقررات» إنجليزية وتشترط ثلاثة مقررات،
+    فلم يبقَ لهذا الموقع من نتيجة غنية إلا فتات المسار. ولذلك لا `offers` ولا
+    `hasCourseInstance` ولا `hasPart`، والكيان الواحد يعرَّف مرة ويُشار إليه
+    بـ`@id`.
     """
+
+    COURSE_URL = "/courses/programming-ai-baccalaureate-2/"
+    COURSE_ID = "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
+    SITE = "https://parmaga.com"
+    DEAD = ("offers", "hasCourseInstance", "courseMode", "hasPart", "aggregateRating",
+            "review", "aggregateRating")
 
     def _pages(self):
         root = pathlib.Path(REPO_ROOT)
@@ -647,7 +660,18 @@ class StructuredDataTests(unittest.TestCase):
         text = path.read_text(encoding="utf-8")
         return re.findall(r'<script type="application/ld\+json">(.*?)</script>', text, flags=re.S)
 
-    def test_every_page_parses_and_the_total_is_twenty_five(self):
+    def _graph(self, path):
+        raw = self._blocks(path)
+        self.assertEqual(len(raw), 1)
+        block = json.loads(raw[0].replace("<\\/", "</"))
+        self.assertEqual(block["@context"], "https://schema.org")
+        self.assertNotIn("@context", json.dumps(block["@graph"]))
+        return block["@graph"]
+
+    def _by_type(self, graph, wanted):
+        return [n for n in graph if n["@type"] == wanted]
+
+    def test_every_page_parses_and_the_total_is_twenty_three(self):
         expected = publish_lesson.schema_blocks()
         pages = self._pages()
         self.assertEqual(sorted(pages), sorted(expected))
@@ -658,17 +682,120 @@ class StructuredDataTests(unittest.TestCase):
                 parsed = [json.loads(item.replace("<\\/", "</")) for item in raw]
                 self.assertEqual(parsed, expected[url])
                 total += len(parsed)
-        self.assertEqual(total, 25)
+        self.assertEqual(total, 23)
 
-    def test_lesson_pages_carry_no_breadcrumblist(self):
+    def test_every_page_has_one_website_one_org_one_instructor_and_a_webpage(self):
+        for url, path in self._pages().items():
+            with self.subTest(url=url):
+                graph = self._graph(path)
+                self.assertEqual(len(self._by_type(graph, "WebSite")), 1)
+                self.assertEqual(self._by_type(graph, "WebSite")[0]["name"], "Parmaga")
+                self.assertEqual(len(self._by_type(graph, "EducationalOrganization")), 1)
+                self.assertEqual(len(self._by_type(graph, "Person")), 1)
+                pages = [n for n in graph if n["@type"] in ("WebPage", "CollectionPage")]
+                self.assertEqual(len(pages), 1)
+                page = pages[0]
+                self.assertEqual(page["@id"], self.SITE + url + "#webpage")
+                self.assertEqual(page["url"], self.SITE + url)
+                self.assertEqual(page["inLanguage"], "ar")
+                self.assertEqual(page["isPartOf"], {"@id": self.SITE + "/#website"})
+
+    def test_the_organisation_carries_the_logo_and_only_confirmed_profiles(self):
+        for url, path in self._pages().items():
+            with self.subTest(url=url):
+                org = self._by_type(self._graph(path), "EducationalOrganization")[0]
+                self.assertEqual(org["logo"]["url"], self.SITE + "/assets/images/fav192.png")
+                self.assertEqual(org["logo"]["width"], 192)
+                self.assertEqual(org["sameAs"], ["https://www.facebook.com/parmaga",
+                                                 "https://www.youtube.com/@parmagaa"])
+
+    def test_the_course_does_not_claim_to_be_paywalled(self):
+        """`isAccessibleForFree` على المقرر وحدها تُنتج «Paywalled Content» في فحص جوجل.
+
+        قيس في 2026-12-23 على تبويب Code: بلا `hasPart` وبلا `offers`، وبقاء
+        `isAccessibleForFree: true` وحده أعاد العنصر. والموقع مجاني كله، فالوصف
+        الصحيح هو ألّا يُوصف بشيء، لا أن يُوصف بضدّه.
+        """
+        graph = self._graph(self._pages()[self.COURSE_URL])
+        course = self._by_type(graph, "Course")[0]
+        self.assertNotIn("isAccessibleForFree", course)
+
+    def test_no_dead_course_info_properties_anywhere(self):
+        for url, blocks in publish_lesson.schema_blocks().items():
+            with self.subTest(url=url):
+                body = json.dumps(blocks, ensure_ascii=False)
+                for field in self.DEAD:
+                    self.assertNotIn('"%s"' % field, body)
+
+    def test_lesson_pages_carry_their_breadcrumb_and_reference_the_course_by_id(self):
         for url, path in self._pages().items():
             if "/lesson-" not in url:
                 continue
             with self.subTest(url=url):
-                types = [json.loads(item.replace("<\\/", "</"))["@type"]
-                         for item in self._blocks(path)]
-                self.assertNotIn("BreadcrumbList", types)
-                self.assertEqual(types, ["LearningResource"])
+                graph = self._graph(path)
+                crumbs = self._by_type(graph, "BreadcrumbList")
+                self.assertEqual(len(crumbs), 1)
+                items = crumbs[0]["itemListElement"]
+                self.assertEqual([c["position"] for c in items], [1, 2, 3, 4, 5])
+                self.assertEqual(items[1]["item"], self.SITE + self.COURSE_URL)
+                resource = self._by_type(graph, "LearningResource")
+                self.assertEqual(len(resource), 1)
+                resource = resource[0]
+                self.assertEqual(resource["isPartOf"], {"@id": self.COURSE_ID})
+                self.assertEqual(resource["provider"], {"@id": self.SITE + "/#org"})
+                self.assertEqual(resource["author"], {"@id": self.SITE + "/#instructor"})
+                page = [n for n in graph if n["@type"] in ("WebPage", "CollectionPage")][0]
+                self.assertEqual(page["breadcrumb"], {"@id": self.SITE + url + "#breadcrumb"})
+                self.assertEqual(page["mainEntity"], {"@id": resource["@id"]})
+
+    def test_the_course_page_defines_the_entity_lessons_point_at(self):
+        graph = self._graph(self._pages()[self.COURSE_URL])
+        course = self._by_type(graph, "Course")
+        self.assertEqual(len(course), 1)
+        course = course[0]
+        self.assertEqual(course["@id"], self.COURSE_ID)
+        for field in ("name", "description", "url", "inLanguage", "educationalLevel",
+                      "provider", "author", "instructor"):
+            with self.subTest(field=field):
+                self.assertIn(field, course)
+        self.assertEqual(course["provider"], {"@id": self.SITE + "/#org"})
+        self.assertEqual(course["author"], {"@id": self.SITE + "/#instructor"})
+        crumbs = self._by_type(graph, "BreadcrumbList")[0]["itemListElement"]
+        self.assertEqual([c["name"] for c in crumbs], ["الرئيسية", "المنهج"])
+        self.assertNotIn("item", crumbs[-1])
+        page = [n for n in graph if n["@type"] in ("WebPage", "CollectionPage")][0]
+        self.assertEqual(page["mainEntity"], {"@id": self.COURSE_ID})
+
+    def test_every_id_reference_resolves_inside_its_own_page(self):
+        """الدرس وحده يحمل إحالة معلّقة إلى `#course`، وهي المقصودة.
+
+        جوجل يحلّ `@id` داخل المستند الذي يقرأه وحده، فإحالة الدرس أو الترم أو
+        الوحدة إلى المقرر لا تُبنى على تلك الصفحة. هذا ما يمنع بناء `Course`
+        ناقص فيها، وهو المقصود؛ وما عداه يجب أن يُحلّ في صفحته.
+        """
+        for url, path in self._pages().items():
+            with self.subTest(url=url):
+                graph = self._graph(path)
+                defined = {n.get("@id") for n in graph if n.get("@id")}
+                referenced = set()
+
+                def walk(node):
+                    if isinstance(node, dict):
+                        if set(node) == {"@id"}:
+                            referenced.add(node["@id"])
+                        for value in node.values():
+                            walk(value)
+                    elif isinstance(node, list):
+                        for value in node:
+                            walk(value)
+
+                walk(graph)
+                dangling = referenced - defined
+                points_at_the_course = ("/lesson-" in url or "/term-" in url
+                                        or "/chapter-" in url)
+                expected = {self.COURSE_ID} if points_at_the_course else set()
+                self.assertEqual(dangling, expected)
+
 
 class CacheBusterTests(unittest.TestCase):
     """كل صفحة مخدومة تربط الورقة ببصمة تساوي بصمة الملف الآن.
