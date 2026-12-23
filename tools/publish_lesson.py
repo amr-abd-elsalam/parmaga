@@ -226,9 +226,35 @@ def stamp_versions(html, css_v=None, js_v=None):
     return stamp_svg_versions(stamped)
 
 
+_STATIC_SCHEMA_ROUTES = {"index.html": "/", "terms/index.html": "/terms/"}
+_LD_BLOCK = re.compile(r'<script type="application/ld\+json">.*?</script>', re.S)
+
+
+def sync_static_schema():
+    """كتلة JSON-LD في الصفحات المكتوبة بيد تُولَّد من الملف، لا تُنسخ بيد.
+
+    الرئيسة والشروط ليستا ناتج محرّك الدروس، فكانت كتلتهما تُحرَّر يدويًا
+    وتتخلّف عن الملف كلما تغيّر — وهو ما أوقف الحارس بعد تغيير صيغة التاريخ.
+    """
+    synced = []
+    for rel, route in _STATIC_SCHEMA_ROUTES.items():
+        path = os.path.join(REPO_ROOT, rel)
+        if not os.path.isfile(path):
+            continue
+        tags = schema_for_path(route)
+        if not tags:
+            continue
+        before = read_text(path)
+        after = _LD_BLOCK.sub(lambda match: tags, before, count=1)
+        if after != before:
+            safe_write(path, after, "crlf", force=True)
+            synced.append(rel)
+    return synced
+
+
 def stamp_static_pages():
     """يختم الصفحات المكتوبة بيد: الرئيسة والشروط وصفحة الخطأ، فلا تعود بلا بصمة."""
-    stamped = []
+    stamped = sync_static_schema()
     for rel in ("index.html", "terms/index.html", "404.html"):
         path = os.path.join(REPO_ROOT, rel)
         if not os.path.isfile(path):
