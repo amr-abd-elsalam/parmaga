@@ -419,6 +419,11 @@ class AllNewLessonTests(unittest.TestCase):
         css_rel = os.path.join("assets", "css", "parmaga.css")
         os.makedirs(os.path.join(self.root, os.path.dirname(css_rel)), exist_ok=True)
         shutil.copy2(os.path.join(REPO_ROOT, css_rel), os.path.join(self.root, css_rel))
+        # The page carries the install script's fingerprint too, so the fixture
+        # repository needs the script for the same reason it needs the stylesheet.
+        js_rel = os.path.join("assets", "js", "pwa-install.js")
+        os.makedirs(os.path.join(self.root, os.path.dirname(js_rel)), exist_ok=True)
+        shutil.copy2(os.path.join(REPO_ROOT, js_rel), os.path.join(self.root, js_rel))
         for href in publish_lesson.published_lesson_paths(REPO_ROOT):
             rel = os.path.join(href[1:], "index.html")
             target = os.path.join(self.root, rel)
@@ -683,4 +688,9 @@ class CacheBusterTests(unittest.TestCase):
                 self.assertTrue(links, "no stylesheet link")
                 for query in links:
                     self.assertEqual(query, "?v=%s" % version)
+                script = re.findall(
+                    r'src="/assets/js/pwa-install\.js(\?v=[0-9a-f]+)?"', text)
+                for query in script:
+                    self.assertEqual(
+                        query, "?v=%s" % publish_lesson.script_version())
 
