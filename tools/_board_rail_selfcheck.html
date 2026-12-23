@@ -32,12 +32,14 @@
     return new Promise(function (resolve) { window.setTimeout(resolve, ms); });
   }
   function state() {
-    var handle = document.querySelector('.pg-lesson-board-handle');
     var tools = document.querySelector('.pg-lesson-board-tools');
+    var puck = document.querySelector('.pg-lesson-board-handle');
     return {
-      handle: handle, tools: tools,
-      handleShown: shown(handle), toolsShown: shown(tools),
-      expanded: handle ? handle.getAttribute('aria-expanded') : null
+      tools: tools, toolsShown: shown(tools),
+      puckExists: !!puck,
+      buttons: tools ? tools.querySelectorAll('button').length : 0,
+      role: tools ? tools.getAttribute('role') : null,
+      label: tools ? tools.getAttribute('aria-label') : null
     };
   }
   function report() {
@@ -50,52 +52,36 @@
       open.click();
       await wait(200);
       var s = state();
-      check(!!s.handle && !!s.tools, 'the board builds its handle and tools');
-      /* ADR-0031: البورد يُفتح بلمسة واحدة فيكون الشريط خارجًا جاهزًا للرسم،
-         والطيّ يبقى للخمول ولمسة اللوحة كما كان. */
-      check(!s.handleShown && s.toolsShown && s.expanded === 'true',
-            'the board opens with the rail out, ready to draw',
-            'handle=' + s.handleShown + ' tools=' + s.toolsShown + ' aria-expanded=' + s.expanded);
+      check(!!s.tools && s.buttons === 7, 'the board builds its seven tools',
+            'buttons=' + s.buttons);
+      check(s.role === 'group' && s.label === 'أدوات البورد',
+            'the rail is a named group',
+            'role=' + s.role + ' label=' + s.label);
+      check(!s.puckExists, 'no puck exists: nothing collapses');
+      /* قرار المالك (2026-12-23): لا طيّ إطلاقًا. الشريط خارج ما دام البورد
+         مفتوحًا، فلا مؤقّت ولا لمسة قماش ولا اختيار أداة يخفيه. */
+      check(s.toolsShown, 'the board opens with the rail out, ready to draw');
 
       var firstTool = s.tools.querySelector('button');
       firstTool.focus();
       await wait(6600);
       s = state();
-      check(s.toolsShown && !s.handleShown && s.expanded === 'true',
-            'the idle timer does not collapse the rail under focus',
-            'tools=' + s.toolsShown + ' aria-expanded=' + s.expanded);
-      check(document.activeElement === firstTool,
-            'focus stays on the tool while the timer defers',
-            'active=' + (document.activeElement ? document.activeElement.tagName : 'null'));
+      check(s.toolsShown, 'the idle timer does not collapse the rail');
 
       document.activeElement.blur();
       await wait(6600);
       s = state();
-      check(s.handleShown && !s.toolsShown && s.expanded === 'false',
-            'the rail collapses once focus has left it',
-            'handle=' + s.handleShown + ' tools=' + s.toolsShown + ' aria-expanded=' + s.expanded);
+      check(s.toolsShown, 'the rail stays out after focus leaves it');
 
-      s.handle.click();
-      await wait(200);
-      s = state();
-      var tool = s.tools.querySelector('button');
-      tool.focus();
+      var tool = s.tools.querySelectorAll('button')[1];
       tool.click();
       await wait(300);
       s = state();
-      check(s.handleShown && !s.toolsShown && s.expanded === 'false',
-            'picking a tool collapses the rail',
-            'handle=' + s.handleShown + ' tools=' + s.toolsShown);
-      check(document.activeElement === s.handle,
-            'the collapse returns focus to the handle',
-            'active=' + (document.activeElement ? document.activeElement.className : 'null'));
+      check(s.toolsShown, 'picking a tool keeps the rail out');
+      check(tool.getAttribute('aria-pressed') === 'true',
+            'the second tool is applied without an intermediate tap',
+            'pressed=' + tool.getAttribute('aria-pressed'));
 
-      /* العودة إلى الرسم باللمس: اللمس لا ينقل التركيز، فالشريط يجب أن يُطوى
-         عند أول pointerdown على اللوحة، والتركيز يعود إلى المقبض. */
-      s.handle.click();
-      await wait(200);
-      s = state();
-      s.tools.querySelector('button').focus();
       var canvas = document.querySelector('.pg-lesson-board-canvas');
       canvas.dispatchEvent(new PointerEvent('pointerdown', {
         pointerId: 1, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true,
@@ -103,12 +89,7 @@
       }));
       await wait(300);
       s = state();
-      check(s.handleShown && !s.toolsShown && s.expanded === 'false',
-            'the first pointerdown on the canvas collapses the rail',
-            'handle=' + s.handleShown + ' tools=' + s.toolsShown + ' aria-expanded=' + s.expanded);
-      check(document.activeElement === s.handle,
-            'the pointerdown collapse takes focus to the handle',
-            'active=' + (document.activeElement ? document.activeElement.className : 'null'));
+      check(s.toolsShown, 'the first pointerdown on the canvas keeps the rail out');
 
       /* الشريط حي مع اللوحة مفتوحة: نقطة اللمس على زر التشغيل تصل إليه لا
          إلى قماش اللوحة. */

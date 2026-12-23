@@ -386,43 +386,42 @@ class TestStyles(unittest.TestCase):
         self.assertIn("overflow-y: auto;", tools)
         self.assertIn("overflow-x: hidden;", tools)
 
-    def test_the_rail_collapses_to_a_handle_when_idle(self):
-        """الشريط يقف على حافة القراءة، فيُطوى إلى مقبض ولا يبقى فوق النص.
+    def test_the_rail_never_collapses(self):
+        """الشريط خارج ما دام البورد مفتوحًا: لا مؤقّت ولا لمسة ولا قرص.
 
-        قيس على 390 أنه 55x828 عند x=327، يقطع أول حروف كل سطر. المقبض زر
-        واحد في الزاوية نفسها، يُفتح بلمسة، وينطوي بعد اختيار أداة أو خمول.
+        قرار المالك (2026-12-23): كل طيّ تلقائي كان يجعل تغيير الأداة لمستين،
+        فحُذف الطيّ كله. وهذا يسقط تعديل ADR-0021 رقم 3 بالكامل: لا مقبض، ولا
+        حالة مطوية يُشار إليها في السكربت أو في فحص المتصفح.
         """
         js = read_text(JS_PATH)
-        self.assertIn("pg-lesson-board-handle", js)
-        self.assertIn("function setRail(open) {", js)
-        self.assertIn("setRail(false);", js)
-        self.assertIn("railHandle.setAttribute('aria-expanded'", js)
-        # المجموعة مخفية عند الفتح، والمقبض ظاهر.
-        self.assertIn("railHandle.hidden = !!open;", js)
-        self.assertIn("railTools.hidden = !open;", js)
-        # ولا تبقى مفتوحة بعد اختيار أداة.
-        self.assertIn("railTools.addEventListener('click'", js)
+        for gone in (
+            "railHandle",
+            "setRail",
+            "armRailTimer",
+            "railTimer",
+            "aria-expanded",
+            "pg-lesson-board-handle",
+        ):
+            self.assertNotIn(gone, js, gone)
+        self.assertIn("pg-lesson-board-tools", js)
+        self.assertIn("'role', 'group'", js)
         css = read_text(CSS_PATH)
-        self.assertIn(".pg-lesson-board-handle[hidden]", css)
-        self.assertIn(".pg-lesson-board-tools[hidden]", css)
+        self.assertNotIn("pg-lesson-board-handle", css)
+        self.assertNotIn(".pg-lesson-board-tools[hidden]", css)
 
-    def test_the_rail_touches_only_state_declared_at_module_scope(self):
-        """الحالة التي يقرأها setRail يجب أن تُعلَن في نطاق الوحدة.
+    def test_the_rail_has_no_hidden_state_left(self):
+        """لا حالة طيّ تُقرأ في السكربت: حُذف setRail ومقبضه مع الطيّ.
 
-        كان `tools` مُعلَنًا داخل `buildInterface`، فكل نداء إلى `setRail`
-        يرمي ReferenceError قبل أن يخفي شيئًا: البورد يفتح بالمجموعة والمقبض
-        ظاهرين معًا، ولا طيّ. الاختبار النصي القديم مرّ على الكود المعطوب لأنه
-        كان يبحث عن السطر نفسه، لا عن نطاقه.
+        كان `tools` مُعلَنًا داخل `buildInterface`، فكل نداء إلى setRail يرمي
+        ReferenceError قبل أن يخفي شيئًا. والآن لا setRail أصلًا، فالفحص
+        يحرس الغياب: لا اسم مقبض ولا مؤقّت ولا سمة طيّ في الملف كله.
         """
         js = read_text(JS_PATH)
-        body = js.split("function setRail(open) {")[1].split("\n  }")[0]
-        names = set(re.findall(r"\b([a-z][A-Za-z0-9]*)\.", body))
+        for gone in ("railHandle", "setRail", "armRailTimer", "railTimer"):
+            self.assertNotIn(gone, js, gone)
+        # ما بقي من حالة الشريط معلَن في نطاق الوحدة.
         module_scope = js.split("function buildInterface()")[0]
-        declared = set(re.findall(r"^\s*var ([A-Za-z0-9]+) = ", module_scope, re.M))
-        missing = sorted(
-            n for n in names if n not in declared and n not in ("window", "document")
-        )
-        self.assertEqual([], missing, "setRail reads names not declared at module scope")
+        self.assertIn("var railTools = null;", module_scope)
 
     def test_the_board_does_not_take_the_bar_hostage(self):
         """اللوحة غير نمطية: الشريط يبقى حيًّا فوقها، وما تحتها خامل صراحةً."""
@@ -447,7 +446,10 @@ class TestStyles(unittest.TestCase):
         self.assertIn("insetBlockEnd", fn)
         hits = js.split("function closeHitsBar() {")[1].split("\n  }")[0]
         self.assertIn("closeButton.getBoundingClientRect()", hits)
-        self.assertIn(".viewer-bar-btn, .viewer-primary", hits)
+        # يُقاس على مستطيل الشريط كله لا على أزراره: عند 1080 لا تصل البطاقة
+        # إلى زر، لكنها كانت تجلس فوق خلفية الشريط نفسها (قيس: تداخل 2,904px²).
+        self.assertIn("controls.getBoundingClientRect()", hits)
+        self.assertNotIn(".viewer-bar-btn, .viewer-primary", hits)
         # يُعاد الحساب مع تغيّر المقاس، لا مرة واحدة عند الفتح.
         resize = js.split("function scheduleResize() {")[1].split("\n  }")[0]
         self.assertIn("reserveBarSpace();", resize)
@@ -466,11 +468,13 @@ class TestStyles(unittest.TestCase):
         self.assertIn('[data-viewer-disclosure="motion"]', js)
         self.assertIn("trigger.focus({ preventScroll: true });", js)
 
-    def test_close_button_stays_at_logical_block_end(self):
+    def test_close_button_sits_at_the_foot_of_the_same_column(self):
+        # قرار المالك (2026-12-23): كل شيء على خط رأسي واحد، والإغلاق آخر
+        # العمود بعرضه نفسه — لا بطاقة منفصلة على اليمين.
         close = self._declarations_for(".pg-lesson-board-close")
-
         self.assertIn("margin-block-start: auto;", close)
-        self.assertIn("flex: 0 0 auto;", close)
+        self.assertIn("align-self: stretch;", close)
+        self.assertNotIn("position: absolute;", close)
 
     def test_dialog_surface_canvas_and_backdrop_are_transparent(self):
         for selector in (
@@ -500,47 +504,51 @@ class TestStyles(unittest.TestCase):
         self.assertNotIn("overflow-x: auto;", self.code)
         self.assertNotIn("cursor: crosshair;", self.code)
 
-    def test_no_layer_animation_transition_or_local_focus_rule(self):
-        for token in (
-            "animation",
-            "transition",
-            ":focus-visible",
-        ):
-            self.assertNotIn(token, self.code, token)
+    def test_motion_is_guarded_and_focus_is_visible(self):
+        # الحركة ممنوعة إلا تحت غطاء تفضيل المستخدم، والتركيز يجب أن يُرى:
+        # الشريط اليوم بلا قاعدة تركيز ويسقط إلى حلقة المتصفح (مواصفة §5.7.9).
+        self.assertNotIn("animation", self.code)
+        before = self.code.split("@media (prefers-reduced-motion: no-preference)")[0]
+        self.assertNotIn("transition", before, "الحركة خارج الغطاء")
+        self.assertIn("@media (prefers-reduced-motion: no-preference)", self.code)
+        self.assertIn("outline: 3px solid #0b57d0;", self.code)
+        self.assertIn("outline-offset: 2px;", self.code)
 
     def test_only_adr_approved_pixel_literals_are_used(self):
         # قائمة مغلقة، لا مفتوحة: كل بكسلة في هذه الطبقة معتمدة صراحةً.
-        # `430px` و`800px` حدّا استعلام وسائط، و`0px` احتياطي env() — ولا
-        # يقبل أيٌّ منها متغيّرًا. التفصيل في ADR-0021 تعديل 1.
+        # مواصفة الشريط (2026-12-23) أضافت: 24px للأيقونة، 1.5px للحلقة
+        # الكحلية، 2px للإطار، 3px للحلقة الداخلية والتركيز، 4px فراغ داخل
+        # المجموعة، 8px هامش اللوح. وحُذف استثناء 430px بحذف استعلام الهاتف:
+        # الشريط على الحافة اليسرى في كل عرض. `800px` حد استعلام سطح المكتب
+        # و`0px` احتياطي env()، ولا يقبل أيٌّ منهما متغيّرًا.
         measurements = re.findall(
             r"(?<![-\w])\d+(?:\.\d+)?px",
             self.code,
         )
-        self.assertEqual(sorted(set(measurements)), ["0px", "430px", "800px"])
-        self.assertEqual(measurements.count("430px"), 1)
+        self.assertEqual(
+            sorted(set(measurements)),
+            ["0px", "1.5px", "24px", "2px", "3px", "4px", "800px", "8px"],
+        )
+        self.assertNotIn("430px", measurements, "لا استعلام هاتف يقلب الحافة")
         self.assertEqual(
             self.section.count("@media screen and (min-width: 800px)"),
             1,
         )
+        # استعلام الهاتف حُذف: الشريط على الحافة اليسرى في كل عرض (مواصفة §3.1).
         self.assertEqual(
             self.section.count("@media screen and (max-width: 430px)"),
-            1,
+            0,
         )
-        # اثنان: الحافة السفلية في اللوحة، والحافة السفلية في شريط الهاتف.
+        # اثنان: أسفل عمود الشريط، وأسفل الحاوية العائمة في القاعدة.
         self.assertEqual(
             self.section.count("env(safe-area-inset-bottom, 0px)"),
             2,
         )
 
     def test_touch_targets_use_existing_token(self):
-        self.assertIn(
-            "min-block-size: var(--pg-touch-target);",
-            self.section,
-        )
-        self.assertIn(
-            "min-inline-size: var(--pg-touch-target);",
-            self.section,
-        )
+        # الزر 44×44 بالضبط لا بحد أدنى: الشريط عمود أزرار مربعة (مواصفة §2.2).
+        self.assertIn("inline-size: var(--pg-touch-target);", self.section)
+        self.assertIn("block-size: var(--pg-touch-target);", self.section)
 
     def test_canvas_owns_touch_gestures_only_inside_surface(self):
         self.assertIn(".pg-lesson-board-canvas", self.section)
@@ -549,19 +557,11 @@ class TestStyles(unittest.TestCase):
         self.assertNotIn("touch-action: none;", self.css[: self.css.index(SECTION_BEGIN)])
 
     def test_logical_properties_and_no_rtl_canvas_mirroring(self):
-        # استثناء واحد بقرار المالك (2026-12-23): شريط أدوات البورد على الهاتف
-        # يقف على الحافة اليسرى الفيزيائية. القاعدة كانت منطقية، وفي RTL تنقلب
-        # إلى اليمين حيث تبدأ سطور العربية، فغطّت 77px من عنوان الدرس — عكس ما
-        # يقوله تعليق القاعدة نفسها. فالثنائي الفيزيائي هنا مقصود ومثبّت.
-        code = self.code
-        self.assertEqual(code.count("left:"), 1, "استثناء فيزيائي واحد")
-        self.assertEqual(code.count("right:"), 1, "استثناء فيزيائي واحد")
-        code = code.replace("left:", "inline:").replace("right:", "inline:")
         forbidden = re.compile(
             r"(?<![-\w])(?:left|right|top|bottom|margin-left|margin-right|"
             r"padding-left|padding-right)\s*:"
         )
-        self.assertEqual(forbidden.findall(code), [])
+        self.assertEqual(forbidden.findall(self.code), [])
         self.assertNotIn("scaleX(", self.code)
         self.assertNotIn("direction: ltr", self.code)
 
@@ -869,7 +869,7 @@ class TestScriptContract(unittest.TestCase):
         for gone in ("'NV'", "'RD'", "'PAN'", "'CLR'"):
             self.assertNotIn(gone, self.js, gone)
         self.assertIn("'BD'", self.js)
-        self.assertIn("'X'", self.js)
+        self.assertIn("'\\u2715'", self.js)
 
         for accessible_name in (
             "فتح البورد",

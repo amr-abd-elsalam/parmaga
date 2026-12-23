@@ -85,10 +85,11 @@ class TestBoardRailInBrowser(unittest.TestCase):
 
     def test_the_focus_contract_is_among_the_passes(self):
         text = self.result_text()
-        self.assertIn("PASS: the collapse returns focus to the handle", text)
-        self.assertIn("PASS: the idle timer does not collapse the rail under focus", text)
-        self.assertIn("PASS: the first pointerdown on the canvas collapses the rail", text)
-        self.assertIn("PASS: the pointerdown collapse takes focus to the handle", text)
+        self.assertIn("PASS: no puck exists: nothing collapses", text)
+        self.assertIn("PASS: the rail is a named group", text)
+        self.assertIn("PASS: the idle timer does not collapse the rail", text)
+        self.assertIn("PASS: picking a tool keeps the rail out", text)
+        self.assertIn("PASS: the first pointerdown on the canvas keeps the rail out", text)
         self.assertIn("PASS: the bar stays reachable while the board is open", text)
         self.assertIn("PASS: the board close button clears the bar", text)
         self.assertIn("PASS: Escape closes the board", text)
