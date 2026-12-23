@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import contextlib
 import html.parser
+import hashlib
 import io
 import json
 import os
@@ -421,6 +422,12 @@ class AllNewLessonTests(unittest.TestCase):
         shutil.copy2(os.path.join(REPO_ROOT, css_rel), os.path.join(self.root, css_rel))
         # The page carries the install script's fingerprint too, so the fixture
         # repository needs the script for the same reason it needs the stylesheet.
+        # الصفحات تشير إلى أغلفة الدروس كلها، فالنسخة الاختبارية تحتاج ملفات
+        # SVG وحدها (لا الصوت) لتحسب البصمة نفسها.
+        for svg in pathlib.Path(REPO_ROOT, "assets", "lessons").rglob("*.svg"):
+            target = pathlib.Path(self.root, svg.relative_to(REPO_ROOT))
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(svg, target)
         js_rel = os.path.join("assets", "js", "pwa-install.js")
         os.makedirs(os.path.join(self.root, os.path.dirname(js_rel)), exist_ok=True)
         shutil.copy2(os.path.join(REPO_ROOT, js_rel), os.path.join(self.root, js_rel))
@@ -669,6 +676,27 @@ class CacheBusterTests(unittest.TestCase):
     الاختبار يمشي على الصفحات المولّدة نفسها لا على قائمة يحتفظ بها إنسان:
     القائمة هي الطريقة التي نسي بها رابطان البصمة اليوم.
     """
+
+    def test_every_lesson_image_is_versioned_with_its_own_file_hash(self):
+        """كل مرجع SVG يحمل بصمة ملفه، وعدد البصمات يساوي عدد المراجع."""
+        root = pathlib.Path(REPO_ROOT)
+        for path in sorted(root.glob("**/index.html")):
+            if ".git" in path.parts:
+                continue
+            text = path.read_text(encoding="utf-8")
+            refs = re.findall(
+                r'(?:src|href)="(/assets/lessons/[^"?#]+\.svg)(?:\?v=([0-9a-f]+))?"',
+                text)
+            with self.subTest(page=str(path.relative_to(root))):
+                attributes = re.findall(
+                    r'(?:src|href)="/assets/lessons/[^"]*\.svg(?:\?[^"]*)?"', text)
+                self.assertEqual(len(attributes), len(refs),
+                                 "a reference escaped the pattern")
+                for ref, version in refs:
+                    target = root / ref.lstrip("/")
+                    self.assertTrue(target.is_file(), ref)
+                    expected = hashlib.sha256(target.read_bytes()).hexdigest()[:8]
+                    self.assertEqual(version, expected, ref)
 
     def test_every_served_page_carries_the_current_stylesheet_hash(self):
         root = pathlib.Path(REPO_ROOT)

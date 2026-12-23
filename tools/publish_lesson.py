@@ -127,6 +127,12 @@ SCRIPT_LINK_RE = re.compile(r'src="/assets/js/pwa-install\.js(?:\?v=[0-9a-f]+)?"
 # الرقم في مكان واحد يكفي ويصل إلى كل صفحة.
 FOOTER_YEAR_RE = re.compile(r'(\d{4})( © <span class="footer-name">)')
 
+# صفحات الدروس تُخدَم بأربع ساعات، فبلا بصمة يبقى الغلاف القديم في متصفح القارئ
+# ساعات بعد تغييره ولا حيلة في الخادم. فكل مرجع SVG يحمل بصمة ملفه نفسه: تغيير
+# الصفحة يغيّر رابطها، والصفحات التي لم تتغيّر تحتفظ ببصمتها.
+LESSON_SVG_RE = re.compile(r'(src|href)="(/assets/lessons/[^"?#]+\.svg)(?:\?v=[0-9a-f]+)?"')
+_SVG_HASH_CACHE = {}
+
 
 def css_version():
     """بصمة ورقة الأنماط: مصدر واحد لكل صفحة تربطها، فلا تُنسى صفحة."""
@@ -152,6 +158,29 @@ def stamp_script_version(html, version=None):
     return SCRIPT_LINK_RE.sub('src="/assets/js/pwa-install.js?v=%s"' % version, html)
 
 
+def svg_version(path):
+    """بصمة ملف SVG من القرص، مخزّنة في الجلسة: الصفحة الواحدة تكرّره عشرات المرات."""
+    key = (str(REPO_ROOT), path)
+    cached = _SVG_HASH_CACHE.get(key)
+    if cached is not None:
+        return cached
+    full = Path(REPO_ROOT) / path.lstrip("/")
+    value = hashlib.sha256(full.read_bytes()).hexdigest()[:8] if full.is_file() else ""
+    _SVG_HASH_CACHE[key] = value
+    return value
+
+
+def stamp_svg_versions(html):
+    """يضع بصمة كل ملف في مرجعه، فلا يُخدَم غلاف قديم بعد تغييره."""
+    def replace(match):
+        attr, path = match.group(1), match.group(2)
+        value = svg_version(path)
+        if not value:
+            return '%s="%s"' % (attr, path)
+        return '%s="%s?v=%s"' % (attr, path, value)
+    return LESSON_SVG_RE.sub(replace, html)
+
+
 def stamp_footer_year(html, year=None):
     """يضع السنة الدراسية الجارية في تذييل الصفحة، فلا يبقى رقم مكتوب بيد."""
     year = year or ACADEMIC_YEAR
@@ -159,8 +188,9 @@ def stamp_footer_year(html, year=None):
 
 
 def stamp_versions(html, css_v=None, js_v=None):
-    """الختم من مكان واحد: الورقة والسكربت والسنة معًا."""
-    return stamp_footer_year(stamp_script_version(stamp_css_version(html, css_v), js_v))
+    """الختم من مكان واحد: الورقة والسكربت والسنة وصور الدروس معًا."""
+    stamped = stamp_footer_year(stamp_script_version(stamp_css_version(html, css_v), js_v))
+    return stamp_svg_versions(stamped)
 
 
 def stamp_static_pages():
@@ -836,7 +866,8 @@ def build_html(config, manifest):
         config["course"], config["term"], config["chapter"], config["lesson"],
         manifest["pages"][0]["id"])
     html = html.replace("{{FIRST_PAGE_IMAGE}}", html_escape(first_image, quote=True))
-    return html
+    # الختم داخل بناء الصفحة نفسها، فكل مسار يرسم صفحة يخرج مختومًا.
+    return stamp_versions(html)
 
 
 def build_context(config, manifest):
