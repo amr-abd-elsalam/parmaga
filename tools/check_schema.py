@@ -24,15 +24,18 @@ import publish_lesson  # noqa: E402
 BLOCK_RE = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
 
 EXPECTED = {
-    "home": {"WebSite", "EducationalOrganization", "Person", "WebPage", "Course"},
-    "course": {"Course", "BreadcrumbList", "WebPage", "WebSite", "EducationalOrganization", "Person"},
+    "home": {"WebSite", "EducationalOrganization", "Person", "WebPage", "Course",
+             "Organization"},
+    "course": {"Course", "BreadcrumbList", "WebPage", "WebSite", "EducationalOrganization",
+               "Person", "Organization"},
     "term": {"CollectionPage", "BreadcrumbList", "WebSite", "EducationalOrganization",
-             "Person", "Course"},
+             "Person", "Course", "Organization"},
     "chapter": {"CollectionPage", "BreadcrumbList", "WebSite", "EducationalOrganization",
-                "Person", "Course", "Syllabus"},
+                "Person", "Course", "Syllabus", "Organization"},
     "lesson": {"LearningResource", "BreadcrumbList", "WebPage", "Course",
-               "WebSite", "EducationalOrganization", "Person", "Syllabus"},
-    "terms": {"WebPage", "BreadcrumbList", "WebSite", "EducationalOrganization", "Person"},
+               "WebSite", "EducationalOrganization", "Person", "Syllabus", "Organization"},
+    "terms": {"WebPage", "BreadcrumbList", "WebSite", "EducationalOrganization", "Person",
+              "Organization"},
 }
 
 
