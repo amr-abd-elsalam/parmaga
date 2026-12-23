@@ -37,10 +37,8 @@
   var redoButton = null;
   var clearButton = null;
   var closeButton = null;
-  var railHandle = null;
   var railTools = null;
   var toolbar = null;
-  var railTimer = null;
   var status = null;
   var undoStack = [];
   var redoStack = [];
@@ -79,14 +77,18 @@
   var lastAcceptedClientY = null;
   var navyColor = '';
   var redColor = '';
-  function makeButton(label, accessibleName, className) {
+  function makeButton(label, accessibleName, className, glyph) {
     var button = document.createElement('button');
     button.type = 'button';
-    button.className = className;
-    button.textContent = label;
+    button.className = className + (glyph ? ' pg-i-' + glyph : '');
     button.setAttribute('aria-label', accessibleName);
-    button.title = accessibleName;
+    button.textContent = glyph ? '' : label;
     return button;
+  }
+  /* اسم الأداة الحالية لرسالة الحالة: لا قرص يُحدَّث، فالشريط لا يُطوى. */
+  function currentToolName() {
+    var button = activeMode === 'erase' ? eraseButton : (activeMode === 'pan' ? panButton : (selectedColor === redColor ? redButton : drawButton));
+    return button ? button.getAttribute('aria-label') : 'الرسم باللون الكحلي';
   }
   function setStatus(message) {
     status.textContent = message;
@@ -117,10 +119,11 @@
     'aria-pressed',
     mode === 'pan' ? 'true' : 'false'
     );
+    currentToolName();
     if (mode === 'pan') {
     setStatus('وضع تمرير البورد رأسيًا مفعّل');
     } else if (mode === 'erase') {
-    setStatus('الممحاة مفعلة');
+    setStatus('الممحاة مفعّلة');
     } else if (selectedColor === redColor) {
     setStatus('الرسم باللون الأحمر مفعّل');
     } else {
@@ -486,9 +489,6 @@
     if (!canStartPointer(event)) {
     return;
     }
-    /* العودة إلى الرسم: أول لمسة على اللوحة تطوي الشريط وتعيد التركيز إلى
-       المقبض؛ اللمس لا ينقل التركيز بنفسه. */
-    if (railTools && !railTools.hidden) { setRail(false); }
     event.preventDefault();
     activePointerId = event.pointerId;
     activePointerType = event.pointerType;
@@ -638,15 +638,15 @@
     /* غير نمطية بقصد: النمطية تجعل الشريط ظاهرًا ومعطّلًا. */
     dialog.show();
     setPageInert(true);
-    setRail(true);
     reserveBarSpace();
     window.scrollTo(pageScrollX, pageScrollY);
+    setStatus('البورد جاهز. الأداة الحالية: ' + currentToolName());
     window.requestAnimationFrame(function () {
     resizeCanvas();
     scroller.scrollTop = savedScrollTop;
-    /* المقبض ظاهر وdrawButton داخل الدرج المطوي: التركيز على مخفي لا يقع. */
-    (railHandle && railHandle.getClientRects().length ? railHandle : closeButton)
-      .focus({ preventScroll: true });
+    /* التركيز بعد إغلاق الورقة: إغلاق حوار الورقة يعيد التركيز إلى body،
+       فالتركيز داخل البناء نفسه لا يثبت. */
+    canvas.focus({ preventScroll: true });
     window.scrollTo(pageScrollX, pageScrollY);
     });
   }
@@ -681,19 +681,12 @@
     }
   }
 
-  /* زر الإغلاق يقف على حافة الشريط نفسها فيجلس فوق زر اللغة. يُقاس التداخل
-     ويُحجز ارتفاع الشريط أسفل العمود عنده وحده. */
+  /* زر الإغلاق بطاقة مستقلة أسفل اليمين: يُقاس تداخله مع شريط التشغيل. */
   function closeHitsBar() {
     var box = closeButton.getBoundingClientRect();
-    var tiles = controls.querySelectorAll('.viewer-bar-btn, .viewer-primary');
-    var i;
-    var rect;
-    for (i = 0; i < tiles.length; i += 1) {
-    rect = tiles[i].getBoundingClientRect();
-    if (box.left < rect.right && box.right > rect.left &&
-        box.top < rect.bottom && box.bottom > rect.top) { return true; }
-    }
-    return false;
+    var bar = controls.getBoundingClientRect();
+    return box.left < bar.right && box.right > bar.left &&
+    box.top < bar.bottom && box.bottom > bar.top;
   }
 
   function reserveBarSpace() {
@@ -703,35 +696,6 @@
     toolbar.style.insetBlockEnd =
     (Math.round(window.innerHeight - controls.getBoundingClientRect().top) + 8) + 'px';
   }
-  /* الشريط يقف على الحافة التي يقرأ منها الطالب، فيغطي أول حروف كل سطر.
-     يُطوى إلى مقبض واحد عند الخمول ويُفتح باللمس؛ فلا يبقى فوق النص إلا زر
-     واحد في الزاوية، ويبقى التصميم والحافة كما هما. */
-  /* مؤقّت الطيّ لا يطوي الشريط تحت تركيز قارئ الشاشة: ما دام التركيز داخل
-     المجموعة يُعاد التسليح بدل الطيّ. */
-  function armRailTimer() {
-    if (railTimer) { window.clearTimeout(railTimer); railTimer = null; }
-    railTimer = window.setTimeout(function () {
-    railTimer = null;
-    if (railTools && railTools.contains(document.activeElement)) { armRailTimer(); return; }
-    setRail(false);
-    }, 6000);
-  }
-
-  function setRail(open) {
-    if (!railHandle || !railTools) { return; }
-    if (railTimer) { window.clearTimeout(railTimer); railTimer = null; }
-    railHandle.hidden = !!open;
-    railTools.hidden = !open;
-    railHandle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) {
-    armRailTimer();
-    try { drawButton.focus({ preventScroll: true }); } catch (error) { drawButton.focus(); }
-    } else if (railTools.contains(document.activeElement)) {
-    /* الطيّ لا يُسقط التركيز إلى body: يعود إلى المقبض الظاهر مكانه. */
-    try { railHandle.focus({ preventScroll: true }); } catch (error) { railHandle.focus(); }
-    }
-  }
-
   function onDialogCancel(event) {
     event.preventDefault();
     closeBoard();
@@ -756,8 +720,7 @@
     } catch (error) {
     openButton.focus();
     }
-    /* إغلاق لوحة «⋯» يُسقط التركيز إلى body، فيُعاد إلى زرها الظاهر؛
-       والفحص مؤجَّل إطارًا لأن المتصفح يعيد التركيز بنفسه بعد close. */
+    /* إغلاق اللوحة يعيد التركيز إلى زرها؛ والفحص مؤجَّل إطارًا. */
     window.setTimeout(function () {
     if (document.activeElement !== document.body) { return; }
     var trigger = null;
@@ -778,7 +741,7 @@
     var computedStyle;
     root = document.createElement('div');
     root.className = 'pg-lesson-board-root';
-    /* زر داخل الشريط إن وُجد، وإلا الزر العائم كما كان. */
+    /* الزر من ورقة المزيد إن وُجد. */
     var externalOpen = document.querySelector('[data-board-open]');
     openButton = externalOpen || makeButton(
     'BD',
@@ -795,38 +758,44 @@
     title.textContent = 'بورد الدرس';
     toolbar = document.createElement('div');
     toolbar.className = 'pg-lesson-board-toolbar';
-    toolbar.setAttribute('aria-label', 'أدوات البورد');
     railTools = document.createElement('div');
     railTools.className = 'pg-lesson-board-tools';
+    railTools.setAttribute('role', 'group');
+    railTools.setAttribute('aria-label', 'أدوات البورد');
     drawButton = makeButton(
-    'NV',
+    0,
     'الرسم باللون الكحلي',
-    'pg-lesson-board-button pg-lesson-board-tool'
+    'pg-lesson-board-button pg-lesson-board-tool',
+    'nv'
     );
     redButton = makeButton(
-    'RD',
+    0,
     'الرسم باللون الأحمر',
-    'pg-lesson-board-button pg-lesson-board-tool'
+    'pg-lesson-board-button pg-lesson-board-tool',
+    'rd'
     );
     eraseButton = makeButton(
-    'ER',
+    0,
     'الممحاة',
-    'pg-lesson-board-button pg-lesson-board-tool'
+    'pg-lesson-board-button pg-lesson-board-tool',
+    'er'
     );
     panButton = makeButton(
-    'PAN',
+    0,
     'تمرير البورد رأسيًا',
-    'pg-lesson-board-button pg-lesson-board-tool'
+    'pg-lesson-board-button pg-lesson-board-tool',
+    'pan'
     );
-    undoButton = makeButton('UN', 'تراجع', 'pg-lesson-board-button');
-    redoButton = makeButton('RE', 'إعادة', 'pg-lesson-board-button');
+    undoButton = makeButton('', 'تراجع', 'pg-lesson-board-button', 'un');
+    redoButton = makeButton('', 'إعادة', 'pg-lesson-board-button', 're');
     clearButton = makeButton(
-    'CLR',
+    0,
     'مسح كل الكتابة',
-    'pg-lesson-board-button'
+    'pg-lesson-board-button',
+    'clr'
     );
     closeButton = makeButton(
-    'X',
+    '\u2715',
     'إخفاء البورد',
     'pg-lesson-board-button pg-lesson-board-close'
     );
@@ -841,23 +810,15 @@
     railTools.appendChild(undoButton);
     railTools.appendChild(redoButton);
     railTools.appendChild(clearButton);
-    railHandle = makeButton('⋯', 'أدوات البورد',
-    'pg-lesson-board-button pg-lesson-board-handle');
-    railHandle.setAttribute('aria-expanded', 'false');
-    railHandle.setAttribute('aria-controls', 'pg-lesson-board-tools');
-    railTools.id = 'pg-lesson-board-tools';
-    railHandle.addEventListener('click', function () { setRail(true); });
-    railTools.addEventListener('click', function () { window.setTimeout(function () { setRail(false); }, 0); });
-    toolbar.appendChild(railHandle);
+    railTools.appendChild(closeButton);
     toolbar.appendChild(railTools);
-    toolbar.appendChild(closeButton);
     scroller = document.createElement('div');
     scroller.className = 'pg-lesson-board-surface';
     canvas = document.createElement('canvas');
     canvas.className = 'pg-lesson-board-canvas';
     canvas.setAttribute('aria-label', 'مساحة الرسم على البورد');
-    /* الاسم وحده لا يرشد: نص الإرشاد في الصفحة، ويُشار إليه هنا. */
     canvas.setAttribute('aria-describedby', 'board-help');
+    canvas.setAttribute('tabindex', '0');
     context = canvas.getContext('2d');
     if (!context) {
     throw new Error('Canvas unavailable');
@@ -867,7 +828,7 @@
     status.className = 'pg-lesson-board-status';
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
-    status.textContent = 'البورد جاهزة للرسم بالإصبع';
+    status.textContent = 'البورد جاهز للرسم بالإصبع';
     dialog.appendChild(title);
     dialog.appendChild(scroller);
     dialog.appendChild(toolbar);
