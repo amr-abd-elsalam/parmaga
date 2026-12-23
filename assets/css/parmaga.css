@@ -2311,7 +2311,9 @@ body:not(.page-lesson) .site-footer {
 .lesson-picker-home {
   display: inline-block;
   padding: var(--pg-space-2) var(--pg-space-3);
-  color: var(--pg-navy-700);
+  /* اللون وحده تغيّر: رمز التمييز نفسه الذي يستعملانه: عنوان الرئيسة واسم المعلّم.
+     الحجم والوزن والموضع والصندوق كما كانت. */
+  color: var(--pg-emphasis);
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
