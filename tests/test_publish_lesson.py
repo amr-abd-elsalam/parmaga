@@ -335,8 +335,9 @@ class PublishedNavigationTests(unittest.TestCase):
                 # الدرس الأول: السهم الخلفي رابط rel="up" إلى الرئيسة، فلا زر
                 # ميت في أوله. وما بعده: لا rel="up"، والسهم الخلفي كما هو.
                 self.assertEqual(up_links, ["/"] if index == 0 else [])
-                # رابط الرئيسة في اللوحة في كل درس، وفي الأول معه سهمه.
-                self.assertEqual(home_links, ["/", "/"] if index == 0 else ["/"])
+                # روابط الرئيسة: صفّ المسار أول اللوحة في كل درس، ورابط
+                # «الرجوع إلى الصفحة الرئيسية» في تذييلها، وفي الأول سهم rel=up.
+                self.assertEqual(home_links, ["/", "/", "/"] if index == 0 else ["/", "/"])
 
     def test_published_arrows_match_the_current_published_order(self):
         """A page left un-rendered after a re-order keeps stale arrows."""
@@ -764,18 +765,24 @@ class StructuredDataTests(unittest.TestCase):
                 continue
             with self.subTest(url=url):
                 graph = self._graph(path)
-                # الفتات يوصف الشريط العلوي نفسه: الرئيسية، ثم موضع الدرس
-                # بعنوانه كما يُعرض فيه، والعنصر الأخير بلا item لأنه الصفحة.
+                # الفتات يوصف المسار الكامل كما يُعرض في لوحة الدروس:
+                # الرئيسية › المنهج › الترم › الوحدة › الدرس، وبلا item للأخير.
                 crumbs = self._by_type(graph, "BreadcrumbList")
                 self.assertEqual(len(crumbs), 1)
                 items = crumbs[0]["itemListElement"]
-                self.assertEqual([c["position"] for c in items], [1, 2])
-                self.assertEqual(items[0]["name"], "الصفحة الرئيسية")
+                self.assertEqual([i["position"] for i in items], [1, 2, 3, 4, 5])
+                self.assertEqual([i["name"] for i in items][:2], ["الرئيسية", "المنهج"])
+                self.assertEqual(items[0]["name"], "الرئيسية")
                 self.assertEqual(items[0]["item"], self.SITE + "/")
-                self.assertNotIn("item", items[1])
-                topbar = re.search(r'data-lesson-here>([^<]*)<',
-                                   path.read_text(encoding="utf-8")).group(1).strip()
-                self.assertEqual(items[1]["name"], topbar)
+                self.assertNotIn("item", items[-1])
+                # المستويات الأربعة الأولى روابط، والخامس هو الصفحة نفسها.
+                for item in items[:-1]:
+                    self.assertTrue(item["item"].startswith(self.SITE + "/"))
+                # والاسم الأخير هو ما تقوله اللوحة عن موضعك فيها.
+                panel = re.search(r'<nav class="lesson-picker-note"[^>]*>.*?'
+                                  r'aria-current="page">([^<]*)<',
+                                  path.read_text(encoding="utf-8"), re.S).group(1).strip()
+                self.assertEqual(items[-1]["name"], panel)
                 resource = self._by_type(graph, "LearningResource")
                 self.assertEqual(len(resource), 1)
                 resource = resource[0]
