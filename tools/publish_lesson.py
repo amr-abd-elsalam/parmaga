@@ -318,6 +318,54 @@ def sync_course_description():
     return changed
 
 
+SW_PATH = os.path.join(REPO_ROOT, "sw.js")
+SW_SHELL = ("/", "/courses/programming-ai-baccalaureate-2/",
+            "/courses/programming-ai-baccalaureate-2/term-1/")
+SW_FILES = ("/assets/fonts/Cairo-400.woff2", "/assets/fonts/Cairo-700.woff2",
+            "/assets/images/fav32.png", "/assets/images/fav192.png",
+            "/assets/images/fav512.png", "/manifest.webmanifest")
+
+
+def service_worker_precache():
+    """قائمة القشرة وبصماتها: كل ملف بمعرّفه `?v=` كما تُخدَم الصفحات.
+
+    الأصول هنا تحمل بصمة محتواها، فمفتاح الكاش يتغيّر مع تغيّر الملف، ولا
+    يخدم عامل الخدمة نسخة قديمة بعد نشر.
+    """
+    urls = list(SW_SHELL)
+    urls.append("/assets/css/parmaga.css?v=%s" % css_version())
+    scripts = sorted(p.name for p in (Path(REPO_ROOT) / "assets" / "js").glob("*.js"))
+    for name in scripts:
+        stamp = script_version(name)
+        urls.append("/assets/js/%s?v=%s" % (name, stamp) if stamp else "/assets/js/%s" % name)
+    urls.extend(SW_FILES)
+    return urls
+
+
+def stamp_service_worker():
+    """BUILD وقائمة القشرة في sw.js من الملفات نفسها، لا من رقم مكتوب بيد."""
+    if not os.path.isfile(SW_PATH):
+        return None
+    digest = hashlib.sha256()
+    for path in [Path(REPO_ROOT) / "assets" / "css" / "parmaga.css"] + \
+            sorted((Path(REPO_ROOT) / "assets" / "js").glob("*.js")):
+        if path.is_file():
+            digest.update(hashlib.sha256(path.read_bytes()).hexdigest().encode("ascii"))
+    build = digest.hexdigest()[:8]
+    precache = service_worker_precache()
+    before = read_text(SW_PATH)
+    after = re.sub(r"var BUILD = '[^']*';", "var BUILD = '%s';" % build, before, count=1)
+    payload = "[" + ",\n  ".join('"%s"' % url for url in precache) + "]"
+    after = re.sub(r"var PRECACHE = \[[^\]]*\];", "var PRECACHE = " + payload + ";",
+                   after, count=1, flags=re.S)
+    if "var PRECACHE = __PRECACHE__;" in after:
+        after = after.replace("var PRECACHE = __PRECACHE__;", "var PRECACHE = " + payload + ";", 1)
+    if after != before:
+        safe_write(SW_PATH, after, "lf", force=True)
+        return build
+    return build
+
+
 def sync_static_schema():
     """كتلة JSON-LD في الصفحات المكتوبة بيد تُولَّد من الملف، لا تُنسخ بيد.
 
@@ -342,6 +390,7 @@ def sync_static_schema():
 
 def stamp_static_pages():
     """يختم الصفحات المكتوبة بيد: الرئيسة والشروط وصفحة الخطأ، فلا تعود بلا بصمة."""
+    stamp_service_worker()
     stamped = sync_static_schema()
     for rel in ("index.html", "terms/index.html", "404.html"):
         path = os.path.join(REPO_ROOT, rel)
