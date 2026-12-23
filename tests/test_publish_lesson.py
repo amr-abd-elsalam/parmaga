@@ -717,12 +717,12 @@ class StructuredDataTests(unittest.TestCase):
                 self.assertLessEqual(page["datePublished"], page["dateModified"])
 
     def test_profiles_belong_to_the_node_the_owner_named(self):
-        """القناة على المؤسسة وعلى صاحبها، وفيسبوك خارج القائمة حتى يُتحقق منه.
+        """القناة على المؤسسة وعلى صاحبها، وفيسبوك على صاحبها وحده.
 
         المالك كتب «youtube.com/@parmagaa دا لينك قناتى الرسمية»، فكلمته تحسم
         الهوية ولو بدا الاسم شخصيًّا، فالقناة تُذكر على الاثنين: المؤسسة التي
         تنشر، والمدرّس الذي يظهر فيها. أما فيسبوك فقد أُخرج بقرار: لا يُثبَّت
-        رابطٌ لم يُقرأ بنفسه، وفيسبرك يحجب القراءة الآلية. و`youtube.com/@parmaga`
+        رابطٌ لم يُقرأ بنفسه، فلم يُقرأ آليًّا، ثم أكّده المالك بنفسه فعاد. و`youtube.com/@parmaga`
         قناة أخرى، فيديو واحد عمره 17 سنة، ليست له، فلا تُضاف.
         """
         for url, path in self._pages().items():
@@ -732,7 +732,9 @@ class StructuredDataTests(unittest.TestCase):
                 person = self._by_type(graph, "Person")[0]
                 channel = "https://www.youtube.com/@parmagaa"
                 self.assertEqual(org["sameAs"], [channel])
-                self.assertEqual(person["sameAs"], [channel])
+                # فيسبوك على الشخص لا على المؤسسة، بقول المالك إنها صفحته.
+                self.assertEqual(person["sameAs"],
+                                 ["https://www.facebook.com/parmaga", channel])
                 # صاحب المؤسسة يُشار إليه من المؤسسة، ورابط الشخص لم يعد
                 # يشير إلى صفحة المدرسة.
                 self.assertEqual(org["founder"], {"@id": self.SITE + "/#instructor"})
