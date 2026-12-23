@@ -20,6 +20,9 @@
   --pg-blue-500: #2E6DA4;
   --pg-slate-600: #3A5A63;
   --pg-red-600: #C8372C;
+  /* لون التمييز النصّي: كان قيمة خامًا في عنوان المقدمة وحده، فصار رمزًا
+     يستعمله العنوان واسم المعلّم معًا، فلا ينفصلان عند أول تعديل. */
+  --pg-emphasis: #C0501F;
   /* ⚠ 2.3:1 on paper — use only over navy surfaces. */
   --pg-gold-500: #C9A227;
   /* ⚠ fails 4.5:1 on paper — decorative only. Use --pg-orange-text for text. */
@@ -531,11 +534,13 @@ summary:focus-visible {
 }
 
 .page-home .hero .mk-word {
-  color: #C0501F;
+  color: var(--pg-emphasis);
 }
 
 .page-home .hero .mk-name {
-  color: var(--pg-navy-700);
+  /* اللون وحده تغيّر. الوزن 700 كما كان (والعنصر strong يرفعه أصلًا)، لأن
+     إنزاله إلى وزن السطر يغيّر التفاف الفقرة على 390 من ثلاثة أسطر إلى سطرين. */
+  color: var(--pg-emphasis);
   font-weight: 700;
   white-space: nowrap;
 }
