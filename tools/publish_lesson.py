@@ -845,6 +845,45 @@ def lesson_ordinal_for(path, root):
     return ""
 
 
+def lesson_trail(current):
+    """(الاسم, المسار) لمستويات مسار الدرس، من الجذر إلى الدرس نفسه.
+
+    الأسماء من فتات الموقع نفسه (hub-crumb) لا من مخترَع جديد: الرئيسية،
+    المنهج، ثم اسم الترم كما يُعرض، ثم الوحدة، ثم الدرس برقمه الترتيبي.
+    """
+    if current is None:
+        return []
+    parts = current["href"].strip("/").split("/")
+    course = "/%s/%s/" % (parts[0], parts[1])
+    term = course + parts[2] + "/"
+    unit = term + parts[3] + "/"
+    return [
+        ("الرئيسية", "/"),
+        ("المنهج", course),
+        (current["term"], term),
+        (current["unit"], unit),
+        ("الدرس " + arabic_ordinal(current["lesson_number"]), None),
+    ]
+
+
+def lesson_trail_html(current, catalog=None):
+    """صفّ المسار داخل لوحة الدروس، بمكوّنات اللوحة نفسها لا بمكوّن جديد."""
+    trail = lesson_trail(current)
+    if not trail:
+        return ""
+    cells = []
+    for index, (name, href) in enumerate(trail):
+        if index:
+            cells.append('<span aria-hidden="true">&#8249;</span>')
+        if href is None:
+            cells.append('<span aria-current="page">%s</span>' % html_escape(name))
+        else:
+            cells.append('<a class="lesson-picker-unit-link" href="%s">%s</a>'
+                         % (html_escape(href, quote=True), html_escape(name)))
+    return ('<nav class="lesson-picker-note" aria-label="مسار الصفحة">%s</nav>'
+            % " ".join(cells))
+
+
 def build_lesson_strip(path, root):
     """الشريط أعلى الدرس: وحدة ودرس في الوسط، سهم لكل اتجاه، وقائمة الدروس.
 
@@ -944,6 +983,9 @@ def build_lesson_strip(path, root):
         'aria-label="إغلاق">&#10005;</button>',
         "</div>",
     ]
+    # المسار أول صفوف اللوحة، بأسماء الصفحات نفسها كما تُعرض في فتات الموقع:
+    # الرئيسية › المنهج › الترم › الوحدة › الدرس. والعنصر الأخير ليس رابطًا.
+    parts.append(lesson_trail_html(current, catalog))
     if note is not None:
         parts.append('<p class="lesson-picker-note">%s</p>' % note)
     parts.extend([
