@@ -189,7 +189,9 @@
   /* رمز SVG مضمّن، aria-hidden، بلا Emoji (ADR-0019 §5) */
   function buildIcon() {
     var svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('class', 'pg-install-icon');
+    svg.setAttribute('class', 'contact-icon pg-install-icon');
+    svg.setAttribute('width', '22');
+    svg.setAttribute('height', '22');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('fill', 'none');
     svg.setAttribute('stroke', 'currentColor');
@@ -356,6 +358,7 @@
     node.id = CTA_ID;
     node.className = 'action-link pg-install-cta';
     node.hidden = true;
+    node.appendChild(buildIcon());
     node.appendChild(document.createTextNode(LABEL_CTA));
     node.addEventListener('click', onCtaClick);
     return node;
@@ -425,7 +428,6 @@
     if (!ensureCta()) {
       return;
     }
-    cta.textContent = LABEL_CTA;
     cta.hidden = false;
   }
 

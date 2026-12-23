@@ -359,7 +359,11 @@ summary:focus-visible {
     padding-inline-start: 12px;
   }
 
-  .page-home .contact-links .action-link {
+  /* كتلة واحدة لأزرار التواصل أسفل الصفحة ولزرّي المقدمة: نفس العمق ونفس
+     الارتفاع ونفس نصف القطر ونفس الرمز، فلا ينفصل الشكلان عند أول تعديل. */
+  .page-home .contact-links .action-link,
+  .page-home .hero .button,
+  .page-home .hero .action-link {
     --pg-contact-slab-depth:
       -1px 1px 0 var(--pg-wood-700), -2px 2px 0 var(--pg-wood-700),
       -3px 3px 0 var(--pg-wood-700), -4px 4px 0 var(--pg-wood-700),
@@ -382,14 +386,40 @@ summary:focus-visible {
   .page-home .contact-icon { flex: none; }
 
   .page-home .contact-links .action-link:hover,
-  .page-home .contact-links .action-link:focus-visible {
+  .page-home .contact-links .action-link:focus-visible,
+  .page-home .hero .button:hover,
+  .page-home .hero .button:focus-visible,
+  .page-home .hero .action-link:hover,
+  .page-home .hero .action-link:focus-visible {
     box-shadow: var(--pg-contact-slab-depth),
       -9px 9px 0 var(--pg-wood-700), -10px 10px 0 var(--pg-wood-700),
       -11px 11px 0 var(--pg-wood-700), -18px 28px 26px rgba(122, 78, 40, .34);
   }
 
-  .page-home .contact-links .action-link:active {
+  .page-home .contact-links .action-link:active,
+  .page-home .hero .button:active,
+  .page-home .hero .action-link:active {
     box-shadow: -1px 1px 0 var(--pg-wood-700), -2px 2px 0 var(--pg-wood-700), -3px 3px 0 var(--pg-wood-700), -6px 8px 8px rgba(122, 78, 40, .25);
+  }
+}
+
+@media screen {
+  /* مساحة أعلى الزوجين من السلّم نفسه، وزر التثبيت ورقي بإطار: الفرق في
+     التعبئة وحدها، والعمق والارتفاع والرمز مشتركة. */
+  .page-home .hero .button {
+    margin-block-start: var(--pg-space-6);
+  }
+
+  .page-home .hero .action-link {
+    border: var(--pg-border-width-strong) solid var(--pg-navy-700);
+    background: var(--pg-paper);
+    color: var(--pg-navy-700);
+  }
+
+  .page-home .hero .action-link:hover,
+  .page-home .hero .action-link:focus-visible {
+    background: var(--pg-paper);
+    color: var(--pg-navy-700);
   }
 }
 
@@ -398,13 +428,21 @@ summary:focus-visible {
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  .page-home .contact-links .action-link {
+  .page-home .contact-links .action-link,
+  .page-home .hero .button,
+  .page-home .hero .action-link {
     transition: transform .15s ease, box-shadow .15s ease;
   }
 
   .page-home .contact-links .action-link:hover,
-  .page-home .contact-links .action-link:focus-visible { transform: translate(3px, -3px); }
-  .page-home .contact-links .action-link:active { transform: translate(-5px, 5px); }
+  .page-home .contact-links .action-link:focus-visible,
+  .page-home .hero .button:hover,
+  .page-home .hero .button:focus-visible,
+  .page-home .hero .action-link:hover,
+  .page-home .hero .action-link:focus-visible { transform: translate(3px, -3px); }
+  .page-home .contact-links .action-link:active,
+  .page-home .hero .button:active,
+  .page-home .hero .action-link:active { transform: translate(-5px, 5px); }
 }
 
 @media (min-width: 800px) {
