@@ -486,6 +486,22 @@ def isolate_rtl_numbers(text):
     return "".join(out)
 
 
+def heading_count(transcript, page):
+    """كم سطرًا في أول النص عنوانٌ لا متن.
+
+    صفحة الغلاف كلها عنوان: اسم الوحدة، وعنوان الدرس، ثم مقابلهما الإنجليزي.
+    وفي بقية الصفحات عنوان عربي واحد ومقابله الإنجليزي إن وُجد، ويبدأ المتن
+    حين يتكرر تسلسل اللغتين (عربي ثم إنجليزي) مرة ثانية.
+    """
+    if not transcript:
+        return 0
+    if page.get("role") == "opening":
+        return len(transcript)
+    if len(transcript) >= 3 and transcript[2]["lang"] == transcript[0]["lang"]:
+        return 2 if transcript[1]["lang"] != transcript[0]["lang"] else 1
+    return len(transcript) if len(transcript) <= 2 else 2
+
+
 def render_page_block(page, transcript, total, is_first, config):
     n = page["order"]
     page_id = page["id"]
@@ -505,11 +521,16 @@ def render_page_block(page, transcript, total, is_first, config):
         "<summary>نص الصفحة %d</summary>" % n,
         '<div class="transcript-body">',
     ]
-    for item in transcript:
+    # عنوان الصفحة في أول النص: العربي ثم مقابله الإنجليزي، ويبدأ المتن بعدهما.
+    # هما عنوانا الصفحة الحقيقيان، فيصيران h3 داخل مخطط العناوين بعد أن خرج
+    # العدّاد منه. التنسيق يُعاد إلى تنسيق الفقرة في الورقة، فلا يتغيّر الشكل.
+    headings = heading_count(transcript, page)
+    for index, item in enumerate(transcript):
         body = (isolate_rtl_numbers(item["text"]) if item["dir"] == "rtl"
                 else html_escape(item["text"], quote=True))
-        lines.append('<p lang="%s" dir="%s">%s</p>'
-                     % (item["lang"], item["dir"], body))
+        tag = "h3" if index < headings else "p"
+        lines.append('<%s lang="%s" dir="%s">%s</%s>'
+                     % (tag, item["lang"], item["dir"], body, tag))
     lines.append("</div>")
     lines.append("</details>")
     lines.append("</li>")
