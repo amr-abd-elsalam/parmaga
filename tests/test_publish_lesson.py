@@ -708,22 +708,22 @@ class StructuredDataTests(unittest.TestCase):
                 self.assertEqual(page["isPartOf"], {"@id": self.SITE + "/#website"})
                 self.assertRegex(page["dateModified"], r"^\d{4}-\d{2}-\d{2}$")
 
-    def test_profiles_belong_to_the_person_and_the_brand_carries_none(self):
-        """صفحة فيسبوك صفحته التعليمية الشخصية، والقناة باسمه؛ ولا شيء للمؤسسة.
+    def test_profiles_belong_to_the_node_the_owner_named(self):
+        """القناة للمؤسسة بصاحبها، وفيسبوك للمدرّس بصاحبه.
 
-        `youtube.com/@parmaga` قناة أخرى، فيديو واحد عمره 17 سنة، ليست له،
-        فلا تُضاف. وغياب `sameAs` عن المؤسسة أصدق من إحالة غير متحقَّق منها.
+        المالك كتب «youtube.com/@parmagaa دا لينك قناتى الرسمية»، فكلمته تحسم
+        الهوية ولو بدا الاسم شخصيًّا. وصفحة فيسبوك عنوانها «مدرس البرمجة و الذكاء
+        الإصطناعي - عمرو عبدالسلام»، فهي صفحته الشخصية. و`youtube.com/@parmaga`
+        قناة أخرى، فيديو واحد عمره 17 سنة، ليست له، فلا تُضاف.
         """
         for url, path in self._pages().items():
             with self.subTest(url=url):
                 graph = self._graph(path)
                 org = self._by_type(graph, "EducationalOrganization")[0]
                 person = self._by_type(graph, "Person")[0]
-                self.assertNotIn("sameAs", org)
+                self.assertEqual(org["sameAs"], ["https://www.youtube.com/@parmagaa"])
+                self.assertEqual(person["sameAs"], ["https://www.facebook.com/parmaga"])
                 self.assertEqual(org["logo"]["url"], self.SITE + "/assets/images/fav192.png")
-                self.assertEqual(person["sameAs"], ["https://www.facebook.com/parmaga",
-                                                    "https://www.youtube.com/@parmagaa"])
-                # القناة الأخرى @parmaga ليست له؛ ولا تُضاف إلى أي عقدة.
                 for node in graph:
                     for profile in node.get("sameAs", []):
                         self.assertFalse(profile.rstrip("/").endswith("@parmaga"))
