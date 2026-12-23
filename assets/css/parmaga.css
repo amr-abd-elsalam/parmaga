@@ -1892,8 +1892,20 @@ body:not(.page-lesson) .site-footer {
   /* الحوار غير نمطي الآن (ADR-0021 تعديل 4)، فقاعدة :modal لا تنطبق عليه
      ويبقى مثبَّتًا على الشاشة مثلها. */
   .pg-lesson-board-dialog[open] {
-    position: fixed;
-    inset: 0;
+    /* على الهاتف كان البورد يظهر تحت الصفحة: ارتفاعه 100% من أبيه، وأبوه
+       حاوية عائمة قد تكون بلا ارتفاع، وأي قاعدة لاحقة تزحزح position. هنا
+       التثبيت بأولوية والارتفاع بوحدة النافذة الديناميكية، فلا يعتمد على
+       الأب ولا على ترتيب الشلال. */
+    position: fixed !important;
+    inset: 0 !important;
+    inline-size: 100vw !important;
+    block-size: 100dvh !important;
+    max-block-size: 100dvh !important;
+    /* الحوار غير نمطي، فلا هو ولا Canvas في الطبقة العليا، وترتيب الرسم
+       ترتيب DOM. والشريط العلوي وشريط التشغيل يحملان z-index (20 و25 و30)،
+       فعلى هاتف حقيقي ظهر البورد تحت الصفحة. لهذا يأخذ البورد طبقته فوق
+       كل زخرفة الصفحة؛ وهذا يرفع الحظر القديم على z-index في عقد البورد. */
+    z-index: 45 !important;
   }
 
   .pg-lesson-board-dialog::backdrop {
