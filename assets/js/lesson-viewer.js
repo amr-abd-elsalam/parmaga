@@ -75,11 +75,16 @@
      مطلق في الصفحة. يُقرأ من الشريط، وإلا فالنسبي كما في النموذج.
      ودرس بلا شرح لا يسأل عن ملفات غير موجودة: AVAILABLE تحرس الجلب. */
   var AUDIO_BASE = 'audio/';
+  var AUDIO_VERSION = '';
   var AUDIO_AVAILABLE = false;
   (function () {
     var host = document.querySelector('[data-audio-base]');
     var base = host ? host.getAttribute('data-audio-base') : '';
+    var version = host ? host.getAttribute('data-audio-version') : '';
     if (base) { AUDIO_BASE = base; AUDIO_AVAILABLE = true; }
+    /* بصمة صوت الدرس: الصوت يُخدَم بأربع ساعات، فبلا بصمة يسمع القارئ العائد
+       التسجيل القديم بعد استبداله. البصمة من الملفات نفسها عند البناء. */
+    if (version) { AUDIO_VERSION = '?v=' + version; }
   }());
 
   /* ADR-0013 §6: مهلة الخمول الوحيدة. تطوي اللوحة المفتوحة وحدها، ويُعلّق
@@ -2040,7 +2045,9 @@
 
   function pad3(n) { return ('00' + n).slice(-3); }
 
-  function narrationSrc(n, lang) { return AUDIO_BASE + 'page-' + pad3(n) + '-' + lang + '.mp3'; }
+  function audioUrl(name) { return AUDIO_BASE + name + AUDIO_VERSION; }
+
+  function narrationSrc(n, lang) { return audioUrl('page-' + pad3(n) + '-' + lang + '.mp3'); }
 
   function hasNarration(n, lang) {
     var idx = narration.index;
@@ -2069,7 +2076,7 @@
     narration.timelines[lang] = {};
     /* الوعد يُحفظ مع الطلب: من يعيد بناء الخطة بعد تبديل اللغة ينتظره، وإلا
        قرأ applyLineWindows خط زمن فارغًا فبقي كل سطر بلا نافذة. */
-    narration.tlWait[lang] = window.fetch(AUDIO_BASE + 'timeline-' + lang + '.json').then(function (res) {
+    narration.tlWait[lang] = window.fetch(audioUrl('timeline-' + lang + '.json')).then(function (res) {
       return res.ok ? res.json() : null;
     }).then(function (data) {
       narration.timelines[lang] = (data && typeof data === 'object') ? data : {};
@@ -2170,7 +2177,7 @@
 
   function loadNarrationIndex() {
     if (!NARRATION_MODE || !AUDIO_AVAILABLE || typeof window.fetch !== 'function') { return; }
-    window.fetch(AUDIO_BASE + 'manifest.json').then(function (res) {
+    window.fetch(audioUrl('manifest.json')).then(function (res) {
       return res.ok ? res.json() : null;
     }).then(function (data) {
       narration.index = readNarrationIndex(data);

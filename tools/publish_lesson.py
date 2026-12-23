@@ -158,6 +158,23 @@ def stamp_script_version(html, version=None):
     return SCRIPT_LINK_RE.sub('src="/assets/js/pwa-install.js?v=%s"' % version, html)
 
 
+def audio_version(config):
+    """بصمة صوت الدرس: sha256 فوق أسماء ملفاته وبصماتها، فيتغيّر الرقم مع أي تعديل."""
+    directory = Path(REPO_ROOT) / "assets" / "lessons" / config["course"] / config["term"] \
+        / config["chapter"] / config["lesson"] / "audio"
+    if not directory.is_dir():
+        return ""
+    digest = hashlib.sha256()
+    for item in sorted(directory.iterdir()):
+        if not item.is_file():
+            continue
+        digest.update(item.name.encode("utf-8"))
+        digest.update(b":")
+        digest.update(hashlib.sha256(item.read_bytes()).hexdigest().encode("ascii"))
+        digest.update(b"\n")
+    return digest.hexdigest()[:8]
+
+
 def svg_version(path):
     """بصمة ملف SVG من القرص، مخزّنة في الجلسة: الصفحة الواحدة تكرّره عشرات المرات."""
     key = (str(REPO_ROOT), path)
@@ -823,6 +840,7 @@ def build_html(config, manifest):
     audio_dir = Path(REPO_ROOT) / "assets" / "lessons" / lesson_rel / "audio"
     audio_base = ("/assets/lessons/" + lesson_rel + "/audio/") if (audio_dir / "manifest.json").is_file() else ""
     tmpl = tmpl.replace("{{AUDIO_BASE}}", html_escape(audio_base, quote=True))
+    tmpl = tmpl.replace("{{AUDIO_VERSION}}", audio_version(config) if audio_base else "")
     # ورقة الأنماط تُخزَّن أربع ساعات والصفحة عشر دقائق، فبلا بصمة يعود قارئ
     # إلى صفحة جديدة بأنماط قديمة. البصمة تتغيّر وحدها مع كل تعديل للورقة.
     css_path = Path(REPO_ROOT) / "assets" / "css" / "parmaga.css"

@@ -86,8 +86,9 @@ class TestFullViewDefault(SourceTestCase):
         """كل جلب ملف ثابت: صفحة SVG، وخط زمن، وفهرس المقاطع.
         الثلاثة ملفات ثابتة على نفس الأصل، ولا شيء منها يبني مسارًا من مدخل."""
         self.assertEqual(3, self.js.count("window.fetch("))
-        self.assertIn("AUDIO_BASE + 'timeline-' + lang + '.json'", self.js)
-        self.assertIn("AUDIO_BASE + 'manifest.json'", self.js)
+        self.assertIn("audioUrl('timeline-' + lang + '.json')", self.js)
+        self.assertIn("audioUrl('manifest.json')", self.js)
+        self.assertIn("function audioUrl(name) { return AUDIO_BASE + name + AUDIO_VERSION; }", self.js)
         self.assertEqual(1, self.js.count("function loadPage("))
         self.assertIn("fetchSvg(page.src, signal)", self.js)
 
