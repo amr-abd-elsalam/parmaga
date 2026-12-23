@@ -100,8 +100,24 @@ class ServiceWorkerContract(unittest.TestCase):
         self.assertIn('if (off()) { return; }', text,
                       'الراية لا تمنع التسجيل، فمفتاح الإيقاف يعمل لمرة واحدة فقط')
         guard = text.index('if (off()) { return; }')
-        register = text.index("navigator.serviceWorker.register('/sw.js'")
+        register = text.index("navigator.serviceWorker.register(workerUrl()")
         self.assertLess(guard, register, 'الفحص يجب أن يسبق التسجيل')
+
+    def test_every_page_carries_the_build_stamp(self):
+        build = expected_build()
+        missing = []
+        for page in pages():
+            html = page.read_bytes().decode('utf-8')
+            if 'data-sw-build="%s"' % build not in html:
+                missing.append(str(page.relative_to(ROOT)))
+        self.assertEqual(missing, [], 'صفحات بلا بصمة عامل حديثة: %s' % missing)
+
+    def test_register_uses_the_build_hash_and_keeps_the_plain_url(self):
+        text = REGISTER.read_bytes().decode('utf-8')
+        self.assertIn("return '/sw.js?v=' + build;", text,
+                      'التسجيل لا يحمل بصمة البناء، فيبقى العامل القديم على الحافة')
+        self.assertIn("return '/sw.js';", text,
+                      'لا مسار احتياطي إلى /sw.js بلا بصمة')
 
     def test_every_page_registers_the_worker(self):
         missing = []
