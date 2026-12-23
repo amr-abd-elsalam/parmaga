@@ -67,32 +67,94 @@ def url_for(rel_path):
     return BASE_URL + "/" if not directory else "%s/%s/" % (BASE_URL, directory)
 
 
-def content_change_date(root, rel_path, today):
-    """تاريخ آخر التزام غيّر الصفحة بما ليس بصمة الورقة، أو تاريخ اليوم إن كانت معدَّلة الآن."""
-    status = run_git(["status", "--porcelain", "--", rel_path], root)
-    if status is None:
-        return today, "git-unavailable"
-    if status.strip():
-        return today, "uncommitted"
+def changed_lines(diff):
+    """أسطر الفرق التي تغيّرت فعلًا، دون رؤوس الملفات."""
+    return [
+        line for line in diff.splitlines()
+        if (line.startswith("+") or line.startswith("-"))
+        and not line.startswith("+++")
+        and not line.startswith("---")
+    ]
+
+
+def fingerprint_only(changed):
+    """هل كل ما تغيّر هو بصمة الورقة؟ تُحيَّد البصمة ثم تُقارن الأسطر.
+
+    المقارنة على مجموع الأسطر لا على كل سطر وحده: سطر يحمل نصًّا جديدًا وبصمة
+    جديدة ليس تغييرًا في البصمة وحدها.
+    """
+    def neutral(line):
+        return HASH_LINE.sub("parmaga.css?v=*", line[1:])
+
+    removed = sorted(neutral(line) for line in changed if line.startswith("-"))
+    added = sorted(neutral(line) for line in changed if line.startswith("+"))
+    return removed == added
+
+
+def worktree_content_changed(root, rel_path):
+    """True إن غيّرت الشجرةُ محتوى الصفحة، وFalse إن كان التغيير بصمةً وحدها."""
+    changed = []
+    for args in (
+        ["diff", "--unified=0", "--", rel_path],
+        ["diff", "--cached", "--unified=0", "--", rel_path],
+    ):
+        diff = run_git(args, root)
+        if diff is None:
+            return None
+        changed += changed_lines(diff)
+    return bool(changed) and not fingerprint_only(changed)
+
+
+def last_committed_content_change(root, rel_path):
+    """(تاريخ, بصمة) آخر التزام غيّر محتوى الصفحة بما ليس بصمة الورقة."""
     commits = run_git(["log", "--format=%H", "--follow", "--", rel_path], root)
     if not commits:
-        return today, "no-history"
+        return None, None
     for sha in commits.split():
         diff = run_git(["show", "--format=", "--unified=0", sha, "--", rel_path], root)
         if diff is None:
-            return today, "git-error"
-        changed = [
-            line for line in diff.splitlines()
-            if (line.startswith("+") or line.startswith("-"))
-            and not line.startswith("+++")
-            and not line.startswith("---")
-        ]
-        if [line for line in changed if not HASH_LINE.search(line)]:
+            return None, None
+        changed = changed_lines(diff)
+        if changed and not fingerprint_only(changed):
             date = run_git(["show", "-s", "--format=%cI", sha], root)
             if not date:
-                return today, "git-error"
+                return None, None
             return date.strip()[:10], sha[:8]
-    return today, "hash-only-history"
+    return None, None
+
+
+def content_change_date(root, rel_path, today):
+    """تاريخ آخر تغيير حقيقي في محتوى الصفحة، لا تاريخ التشغيل.
+
+    القاعدة: لا يُكتب تاريخ لصفحة لم يتغيّر محتواها. صفحة معدَّلة في الشجرة لأن
+    الختم وحده أعاد كتابة `parmaga.css?v=...` ليست صفحة تغيّرت؛ تأخذ تاريخ آخر
+    التزام غيّر محتواها فعلًا. بغير ذلك يكتب sitemap.xml تاريخًا لا يسنده أي
+    تغيير، وهو ما فعله هذا الملف حين كُتبت 2026-12-23 لثلاث صفحات لم تُمسّ،
+    وخالف ADR-0004 سطر 445. ويسقط الفحص الصارم في نسخة سطحية، فمرّ الخطأ في CI
+    ولم يظهر إلا في نسخة كاملة التاريخ — لذلك الحماية هنا، عند كتابة التاريخ.
+
+    تاريخ اليوم يبقى صادقًا في حالتين فقط: صفحة جديدة لا تاريخ لها، وصفحة تغيّر
+    محتواها في الشجرة الآن تغييرًا ليس بصمة.
+    """
+    status = run_git(["status", "--porcelain", "--", rel_path], root)
+    if status is None:
+        return today, "git-unavailable"
+    if status.strip().startswith("??"):
+        return today, "no-history"
+    if status.strip():
+        changed = worktree_content_changed(root, rel_path)
+        if changed is None:
+            return today, "git-error"
+        if changed:
+            return today, "uncommitted-content"
+        date, sha = last_committed_content_change(root, rel_path)
+        if date is None:
+            return today, "uncommitted-fingerprint-no-history"
+        return date, "uncommitted-fingerprint %s" % sha
+    date, sha = last_committed_content_change(root, rel_path)
+    if date is None:
+        return today, "no-history"
+    return date, sha
 
 
 def existing_entries(text):
