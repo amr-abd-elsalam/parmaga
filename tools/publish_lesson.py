@@ -825,7 +825,7 @@ def build_lesson_strip(path, root):
         "</ol>",
         # التذييل أُزيل من الصفحة، فالرابط إلى الرئيسة يعيش في اللوحة: وسم حقيقي
         # يعمل بلا سكربت ويتبعه الزاحف، وفي مكان لا يزاحم عنوان اللوحة.
-        '<p class="lesson-picker-home-row"><a class="lesson-picker-home" href="/">الرئيسية</a></p>',
+        '<p class="lesson-picker-home-row"><a class="lesson-picker-home" href="/" aria-label="الصفحة الرئيسية">الرئيسية</a></p>',
         "</dialog>",
     ])
     return "\n".join(parts)
