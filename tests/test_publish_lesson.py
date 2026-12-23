@@ -739,9 +739,29 @@ class StructuredDataTests(unittest.TestCase):
                 # يشير إلى صفحة المدرسة.
                 self.assertEqual(org["founder"], {"@id": self.SITE + "/#instructor"})
                 self.assertNotIn("url", person)
-                # صورة للمؤسسة إلى جانب الشعار، ولا عنوان مقدَّر لها.
+                # صورة للمؤسسة إلى جانب الشعار.
                 self.assertTrue(org["image"].startswith(self.SITE + "/assets/images/"))
-                self.assertNotIn("address", org)
+                # العنوان الذي أكّده المالك، بمكوّناته كما تنشرها القائمة.
+                self.assertEqual(org["address"], {
+                    "@type": "PostalAddress",
+                    "streetAddress": "Hafez Wahbi Street",
+                    "addressLocality": "Tanta",
+                    "addressRegion": "Gharbia Governorate",
+                    "postalCode": "31751",
+                    "addressCountry": "EG",
+                })
+                # الشركة الأم والتابعة: عقدتان متقابلتان بمعرّفين، لا كيان مدمج.
+                parent = self._by_type(graph, "Organization")
+                self.assertEqual(len(parent), 1)
+                parent = parent[0]
+                self.assertEqual(parent["@id"], "https://ai8v.com/#org")
+                self.assertEqual(parent["name"], "Ai8V | Mind & Machine")
+                self.assertEqual(parent["url"], "https://ai8v.com/")
+                self.assertEqual(parent["subOrganization"], {"@id": self.SITE + "/#org"})
+                self.assertEqual(org["parentOrganization"], {"@id": "https://ai8v.com/#org"})
+                # لا شيء لم يُوثَّق على عقدة الشركة: لا هاتف مكرَّر ولا عنوان.
+                for field in ("telephone", "address", "founder", "legalName"):
+                    self.assertNotIn(field, parent)
                 self.assertEqual(org["logo"]["url"], self.SITE + "/assets/images/fav192.png")
                 for node in graph:
                     for profile in node.get("sameAs", []):
