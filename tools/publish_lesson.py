@@ -372,6 +372,24 @@ def manifest_to_text(manifest):
     return dumps_canonical(manifest) + "\n"
 
 
+# الرقم الذي ينعكس في نص عربي: رقم-شرطة-رقم، ورقم-نسبة. العزل في <bdi> يثبّت
+# ترتيبه، ولا يضيف حرفًا إلى النص فيبقى النسخ واللصق كما هو. لا يُطبَّق على
+# النص الإنجليزي: ترتيبه سليم أصلًا.
+_REVERSING_NUMBER = re.compile(r"\d+(?:-\d+)+|\d+%")
+
+
+def isolate_rtl_numbers(text):
+    """يهرّب النص ويحيط كل رقم ينعكس بـ<bdi>، بلا تغيير حرف واحد من النص."""
+    out = []
+    last = 0
+    for match in _REVERSING_NUMBER.finditer(text):
+        out.append(html_escape(text[last:match.start()], quote=True))
+        out.append("<bdi>%s</bdi>" % html_escape(match.group(0), quote=True))
+        last = match.end()
+    out.append(html_escape(text[last:], quote=True))
+    return "".join(out)
+
+
 def render_page_block(page, transcript, total, is_first, config):
     n = page["order"]
     page_id = page["id"]
@@ -392,8 +410,10 @@ def render_page_block(page, transcript, total, is_first, config):
         '<div class="transcript-body">',
     ]
     for item in transcript:
+        body = (isolate_rtl_numbers(item["text"]) if item["dir"] == "rtl"
+                else html_escape(item["text"], quote=True))
         lines.append('<p lang="%s" dir="%s">%s</p>'
-                     % (item["lang"], item["dir"], html_escape(item["text"], quote=True)))
+                     % (item["lang"], item["dir"], body))
     lines.append("</div>")
     lines.append("</details>")
     lines.append("</li>")
