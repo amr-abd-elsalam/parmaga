@@ -632,14 +632,19 @@ def build_lesson_strip(path, root):
                 '<span class="lesson-switch-step" aria-hidden="true" data-lesson-%s>'
                 '<span dir="ltr">%s</span></span>' % (relation, arrow)
             )
+        # نص الرابط يقول إلى أين يذهب: عنوان الدرس المجاور في span مخفي بصريًا
+        # بالصنف viewer-sr نفسه المستخدم في صفحة الدرس، فلا CSS جديد. الاسم الذي
+        # كان في aria-label انتقل إلى النص نفسه، والسهم يبقى aria-hidden.
+        label = ("الدرس السابق: " if relation == "prev" else "الدرس التالي: ") + entry["title"]
         return (
-            '<a class="lesson-switch-step" rel="%s" data-lesson-%s href="%s" '
-            'aria-label="%s"><span aria-hidden="true" dir="ltr">%s</span></a>'
+            '<a class="lesson-switch-step" rel="%s" data-lesson-%s href="%s">'
+            '<span class="viewer-sr">%s</span>'
+            '<span aria-hidden="true" dir="ltr">%s</span></a>'
             % (
                 relation,
                 relation,
                 html_escape(entry["href"], quote=True),
-                "الدرس السابق" if relation == "prev" else "الدرس التالي",
+                html_escape(label),
                 arrow,
             )
         )

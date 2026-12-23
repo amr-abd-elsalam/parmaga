@@ -234,8 +234,9 @@ class ToolInventoryTests(unittest.TestCase):
     the repository. A new Python tool under tools/ needs its own ADR and must be
     added to this recorded set in the same pull request."""
 
-    RECORDED = ["browser_baseline.py", "build_sitemap.py", "indexnow.py",
-                "normalize_rtl_svg.py", "publish_lesson.py", "verify_lesson.py"]
+    RECORDED = ["annotate_svg_title.py", "browser_baseline.py", "build_sitemap.py",
+                "indexnow.py", "normalize_rtl_svg.py", "publish_lesson.py",
+                "verify_lesson.py"]
 
     def test_tools_python_files_are_the_recorded_set(self):
         base = os.path.join(REPO_ROOT, "tools")
