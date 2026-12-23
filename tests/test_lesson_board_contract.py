@@ -469,8 +469,13 @@ class TestStyles(unittest.TestCase):
         # قرار المالك (2026-12-23): كل شيء على خط رأسي واحد، والإغلاق آخر
         # العمود بعرضه نفسه — لا بطاقة منفصلة على اليمين.
         close = self._declarations_for(".pg-lesson-board-close")
-        # آخر عنصر داخل اللوح: فاصل 12px كالمجموعات، ولا بطاقة ثانية.
-        self.assertIn("margin-block-start: 8px;", close)
+        # آخر عنصر داخل اللوح، يليه زر الإخفاء اليدوي بفاصل 4px فقط.
+        self.assertIn("margin-block-start: 0;", close)
+        # الإخفاء يفتح مجموعة جديدة بفاصل 12px في العمود، ويُصفَّر في شبكة
+        # الشاشة القصيرة لأن الفاصل هناك من الشبكة نفسها.
+        js = read_text(CSS_PATH)
+        self.assertIn(".pg-lesson-board-hide {\r\n    margin-block-start: 8px;", js)
+        self.assertIn("@media (max-height: 520px)", js, "شاشة قصيرة: عمودان")
         self.assertNotIn("position: absolute;", close)
         self.assertNotIn("box-shadow", close, "الظل على اللوح لا على الزر")
         js = read_text(JS_PATH)
@@ -518,7 +523,9 @@ class TestStyles(unittest.TestCase):
         # قائمة مغلقة، لا مفتوحة: كل بكسلة في هذه الطبقة معتمدة صراحةً.
         # مواصفة الشريط (2026-12-23): 24px للأيقونة، 1.5px للحلقة الكحلية،
         # 2px للإطار، 3px للحلقة الداخلية والتركيز، 4px فراغ داخل المجموعة،
-        # 6px و12px و16px للتبويب (فراغ، سهم، دائرة الحبر)،
+        # 6px و12px و16px للتبويب (فراغ، سهم، دائرة الحبر)، و18px و1px للضباب،
+        # و520px حد الشاشة القصيرة التي تنتقل إلى عمودين،
+        # وفحص دعمه في @supports،
         # وحشو اللوح، 8px هامش الفصل بين المجموعات. وتبويب الحافة 24×96px
         # بسهم 16px. وحُذف استثناء 430px بحذف استعلام الهاتف. `800px` حد
         # استعلام سطح المكتب و`0px` احتياطي env()، ولا يقبل أيٌّ منهما متغيّرًا.
@@ -528,7 +535,7 @@ class TestStyles(unittest.TestCase):
         )
         self.assertEqual(
             sorted(set(measurements)),
-            ["0px", "1.5px", "12px", "16px", "24px", "2px", "3px", "4px", "6px", "800px", "8px", "96px"],
+            ["0px", "1.5px", "12px", "16px", "18px", "1px", "24px", "2px", "3px", "4px", "520px", "6px", "800px", "8px", "96px"],
         )
         self.assertNotIn("430px", measurements, "لا استعلام هاتف يقلب الحافة")
         self.assertEqual(

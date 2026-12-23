@@ -39,6 +39,7 @@
   var closeButton = null;
   var railTools = null;
   var railTab = null;
+  var hideButton = null;
   var railTimer = null;
   var toolbar = null;
   var status = null;
@@ -827,6 +828,8 @@
     'pg-lesson-board-button',
     'clr'
     );
+    hideButton = makeButton('', 'إخفاء أدوات البورد',
+    'pg-lesson-board-button pg-lesson-board-hide', 'hide');
     closeButton = makeButton(
     '\u2715',
     'إخفاء البورد',
@@ -843,6 +846,8 @@
     railTools.appendChild(undoButton);
     railTools.appendChild(redoButton);
     railTools.appendChild(clearButton);
+    hideButton.addEventListener('click', function () { setRail(false); });
+    railTools.appendChild(hideButton);
     railTools.appendChild(closeButton);
     toolbar.appendChild(railTools);
     scroller = document.createElement('div');
