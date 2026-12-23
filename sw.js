@@ -17,7 +17,7 @@
    ========================================================================== */
 'use strict';
 
-var BUILD = '43d8d08d';
+var BUILD = '625085b5';
 var PRECACHE = ["/",
   "/courses/programming-ai-baccalaureate-2/",
   "/courses/programming-ai-baccalaureate-2/term-1/",
@@ -43,6 +43,10 @@ var AUDIO_INDEX_URL = '/__audio-index__';
 
 self.addEventListener('install', function (event) {
   event.waitUntil((async function () {
+    /* skipWaiting: العامل الجديد يستلم النطاق فورًا بدل أن ينتظر إغلاق كل
+       صفحة. بلا هذا يبقى القديم يخدم الصفحات المفتوحة، وكاشه لا يُمسح، وهو
+       ما قاسه اختبار البنائين: بعد النشر بقي التسجيل على البصمة القديمة. */
+    try { await self.skipWaiting(); } catch (e) {}
     var cache = await caches.open(CACHE);
     await Promise.allSettled(PRECACHE.map(function (url) {
       return cache.add(new Request(url, { cache: 'reload' }));
