@@ -14,6 +14,7 @@ import pathlib
 import re
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -122,6 +123,96 @@ class SitemapShapeTest(unittest.TestCase):
                             "    <lastmod>%s</lastmod>\n  </url>" % today)
         pathlib.Path(self.root, "sitemap.xml").write_text(text, encoding="utf-8", newline="\n")
         self.assertEqual(build_sitemap.check(self.root, text, False), [])
+
+
+class DirtyPageLastmodTest(unittest.TestCase):
+    """تاريخ لا يُكتب لصفحة لم يتغيّر محتواها.
+
+    هذا هو الخطأ نفسه الذي كتب 2026-12-23 لثلاث صفحات لم تُمسّ: إعادة الختم
+    وحدها تجعل الصفحة معدَّلة، وكانت المعدَّلة تأخذ تاريخ اليوم. مرّ الخطأ في CI
+    لأن الفحص الصارم يتخطى نفسه في نسخة سطحية، فالحماية مكانها هنا: عند كتابة
+    التاريخ، وفي مستودع مؤقت تاريخه كامل بطبيعته.
+    """
+
+    COMMIT_DATE = "2020-01-02T09:00:00+02:00"
+    COMMIT_DAY = "2020-01-02"
+    TODAY = "2026-12-23"
+    PAGE = (
+        '<html><head><link rel="stylesheet" href="/assets/css/parmaga.css?v=aaaaaaaa">'
+        "</head><body><h1>x</h1></body></html>"
+    )
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix="sitemap-dates-")
+        self.git("init", "-q")
+        self.git("config", "core.autocrlf", "false")
+        self.write_page("index.html", self.PAGE)
+        self.write_page("terms/index.html", self.PAGE)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "صفحتان")
+
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def git(self, *args):
+        env = dict(
+            os.environ,
+            GIT_AUTHOR_NAME="test", GIT_AUTHOR_EMAIL="test@example.com",
+            GIT_COMMITTER_NAME="test", GIT_COMMITTER_EMAIL="test@example.com",
+            GIT_AUTHOR_DATE=self.COMMIT_DATE, GIT_COMMITTER_DATE=self.COMMIT_DATE,
+        )
+        return subprocess.run(
+            ["git"] + list(args), cwd=self.root, check=True,
+            capture_output=True, text=True, env=env,
+        ).stdout
+
+    def write_page(self, rel, text):
+        path = pathlib.Path(self.root, rel)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+
+    def restamp(self, rel="index.html", version="bbbbbbbb"):
+        """ما تفعله إعادة الختم: بصمة الورقة وحدها تتغيّر."""
+        self.write_page(rel, self.PAGE.replace("aaaaaaaa", version))
+
+    def test_restamp_alone_keeps_the_commit_date(self):
+        self.restamp()
+        date, note = build_sitemap.content_change_date(self.root, "index.html", self.TODAY)
+        self.assertEqual(date, self.COMMIT_DAY, note)
+
+    def test_restamp_alone_never_writes_today_into_the_sitemap(self):
+        self.restamp("index.html")
+        self.restamp("terms/index.html", "cccccccc")
+        text, lastmods, _notes = build_sitemap.build(self.root, "", True)
+        self.assertEqual(set(lastmods.values()), {self.COMMIT_DAY}, lastmods)
+        self.assertNotIn(datetime.date.today().isoformat(), text)
+
+    def test_clean_page_keeps_its_commit_date(self):
+        date, _note = build_sitemap.content_change_date(self.root, "index.html", self.TODAY)
+        self.assertEqual(date, self.COMMIT_DAY)
+
+    def test_real_edit_in_the_worktree_dates_today(self):
+        self.write_page("index.html", self.PAGE + "\n<p>سطر جديد</p>")
+        date, note = build_sitemap.content_change_date(self.root, "index.html", self.TODAY)
+        self.assertEqual(date, self.TODAY, note)
+
+    def test_staged_restamp_is_not_a_content_change_either(self):
+        self.restamp()
+        self.git("add", "-A")
+        date, note = build_sitemap.content_change_date(self.root, "index.html", self.TODAY)
+        self.assertEqual(date, self.COMMIT_DAY, note)
+
+    def test_new_page_without_history_gets_today(self):
+        self.write_page("new/index.html", self.PAGE)
+        date, _note = build_sitemap.content_change_date(self.root, "new/index.html", self.TODAY)
+        self.assertEqual(date, self.TODAY)
+
+    def test_a_committed_restamp_is_not_a_content_change(self):
+        self.restamp()
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "ختم جديد")
+        date, note = build_sitemap.content_change_date(self.root, "index.html", self.TODAY)
+        self.assertEqual(date, self.COMMIT_DAY, note)
 
 
 class PublishedSitemapTest(unittest.TestCase):
