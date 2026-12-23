@@ -258,8 +258,9 @@ class TestScriptContract(unittest.TestCase):
         for long_label in ('ثبّت التطبيق',
                            'أضفها من زر المشاركة إلى الشاشة الرئيسية'):
             self.assertNotIn(long_label, self.js, long_label)
-        self.assertIn(
-            'cta.textContent = LABEL_CTA;', function_body(self.js, 'revealCta'))
+        # النصّ يُكتب مرة عند البناء مع الرمز؛ وإعادة كتابة textContent في
+        # revealCta كانت تمحو الرمز، فحُذفت.
+        self.assertNotIn('textContent', function_body(self.js, 'revealCta'))
         self.assertIn(
             'document.createTextNode(LABEL_CTA)', function_body(self.js, 'buildCta'))
         self.assertIn('var STEPS = [', self.js)
