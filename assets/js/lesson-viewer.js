@@ -2047,7 +2047,20 @@
 
   function audioUrl(name) { return AUDIO_BASE + name + AUDIO_VERSION; }
 
-  function narrationSrc(n, lang) { return audioUrl('page-' + pad3(n) + '-' + lang + '.mp3'); }
+  // الصيغة: AAC-LC أحادي 32kbps 32kHz، بنصف حجم الـmp3 وبلا فرق مسموع
+  // (قرار المالك بعد سماع العيّنتين). والقدرة تُسأل مرة واحدة، وإن لم
+  // يفهم المتصفح mp4a.40.2 يبقى الـmp3 كما كان، فلا يخسر أحد التسجيل.
+  var NARRATION_AAC = (function () {
+    try {
+      var probe = document.createElement('audio');
+      return !!(probe.canPlayType && probe.canPlayType('audio/mp4; codecs="mp4a.40.2"'));
+    } catch (e) { return false; }
+  }());
+
+  function narrationSrc(n, lang) {
+    var base = 'page-' + pad3(n) + '-' + lang;
+    return audioUrl(base + (NARRATION_AAC ? '.m4a' : '.mp3'));
+  }
 
   function hasNarration(n, lang) {
     var idx = narration.index;
