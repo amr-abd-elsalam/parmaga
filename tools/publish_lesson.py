@@ -343,12 +343,22 @@ def service_worker_precache():
 
 
 def service_worker_build():
-    """بصمة البناء: CSS وJS مرتّبة، نفسها في sw.js وفي الصفحات."""
+    """بصمة البناء: CSS وJS وsw.js نفسه، نفسها في sw.js وفي الصفحات.
+
+    sw.js يُقرأ وقد حُلَّ محل BUILD وPRECACHE مكانهما، وإلا دارت البصمة على
+    نفسها. وبلا إدخال sw.js في البصمة لا يتغيّر العنوان حين يُصلَح العامل
+    وحده، فيبقى على الحافة أربع ساعات — وهي الحالة التي جاء هذا كله لها.
+    """
     digest = hashlib.sha256()
     for path in [Path(REPO_ROOT) / "assets" / "css" / "parmaga.css"] + \
             sorted((Path(REPO_ROOT) / "assets" / "js").glob("*.js")):
         if path.is_file():
             digest.update(hashlib.sha256(path.read_bytes()).hexdigest().encode("ascii"))
+    sw = Path(SW_PATH)
+    if sw.is_file():
+        body = re.sub(r"var BUILD = '[^']*';", "var BUILD = '<BUILD>';", read_text(SW_PATH), count=1)
+        body = re.sub(r"var PRECACHE = \[.*?\];", "var PRECACHE = <PRECACHE>;", body, count=1, flags=re.S)
+        digest.update(hashlib.sha256(body.encode("utf-8")).hexdigest().encode("ascii"))
     return digest.hexdigest()[:8]
 
 

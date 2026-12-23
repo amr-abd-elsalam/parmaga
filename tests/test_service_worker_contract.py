@@ -27,13 +27,8 @@ def sw_text():
 
 
 def expected_build():
-    digest = hashlib.sha256()
-    paths = [ROOT / 'assets' / 'css' / 'parmaga.css'] + \
-        sorted((ROOT / 'assets' / 'js').glob('*.js'))
-    for path in paths:
-        if path.is_file():
-            digest.update(hashlib.sha256(path.read_bytes()).hexdigest().encode('ascii'))
-    return digest.hexdigest()[:8]
+    """من الدالة نفسها التي يبني بها الختم، لا نسخة ثانية قد تتخلّف."""
+    return publish_lesson.service_worker_build()
 
 
 def pages():
@@ -86,6 +81,13 @@ class ServiceWorkerContract(unittest.TestCase):
         body = text.split('async function networkFirst')[1].split('async function cacheFirst')[0]
         self.assertLess(body.index('await fetch(request)'), body.index('cache.match'),
                         'الشبكة يجب أن تُطلب قبل الكاش في التنقل')
+
+    def test_new_worker_takes_over_immediately(self):
+        text = sw_text()
+        self.assertIn('self.skipWaiting()', text,
+                      'بلا skipWaiting يبقى العامل القديم يخدم الصفحات المفتوحة بعد النشر')
+        self.assertIn('self.clients.claim()', text,
+                      'بلا claim لا يستلم العامل الجديد الصفحات المفتوحة')
 
     def test_offline_fallback_exists_and_is_cached(self):
         self.assertTrue(OFFLINE.is_file())
