@@ -363,6 +363,14 @@ def schema_for_path(path):
     return "\r\n".join(tags)
 
 
+def lesson_trail_html_for(path):
+    """صفّ المسار المرئي تحت وصف الدرس، من فتات الموقع نفسه."""
+    for entry in published_lesson_catalog(REPO_ROOT):
+        if entry["href"] == path:
+            return lesson_trail_html(entry, css_class="lesson-trail")
+    return ""
+
+
 def build_lesson_lede(config, subject, has_audio):
     """السطر تحت h1: مكان الدرس، ثم سؤاله، ثم ما تحمله كل صفحة."""
     tail = "\u060C مع تسجيل صوتي" if has_audio else ""
@@ -866,7 +874,7 @@ def lesson_trail(current):
     ]
 
 
-def lesson_trail_html(current, catalog=None):
+def lesson_trail_html(current, catalog=None, css_class="lesson-picker-note"):
     """صفّ المسار داخل لوحة الدروس، بمكوّنات اللوحة نفسها لا بمكوّن جديد."""
     trail = lesson_trail(current)
     if not trail:
@@ -880,8 +888,8 @@ def lesson_trail_html(current, catalog=None):
         else:
             cells.append('<a class="lesson-picker-unit-link" href="%s">%s</a>'
                          % (html_escape(href, quote=True), html_escape(name)))
-    return ('<nav class="lesson-picker-note" aria-label="مسار الصفحة">%s</nav>'
-            % " ".join(cells))
+    return ('<nav class="%s" aria-label="مسار الصفحة">%s</nav>'
+            % (css_class, " ".join(cells)))
 
 
 def build_lesson_strip(path, root):
@@ -983,9 +991,6 @@ def build_lesson_strip(path, root):
         'aria-label="إغلاق">&#10005;</button>',
         "</div>",
     ]
-    # المسار أول صفوف اللوحة، بأسماء الصفحات نفسها كما تُعرض في فتات الموقع:
-    # الرئيسية › المنهج › الترم › الوحدة › الدرس. والعنصر الأخير ليس رابطًا.
-    parts.append(lesson_trail_html(current, catalog))
     if note is not None:
         parts.append('<p class="lesson-picker-note">%s</p>' % note)
     parts.extend([
@@ -1040,6 +1045,9 @@ def build_html(config, manifest):
     assert_academic_year()
     tmpl = tmpl.replace("{{LESSON_LEDE}}", html_escape(
         build_lesson_lede(config, subject, bool(audio_base)), quote=True))
+    # المسار مرئيٌّ تحت وصف الدرس، بمقياس الصفحة نفسه ولون النص الثانوي،
+    # فيُقرأ مسارًا لا عنوانًا. والعنصر الأخير نصٌّ لا رابط.
+    tmpl = tmpl.replace("{{LESSON_TRAIL}}", lesson_trail_html_for(path))
     permanent_url = "https://parmaga.com/courses/%s/%s/%s/%s/" % (
         config["course"], config["term"], config["chapter"], config["lesson"])
     blocks = []
