@@ -255,10 +255,13 @@ class TestFootprint(unittest.TestCase):
 
     def test_single_defer_line_on_candidate_lesson_only(self):
         html = read_text(HTML_PATH)
+        version = hashlib.sha256((ROOT / "assets" / "js" / "lesson-board.js").read_bytes()).hexdigest()[:8]
         pattern = re.compile(
-            r'<script\s+src="/assets/js/lesson-board\.js"\s+defer\s*>\s*</script>'
+            r'<script\s+src="/assets/js/lesson-board\.js\?v=([0-9a-f]{8})"\s+defer\s*>\s*</script>'
         )
-        self.assertEqual(len(pattern.findall(html)), 1)
+        found = pattern.findall(html)
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0], version, "بصمة السكربت في الوسم ليست بصمة الملف")
         self.assertEqual(html.count("/assets/js/lesson-board.js"), 1)
 
     def test_no_static_board_root_or_controls_in_html(self):

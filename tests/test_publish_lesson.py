@@ -428,9 +428,9 @@ class AllNewLessonTests(unittest.TestCase):
             target = pathlib.Path(self.root, svg.relative_to(REPO_ROOT))
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(svg, target)
-        js_rel = os.path.join("assets", "js", "pwa-install.js")
-        os.makedirs(os.path.join(self.root, os.path.dirname(js_rel)), exist_ok=True)
-        shutil.copy2(os.path.join(REPO_ROOT, js_rel), os.path.join(self.root, js_rel))
+        # وكل سكربت في الصفحة صار يحمل بصمة ملفه، فالمجلد كله لا سكربت التثبيت وحده.
+        shutil.copytree(os.path.join(REPO_ROOT, "assets", "js"),
+                        os.path.join(self.root, "assets", "js"))
         for href in publish_lesson.published_lesson_paths(REPO_ROOT):
             rel = os.path.join(href[1:], "index.html")
             target = os.path.join(self.root, rel)
