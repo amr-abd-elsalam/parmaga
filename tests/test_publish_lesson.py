@@ -235,8 +235,8 @@ class ToolInventoryTests(unittest.TestCase):
     added to this recorded set in the same pull request."""
 
     RECORDED = ["annotate_svg_title.py", "browser_baseline.py", "build_sitemap.py",
-                "indexnow.py", "normalize_rtl_svg.py", "publish_lesson.py",
-                "verify_lesson.py"]
+                "fix_bidi_numbers.py", "indexnow.py", "normalize_rtl_svg.py",
+                "publish_lesson.py", "verify_lesson.py"]
 
     def test_tools_python_files_are_the_recorded_set(self):
         base = os.path.join(REPO_ROOT, "tools")

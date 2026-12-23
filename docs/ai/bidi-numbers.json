@@ -1,0 +1,186 @@
+{
+ "schemaVersion": 1,
+ "transform": "fix_bidi_numbers",
+ "transformVersion": "1",
+ "reason": "رقم-شرطة-رقم ورقم-نسبة داخل نص rtl يُرسمان معكوستين في Chromium وWebKit. الشكل الواحد المعتمد: U+200E قبل الرقم، ولا غلاف tspan ولا تكرار.",
+ "preTransformCommit": "c986772abb125e01e036ca5a1a76895808fde86b",
+ "pagesChanged": 35,
+ "note": "pre = sha256 قبل الإصلاح (يُستعاد من preTransformCommit)، post = sha256 بعده.",
+ "pages": [
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-01/page-001.svg",
+   "pre": "fef1db23fbd447c6ec54fec373d0c67ceda6eec323c11acfabda1366c2b64a64",
+   "post": "8faa058ffc2f6c5d2885873686de364b41ba7f893307f3c4c3d837e70a660b49"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-02/page-001.svg",
+   "pre": "ebadcc9065f24430d9d25f33a062207a60ac98d9448b654cc944af2818ef68cb",
+   "post": "578a35f3eeefbaea2e91b06adaebebd630758975451f40ac630e62c17fde8cdc"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-02/page-019.svg",
+   "pre": "36572121e79f2636ae0a84f0217c628aa80e5792710dafa23c59c71fe0e8af7e",
+   "post": "83674d0bcc891ef2873d7f0bc3de3e9d4d5be9a541bf4f6b70d455f7276d534c"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-03/page-001.svg",
+   "pre": "00cc5bee8a4dfda4cf0cb32023b203f7ca1bcfff81d1d630d0f1dff0e0b5fbf8",
+   "post": "49dcd1ff0765d53857903215b326ef90ea5a26cda2e92b88adb9caf30d207653"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-03/page-010.svg",
+   "pre": "f71149077bd16e2244cc8caafb8761625890513c3422d217583257e930685277",
+   "post": "ca3ce9331bbf8cab6a96cfb22bd950530e09ab701d12212edd5ecd50e9859006"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-04/page-001.svg",
+   "pre": "2a0dcc8adcb09ae9cf73b59a365b4fc72ee54d81377c1914d0969752e1da0a33",
+   "post": "4eb27d75c041942fd9f445a6361d318313185f8803ed9f88970c8e29ae72bca0"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-04/page-026.svg",
+   "pre": "aa22621db8f75feff0a93f87b59b07c5a96bac3e756fbee3e10a2399a793f36c",
+   "post": "a744dca13dd775a16884e850a2dc61da0bbe4ab042b593336cdfd8959b67ab27"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-04/page-040.svg",
+   "pre": "abcf0637800dba167973d6eaf99a73fc1883462970c4bc90c1a24799a930fa9c",
+   "post": "ee6659a5d793e9a959418f71a7e1adfcd322f0dfb9bd1a95967b598177d82347"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-01/page-001.svg",
+   "pre": "b9b88dc34d7297962ae13497a9af06c6e42ae2fe6c2582f31d24412970a912f2",
+   "post": "6871a0bd4b5a35b08a2f1061963e3f2826db8de5cdea412466b7ba4772bef2bf"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-01/page-038.svg",
+   "pre": "4b8e05c43ef982c627614ac90ece208d5f3fb6d8c71c9fbe221273943e9a86b6",
+   "post": "76ba718fe45362d2a8791e86b594cb240a54eefaedc95734b6fbc9f6612737ca"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-02/page-001.svg",
+   "pre": "a0365bdf6af15cee993036c3614a1130ed9f0824ebf6ee751e5b6c106e419594",
+   "post": "f27436d5d02a023f1fe48a991448302c7845b2531a5510467cb4e975aaec917b"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-03/page-001.svg",
+   "pre": "a5494c779d056843c203cdd3d9f6409c434ce0130ca9a390038703dbed1dc125",
+   "post": "49bd05a901ea2f21fe4cb90833085df813a75c9dcdbca17ddd7442579424e016"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-03/lesson-01/page-001.svg",
+   "pre": "1d6ffba13f6f69562b94bda80c2d2e95d6adc3b340483041ad485cac8bc7da39",
+   "post": "726aca52ad706bb9299e55c4cf7bf146b743811ef090b680b2b187aed9faab5e"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-03/lesson-02/page-001.svg",
+   "pre": "c007bfb5795ca0d81f531a4f5c689d3cfe99b2430d5338b573a0d98e34270c71",
+   "post": "4532749dbb59961abd6e1c6a5b91d960e5b81124280ea1335a78e9f2056ad9f6"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-03/lesson-02/page-013.svg",
+   "pre": "8c8bebb24b43d6a8a3dc206e116bf0ef88cffa7c329a094c85e9159a9c7e0451",
+   "post": "3980db6c4750de575e36509c0e6c698e39ceda7a06b60dc12bdd48320b42ec7a"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-03/lesson-03/page-001.svg",
+   "pre": "9ccdf200dfca6d8f780bc353b1f8364d2cdf679deb4db3d2c711dcd64b9f2135",
+   "post": "e3623f7b211b90f0bfa0d6b8a4d50bfb231e62401feb90c8831f5b37f73d3ca1"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-01/page-001.svg",
+   "pre": "6b0eed3fa85a20d3284234aee0439c68da29b30164b951255391242ad58666b1",
+   "post": "b97738e77ccb1388a6e81de52c49eb9b744d1b2c47cdcd3405c754c7453cdbd1"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-01/page-025.svg",
+   "pre": "8bf5cfc17ed5d693687439469ca8c13381b8c2bf5e22c1fbe1791ae354dfc75a",
+   "post": "62a84b044e1aa2c3759d6ad90adf59e923aa8881518cac08408fe0756d63f4da"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-02/page-001.svg",
+   "pre": "86d45c2b32d7c7af105c332c577536d1aeb381e36266a355c21dd0ec70fd0542",
+   "post": "1fe10561d2d9e4821b044a0a1602168f81fa361977946b4de3372721a7c0afa1"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-03/page-001.svg",
+   "pre": "46a2907053db4239f078630bf1f8d2481862f788f9f2de214428dc7ea9b2dd27",
+   "post": "baaecf70fffdf634c53dd3863677108bd7823581f636bac48965554377044cae"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-03/page-010.svg",
+   "pre": "f293fdbd11e61d0e511b6e5206e3072f80ef06c2b5e01d77a1c8a3b5b7e28f6a",
+   "post": "a1d88def8f397d3b4fe32f1c1b11f8578c97ee29acb0f82cb9b2cb217d37ba26"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-03/page-045.svg",
+   "pre": "6bfe5443aaa18ee8878c50bb2a58b85a0ad3c82b48d9c7f0c6aab01423102f7b",
+   "post": "0d8f51d84dc42cbf5c8a8b93658e16055f0f5d988293796a81dab9debdab4a0d"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-03/page-049.svg",
+   "pre": "0897ef0f05e24287b8509b51cf1162960b2e8c61c13acd080224def6111701a3",
+   "post": "601c2accd41401d0e3e56cc4eaa2e455d1e03179d0978a8b97933ac10105ea18"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-03/page-050.svg",
+   "pre": "9168a2302cf157f9331d3e6b762f7b245800c44fca8f49dc715b138efcb4cbbc",
+   "post": "9d4955c2081c6a46c02114d371c9fab6d6c5f0be081864512332384b802c4a55"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04/page-001.svg",
+   "pre": "c77e9a0f5679891cbe19388e8609ddf1798598c97bcfb21628408ea7547ed193",
+   "post": "ee8c0b8ad1c7605d3ef900e3f745530b48635b10e1ac4f1b943387c6058a714e"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04/page-009.svg",
+   "pre": "357b718afce40870d951b93024dfbd73202d8306e9a1b21afe99e8c59dd55b0e",
+   "post": "e48b13d7371402dcffb74da072f4c9a4a68e244ce411aea2b464c1efac8aed51"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04/page-010.svg",
+   "pre": "700c4c622be50274ffaf405ebebde084e8a7e761f48c898d5c023427a4325418",
+   "post": "0220ce426f625ed8f926580210d23f2d0fa3fa001672ed83cdaf7a30173a3f37"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04/page-018.svg",
+   "pre": "a893d9515ef8bbe9634dcb3d9c540a6d10895501f63b3a79550512daa5db73d7",
+   "post": "ca237464b5767f4ea80e6b3ca3970da9cd4da8b126a2b6b0360649ec46a22f97"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04/page-019.svg",
+   "pre": "41eeb36619e9ed13149683fdb8a500ffdc365372d5a8801941d53461c2873da7",
+   "post": "1acc5fa3de0db807cf0942999ee09bf832e5b5b7f9c2f8f83bf1883358090d1c"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04/page-020.svg",
+   "pre": "01c6668b0760f2d577c840ddc55c69bf35adc0bd5f133eba11e1500798214eb1",
+   "post": "4d98432844924396c540902af527925bc6f2cc96c0a75a8e0c1c21df077a73fb"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04/page-021.svg",
+   "pre": "9517ddcee0c94c97c8d3517ab8cbb54e236d57a8d16972898ed9f6086ea54571",
+   "post": "a4593a9cdf776e8d2380586a31b373087214673b80efa5b2d17a27b4c0760e04"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04/page-026.svg",
+   "pre": "77831a5f0aa5ae7dd3e1b938a0a0abc6ba657d5d7f333b9e1935fe1ff581f51b",
+   "post": "0f7a35cbc4d906303e7de1ea546c8fccda1cf487d04832f9f0a9f626fc6252b7"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04/page-033.svg",
+   "pre": "108103958dc8e20ef3c16411712ae446481fd5d97d6ce5d5010d24690b177f1a",
+   "post": "a53534f0d09d669b67abf4058bd182485e94739ff8539e854d9a30560742fef4"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04/page-069.svg",
+   "pre": "1fe70c1d3ee5d5710b66ea6a386ab48fb8479ae112547be65f5cedd5373ba1c1",
+   "post": "4be426f6ae2efddfbe4f46e88d3605990d8ce6bceaee1ccf99153498fd9e0e15"
+  },
+  {
+   "path": "assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04/page-080.svg",
+   "pre": "8d22fd9331b49edd1d3c11ea07756d7ca66bef99c2cb9ec6a56a1ecf2c4664b4",
+   "post": "e48dcdb1b03c3bcaa73699a9f062a4c18d7ca38bdc63754ad516c9b138e87e47"
+  }
+ ]
+}
