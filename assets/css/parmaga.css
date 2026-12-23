@@ -1708,7 +1708,9 @@ body:not(.page-lesson) .site-footer {
      font-weight: 700 الموروث من المجموعة المشتركة لأن قسمنا لاحق (E10). */
   .pg-install-cta {
     display: inline-flex;
-    margin-block: var(--pg-space-0);
+    /* مسافة بين الزرّين في الوضعين: أفقية على العريض، ورأسية حين يلتف */
+    margin-block-start: var(--pg-space-3);
+    margin-inline-start: var(--pg-space-3);
     font-family: inherit;
     font-size: inherit;
     line-height: inherit;

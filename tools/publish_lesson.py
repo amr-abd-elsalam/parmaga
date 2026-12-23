@@ -117,10 +117,21 @@ SCHEMA_BLOCKS_PATH = os.path.join(TOOLS_DIR, "schema_blocks.json")
 
 CSS_LINK_RE = re.compile(r'href="/assets/css/parmaga\.css(?:\?v=[0-9a-f]+)?"')
 
+# سكربت التثبيت بلا بصمة يبقى على حافة Cloudflare أربع ساعات بعد كل تعديل:
+# تغيير JavaScript وحده لا يراه الزائر. فتُختم بصمته كما تُختم الورقة، من
+# الملف نفسه وفي مسار الختم الواحد، لا بخطوة يدوية ثانية.
+SCRIPT_LINK_RE = re.compile(r'src="/assets/js/pwa-install\.js(?:\?v=[0-9a-f]+)?"')
+
 
 def css_version():
     """بصمة ورقة الأنماط: مصدر واحد لكل صفحة تربطها، فلا تُنسى صفحة."""
     path = Path(REPO_ROOT) / "assets" / "css" / "parmaga.css"
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:8] if path.is_file() else ""
+
+
+def script_version():
+    """بصمة سكربت التثبيت: نفس مبدأ الورقة، من الملف المخدوم نفسه."""
+    path = Path(REPO_ROOT) / "assets" / "js" / "pwa-install.js"
     return hashlib.sha256(path.read_bytes()).hexdigest()[:8] if path.is_file() else ""
 
 
@@ -130,15 +141,26 @@ def stamp_css_version(html, version=None):
     return CSS_LINK_RE.sub('href="/assets/css/parmaga.css?v=%s"' % version, html)
 
 
+def stamp_script_version(html, version=None):
+    """يضع بصمة سكربت التثبيت في وسمه، فلا تُخدَم نسخة قديمة بعد تعديله."""
+    version = version or script_version()
+    return SCRIPT_LINK_RE.sub('src="/assets/js/pwa-install.js?v=%s"' % version, html)
+
+
+def stamp_versions(html, css_v=None, js_v=None):
+    """الختم من مكان واحد: الورقة والسكربت معًا."""
+    return stamp_script_version(stamp_css_version(html, css_v), js_v)
+
+
 def stamp_static_pages():
-    """يختم الصفحات المكتوبة بيد: الرئيسة وصفحة الشروط، فلا تعود بلا بصمة."""
+    """يختم الصفحات المكتوبة بيد: الرئيسة والشروط وصفحة الخطأ، فلا تعود بلا بصمة."""
     stamped = []
-    for rel in ("index.html", "terms/index.html"):
+    for rel in ("index.html", "terms/index.html", "404.html"):
         path = os.path.join(REPO_ROOT, rel)
         if not os.path.isfile(path):
             continue
         before = read_text(path)
-        after = stamp_css_version(before)
+        after = stamp_versions(before)
         if after != before:
             safe_write(path, after, "crlf", force=True)
             stamped.append(rel)
@@ -765,6 +787,7 @@ def build_html(config, manifest):
     css_path = Path(REPO_ROOT) / "assets" / "css" / "parmaga.css"
     css_version = hashlib.sha256(css_path.read_bytes()).hexdigest()[:8] if css_path.is_file() else ""
     tmpl = tmpl.replace("{{CSS_VERSION}}", css_version)
+    tmpl = stamp_versions(tmpl, css_version)
     # «الدرس الأول» وحده يتكرّر في أربع وحدات، فالوصف يقول الوحدة أيضًا.
     unit = lesson_unit_for(path, REPO_ROOT)
     subject = ("%s من %s" % (ordinal, unit)) if unit else ordinal
@@ -1151,6 +1174,7 @@ def build_hub_pages():
         html = html.replace("{{HUB_SECTIONS}}", sections)
         html = html.replace("{{HUB_CRUMB}}", crumb)
         html = html.replace("{{CSS_VERSION}}", css_version)
+        html = stamp_versions(html, css_version)
         html = html.replace("{{JSONLD}}", schema_for_path(path))
         html = html.replace("{{HUB_SCRIPT}}", script)
         return path, html.replace("\n", "\r\n")

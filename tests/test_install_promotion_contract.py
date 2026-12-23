@@ -15,6 +15,9 @@ PARMAGA — عقد Install Promotion UI — ADR-0019 + ملحقه ADR-0020.
 import hashlib
 import pathlib
 import re
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / 'tools'))
+import publish_lesson  # noqa: E402
 import unittest
 
 COMMENT_RE = re.compile(r'/\*.*?\*/', re.DOTALL)
@@ -159,12 +162,18 @@ class TestPages(unittest.TestCase):
     """الصفحات الثلاث: سطر سكربت واحد، وصفر markup، وصفر معالج سطري."""
 
     def test_script_line_once_per_page_with_defer(self):
+        """وسم واحد لكل صفحة، وبصمته تساوي بصمة الملف الآن (ملحق 1، يستبدل E2)."""
         pattern = re.compile(
-            r'<script\s+src="/assets/js/pwa-install\.js"\s+defer\s*>\s*</script>'
+            r'<script\s+src="/assets/js/pwa-install\.js\?v=([0-9a-f]{8})"\s+'
+            r'defer\s*>\s*</script>'
         )
+        version = publish_lesson.script_version()
+        self.assertTrue(version)
         for path in HTML_PAGES:
             text = read_text(path)
-            self.assertEqual(len(pattern.findall(text)), 1, path.name)
+            found = pattern.findall(text)
+            self.assertEqual(len(found), 1, path.name)
+            self.assertEqual(found[0], version, path.name)
             self.assertEqual(text.count('pwa-install.js'), 1, path.name)
 
     def test_no_inline_handlers(self):
@@ -556,6 +565,13 @@ class TestStyles(unittest.TestCase):
         self.assertLess(
             self.section.find(wide_query), self.section.find(wide)
         )
+
+    def test_cta_keeps_site_spacing_from_both_neighbours(self):
+        """مسافة من الرمز نفسه في الوضعين: 12px أفقًا، و12px رأسًا حين يلتف."""
+        cta = css_rule(self.section, '.pg-install-cta {')
+        self.assertIn('margin-inline-start: var(--pg-space-3);', cta)
+        self.assertIn('margin-block-start: var(--pg-space-3);', cta)
+        self.assertIsNone(re.search(r'\d+px', cta), cta)
 
     def test_cta_is_in_flow_and_the_hero_host_rule_is_gone(self):
         """لا خانة محجوزة ولا موضع مطلق: CTA في التدفق بعد رابط واتساب (ملحق 1)."""
