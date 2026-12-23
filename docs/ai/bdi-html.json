@@ -1,0 +1,52 @@
+{
+ "schemaVersion": 1,
+ "transform": "isolate_rtl_numbers",
+ "transformVersion": "1",
+ "reason": "الأرقام التي تنعكس في نص عربي داخل HTML (رقم-شرطة-رقم، رقم-نسبة) تُعزل في <bdi> عند التوليد، فلا تنعكس، والنص نفسه لا يتغيّر حرفًا.",
+ "preTransformCommit": "515bee4630b01f2e956c75d14f0589dc1e8514ab",
+ "pagesChanged": 8,
+ "linesWrapped": 33,
+ "note": "pre = sha256 للصفحة قبل القاعدة (يُستعاد من preTransformCommit)، post = بعدها. لا يُضاف أي حرف إلى نص الصفحة؛ <bdi> عنصر لا نص.",
+ "pages": [
+  {
+   "path": "courses/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-02/index.html",
+   "pre": "a4ff008d4a149756eae4ac70936a821beaf5b154b96ddbfb8b8c5eebf57ca667",
+   "post": "b5273773387786a702774a0a878ebb556d93440d4a1e8f3f694d906372e0ca50"
+  },
+  {
+   "path": "courses/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-03/index.html",
+   "pre": "f0a29eebaea205878f58d851dea9b8292cc1cebe98e27aec3e40273893c04512",
+   "post": "c1be5ac462e8100a7c82e477fa5aaf1cafe05216ee252dece5d80cb996a980cf"
+  },
+  {
+   "path": "courses/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-04/index.html",
+   "pre": "5f7160bfcf9c08c5b60d92a46c77407c065440941b087b88adf3aac6d35eb2c8",
+   "post": "9f1637936428c0c767af641402cd5d93effc47a5aa0b61c70dda0d22eb7476a8"
+  },
+  {
+   "path": "courses/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-01/index.html",
+   "pre": "c3c329df366302289889c0d607f162f49218530e3f8246b5cf426619572c3024",
+   "post": "2593cd5ccb812b34df52b1ba650759f1c19fa6d11a81fb607a132ee64b5f9185"
+  },
+  {
+   "path": "courses/programming-ai-baccalaureate-2/term-1/chapter-03/lesson-02/index.html",
+   "pre": "1c0091518e7750b29e4a2f10c5ce6ec755416b215d943f73120b30aa1780d9d8",
+   "post": "babfc9592d488e1afaa86ca19aa8cc02c9bf51c3245f0e7a5cbc2956cfc787ad"
+  },
+  {
+   "path": "courses/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-01/index.html",
+   "pre": "a3f42576c528a840c664b0d428134c49be3d1d75c521647126290b4141d742db",
+   "post": "e98f3b8d938354ca2262cbb7369f72931402cd4a40c50d9872d60f4d4263eb16"
+  },
+  {
+   "path": "courses/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-03/index.html",
+   "pre": "2eab0b1f753762cc317066438b77579717a6a0ab771c50e3dd3ecdd546bb7bdd",
+   "post": "19ef7729cc1b38539ecd3c195c6db9120003e0782aa253000089c08710161000"
+  },
+  {
+   "path": "courses/programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04/index.html",
+   "pre": "5ea070a2ed329445833055a89c4f3f3208815e1d8ad2944f316fc53c9fd44f0b",
+   "post": "2c4c7f79306d34f7010833d84118670585e0daf64879d7a0d71f61244dfe9ad2"
+  }
+ ]
+}
