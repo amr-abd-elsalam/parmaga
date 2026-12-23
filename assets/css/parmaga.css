@@ -2320,16 +2320,32 @@ body:not(.page-lesson) .site-footer {
   /* وزيادة الحبر على الحرف نفسه، بشرط المالك: ألا تتأثر الأبعاد. الحدّ يرسم
      داخل حدود الحرف ولا يغيّر عرضه المتقدم، والصندوق والنص في موضعهما. */
   -webkit-text-stroke: 0.3px currentColor;
-  /* قوسان رأسيان على الجانبين فقط، بلون النص نفسه: الارتفاع الكامل للصف يقرأ
-     قوسًا يضمّ الكلمة، والشعرة القصيرة (1em) تقرأ علامتين شاردة، والبحري
-     الغامق يقرأ شرطتين تنافسان الكلمة. ولا حدّ أعلى أو أسفل، فلا يرتفع الصف
-     ولا يتغيّر ارتفاع الورقة. */
-  border-inline-start: 1px solid currentColor;
-  border-inline-end: 1px solid currentColor;
+  /* قوسان رأسيان على الجانبين فقط، بلون النص نفسه، وأقصر من ارتفاع الصف من
+     أعلاه وأدناه بطلب المالك: 28px في صف ارتفاعه 42.09، مركّزان على منتصفه.
+     الحدّان الباقيان شفافان بعرض 1px، فيبقى عرض الصندوق 178.06 كما هو،
+     والخطّان يرسمهما عنصران زائفان على حدّ الصندوق تمامًا. */
+  border-inline-start: 1px solid transparent;
+  border-inline-end: 1px solid transparent;
+  position: relative;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
 }
+
+.lesson-picker-home::before,
+.lesson-picker-home::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 1px;
+  block-size: 28px;
+  background: currentColor;
+  transform: translateY(-50%);
+}
+
+.lesson-picker-home::before { inset-inline-start: -1px; }
+
+.lesson-picker-home::after { inset-inline-end: -1px; }
 
 .lesson-picker-home:focus-visible {
   outline: var(--pg-border-width-strong, 2px) solid var(--pg-navy-700);
