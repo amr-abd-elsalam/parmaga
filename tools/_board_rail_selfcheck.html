@@ -33,13 +33,14 @@
   }
   function state() {
     var tools = document.querySelector('.pg-lesson-board-tools');
-    var puck = document.querySelector('.pg-lesson-board-handle');
+    var tab = document.querySelector('.pg-lesson-board-tab');
     return {
-      tools: tools, toolsShown: shown(tools),
-      puckExists: !!puck,
+      tools: tools, tab: tab, toolsShown: shown(tools), tabShown: shown(tab),
+      expanded: tab ? tab.getAttribute('aria-expanded') : null,
       buttons: tools ? tools.querySelectorAll('button').length : 0,
       role: tools ? tools.getAttribute('role') : null,
-      label: tools ? tools.getAttribute('aria-label') : null
+      label: tools ? tools.getAttribute('aria-label') : null,
+      tabRect: tab ? tab.getBoundingClientRect() : null
     };
   }
   function report() {
@@ -57,21 +58,26 @@
       check(s.role === 'group' && s.label === 'أدوات البورد',
             'the rail is a named group',
             'role=' + s.role + ' label=' + s.label);
-      check(!s.puckExists, 'no puck exists: nothing collapses');
-      /* قرار المالك (2026-12-23): لا طيّ إطلاقًا. الشريط خارج ما دام البورد
-         مفتوحًا، فلا مؤقّت ولا لمسة قماش ولا اختيار أداة يخفيه. */
-      check(s.toolsShown, 'the board opens with the rail out, ready to draw');
+      check(s.toolsShown && !s.tabShown && s.expanded === 'true',
+            'the board opens with the rail out',
+            'tools=' + s.toolsShown + ' tab=' + s.tabShown);
 
-      var firstTool = s.tools.querySelector('button');
-      firstTool.focus();
+      /* الخمول ينسحب بعده الشريط إلى تبويب الحافة. */
       await wait(6600);
       s = state();
-      check(s.toolsShown, 'the idle timer does not collapse the rail');
+      check(!s.toolsShown && s.tabShown && s.expanded === 'false',
+            'the idle timer collapses the rail to the edge tab',
+            'tools=' + s.toolsShown + ' tab=' + s.tabShown);
+      check(!!s.tabRect && Math.round(s.tabRect.width) === 24 && Math.round(s.tabRect.left) === 0,
+            'the tab is a 24px strip on the edge',
+            'w=' + (s.tabRect ? Math.round(s.tabRect.width) : 'null') + ' x=' + (s.tabRect ? Math.round(s.tabRect.left) : 'null'));
 
-      document.activeElement.blur();
-      await wait(6600);
+      s.tab.click();
+      await wait(300);
       s = state();
-      check(s.toolsShown, 'the rail stays out after focus leaves it');
+      check(s.toolsShown && !s.tabShown && s.expanded === 'true',
+            'tapping the tab brings the rail back',
+            'tools=' + s.toolsShown + ' tab=' + s.tabShown);
 
       var tool = s.tools.querySelectorAll('button')[1];
       tool.click();
@@ -89,7 +95,10 @@
       }));
       await wait(300);
       s = state();
-      check(s.toolsShown, 'the first pointerdown on the canvas keeps the rail out');
+      check(!s.toolsShown && s.tabShown, 'the first pointerdown on the canvas collapses the rail',
+            'tools=' + s.toolsShown + ' tab=' + s.tabShown);
+      s.tab.click();
+      await wait(300);
 
       /* الشريط حي مع اللوحة مفتوحة: نقطة اللمس على زر التشغيل تصل إليه لا
          إلى قماش اللوحة. */
