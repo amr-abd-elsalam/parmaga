@@ -27,6 +27,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
@@ -36,6 +37,9 @@ from pathlib import Path
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS_DIR = os.path.join(REPO_ROOT, "tools")
+# تاريخ الصفحة يُقرأ من المستودع الحقيقي حتى حين يُعاد توجيه REPO_ROOT في اختبار،
+# وإلا صار `datePublished` غائبًا في نسخة الاختبار وحده.
+HISTORY_ROOT = os.path.dirname(TOOLS_DIR)
 if TOOLS_DIR not in sys.path:
     sys.path.insert(0, TOOLS_DIR)
 
@@ -243,45 +247,13 @@ def schema_blocks():
         return json.load(handle)
 
 
-def schema_date_modified(path):
-    """تاريخ آخر تغيير حقيقي في محتوى الصفحة، لـ`dateModified` لا تاريخ التشغيل.
-
-    القاعدة هي قاعدة `build_sitemap.content_change_date` نفسها: صفحة لم يتغيّر
-    محتواها لا تأخذ تاريخًا جديدًا، وإلا صار `dateModified` ختمًا يوميًّا بلا معنى.
-    """
-    import build_sitemap
-
-    rel = "index.html" if path == "/" else path.strip("/") + "/index.html"
-    today = datetime.date.today().isoformat()
-    date, _note = build_sitemap.content_change_date(REPO_ROOT, rel, today)
-    return date
-
-
-DATE_MODIFIED_TYPES = ("WebPage", "CollectionPage")
-
-
-def schema_with_dates(blocks, path):
-    """الكتل كما تُنشر: `dateModified` على الصفحة وعلى مورد الدرس، من تاريخ الصفحة."""
-    date = schema_date_modified(path)
-    stamped = []
-    for block in blocks:
-        block = json.loads(json.dumps(block))
-        for node in block.get("@graph", []):
-            kind = node.get("@type")
-            kinds = kind if isinstance(kind, list) else [kind]
-            if any(item in DATE_MODIFIED_TYPES for item in kinds) or "Article" in kinds:
-                node["dateModified"] = date
-        stamped.append(block)
-    return stamped
-
-
 def schema_for_path(path):
     """وسوم <script type="application/ld+json"> لمسار واحد، أو فراغ."""
     blocks = schema_blocks().get(path)
     if not blocks:
         return ""
     tags = []
-    for block in schema_with_dates(blocks, path):
+    for block in blocks:
         payload = json.dumps(block, ensure_ascii=False, indent=1)
         # </script> داخل البيانات ينهي الوسم مبكرًا؛ لا يقع اليوم، ويُحرس.
         payload = payload.replace("</", "<\\/")

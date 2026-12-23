@@ -114,6 +114,12 @@ def check_page(root, rel, known_urls):
         if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(node.get("dateModified", ""))):
             problems.append("%s: %s has no ISO dateModified"
                             % (url, node.get("@type")))
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(node.get("datePublished", ""))):
+            problems.append("%s: %s has no ISO datePublished"
+                            % (url, node.get("@type")))
+        elif str(node["datePublished"]) > str(node["dateModified"]):
+            problems.append("%s: %s datePublished is after dateModified"
+                            % (url, node.get("@type")))
 
     lessons = [node for node in graph if "Article" in types_of(node)]
     for node in lessons:
