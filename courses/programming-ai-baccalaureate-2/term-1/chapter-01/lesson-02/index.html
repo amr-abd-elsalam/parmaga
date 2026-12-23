@@ -32,7 +32,10 @@
  "@context": "https://schema.org",
  "@graph": [
   {
-   "@type": "LearningResource",
+   "@type": [
+    "Article",
+    "LearningResource"
+   ],
    "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-02/#resource",
    "name": "كيف يعمل الذكاء الاصطناعي",
    "description": "ما هو الذكاء الاصطناعي، وكيف يرتبط التعلّم الآلي والتعلم العميق والذكاء الاصطناعي التوليدي ببعضهم البعض؟",
@@ -40,18 +43,26 @@
    "inLanguage": "ar",
    "learningResourceType": "درس",
    "educationalLevel": "الصف الثاني الثانوي — البكالوريا",
-   "isAccessibleForFree": true,
+   "teaches": "شرح كيف يعمل الذكاء الاصطناعي",
    "author": {
     "@id": "https://parmaga.com/#instructor"
    },
    "provider": {
     "@id": "https://parmaga.com/#org"
    },
-   "isPartOf": {
-    "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
-   },
-   "teaches": "ما هو الذكاء الاصطناعي، وكيف يرتبط التعلّم الآلي والتعلم العميق والذكاء الاصطناعي التوليدي ببعضهم البعض؟",
-   "image": "https://parmaga.com/assets/images/og-cover.png"
+   "image": "https://parmaga.com/assets/images/og-cover.png",
+   "isPartOf": [
+    {
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/#webpage",
+     "@type": "CollectionPage",
+     "name": "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع",
+     "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/"
+    },
+    {
+     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course"
+    }
+   ],
+   "dateModified": "2026-12-23"
   },
   {
    "@type": "BreadcrumbList",
@@ -102,6 +113,17 @@
    },
    "mainEntity": {
     "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-01/lesson-02/#resource"
+   },
+   "dateModified": "2026-12-23"
+  },
+  {
+   "@type": "Course",
+   "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/#course",
+   "name": "البرمجة والذكاء الاصطناعي — الصف الثاني الثانوي، البكالوريا",
+   "description": "منهج البرمجة والذكاء الاصطناعي للصف الثاني الثانوي في نظام البكالوريا المصرية، سبع وحدات موزعة على ترمين: الترم الأول أربع وحدات، والترم الثاني ثلاث لم تُنشر بعد.",
+   "url": "https://parmaga.com/courses/programming-ai-baccalaureate-2/",
+   "provider": {
+    "@id": "https://parmaga.com/#org"
    }
   },
   {
@@ -128,7 +150,6 @@
     "height": 192
    },
    "sameAs": [
-    "https://www.facebook.com/parmaga",
     "https://www.youtube.com/@parmagaa"
    ]
   },
@@ -138,6 +159,9 @@
    "name": "م. عمرو عبدالسلام",
    "jobTitle": "مدرّس البرمجة والذكاء الاصطناعي",
    "url": "https://parmaga.com/",
+   "sameAs": [
+    "https://www.facebook.com/parmaga"
+   ],
    "worksFor": {
     "@id": "https://parmaga.com/#org"
    }
