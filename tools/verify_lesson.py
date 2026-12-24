@@ -25,6 +25,7 @@ that a custody snapshot exists is a local human step before publication.
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import os
 import re
@@ -223,6 +224,25 @@ def canonical_page_file(order):
     a single three digit minimum width format.
     """
     return "page-{0:03d}.svg".format(order)
+
+
+def svg_plain_text(path):
+    """Return the text drawn in an SVG page, in document order.
+
+    Tags are stripped, style and metadata blocks are dropped, and whitespace is
+    collapsed, so the result is what the artwork says rather than what the file
+    is marked up with.
+    """
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            raw = handle.read()
+    except (OSError, UnicodeDecodeError):
+        # A file that cannot be read as UTF-8 is the security scan's finding,
+        # not this comparison's; reporting it twice hides the real cause.
+        return ""
+    raw = re.sub(r"<(style|metadata|title|desc)\b[^>]*>.*?</\1>", " ", raw, flags=re.S)
+    raw = re.sub(r"<[^>]+>", " ", raw)
+    return re.sub(r"\s+", " ", html.unescape(raw)).strip()
 
 
 def read_file_bytes(path):
@@ -640,6 +660,19 @@ def verify_candidate(root, key, manifest_relpath, data, asset_names, report):
                 name,
                 "expected {0}, found {1}".format(expected, json_type_name(value)),
             )
+
+    title_ar = data.get("displayTitleAr")
+    if isinstance(title_ar, str) and title_ar.strip():
+        page_one = join_root(root, asset_dir_relpath_for(key) + "/" + canonical_page_file(1))
+        if os.path.isfile(page_one):
+            drawn = svg_plain_text(page_one)
+            if title_ar.strip() not in drawn:
+                report.add(
+                    manifest_relpath,
+                    "displayTitleAr",
+                    "the title does not appear in the page-001 artwork; the page says "
+                    "{0!r} and the artwork says {1!r}".format(title_ar.strip(), drawn[:160]),
+                )
 
     schema_version = data.get("schemaVersion")
     if isinstance(schema_version, int) and not isinstance(schema_version, bool):
