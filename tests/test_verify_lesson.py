@@ -767,9 +767,10 @@ class LessonTitleMatchesArtworkTests(unittest.TestCase):
     """The H1 is generated from displayTitleAr, and the artwork is approved.
 
     A title that drifts from page-001 is invisible until someone compares the
-    two, so the comparison is checked here and in the blocking verifier. The
-    lesson 2-2 case that motivated this: the page said «أمن الشبكات» and the
-    artwork said «أمان الشبكات».
+    two, so the comparison is checked here and in the blocking verifier. Two
+    cases motivated it: 2-2 said «أمن الشبكات» where the artwork says «أمان
+    الشبكات», and 4-2/4-4 dropped «الإلكترونية» from the end of the title —
+    a prefix of the artwork, which a containment check waves through.
     """
 
     def lesson_pairs(self):
@@ -794,7 +795,7 @@ class LessonTitleMatchesArtworkTests(unittest.TestCase):
             if not os.path.isfile(page) or not title:
                 drifted.append((rel, "missing artwork or title"))
                 continue
-            if title.strip() not in verify_lesson.svg_plain_text(page):
+            if title.strip() != verify_lesson.svg_title_text(page):
                 drifted.append((rel, title))
         self.assertEqual(drifted, [], "titles that disagree with the page-001 artwork: %s" % drifted)
 
