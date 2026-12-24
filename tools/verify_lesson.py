@@ -245,6 +245,36 @@ def svg_plain_text(path):
     return re.sub(r"\s+", " ", html.unescape(raw)).strip()
 
 
+def svg_title_text(path):
+    """Return the lesson title as the artwork draws it.
+
+    The opening page carries the unit and lesson labels, the Arabic title and an
+    English line. Labels start with «الوحدة» or «الدرس», and the English line has
+    no Arabic letters, so both are dropped and the remaining Arabic lines are
+    joined in document order. Text counts whether it sits directly in <text> or
+    inside <tspan> children.
+    """
+    try:
+        tree = ElementTree.parse(path)
+    except (OSError, ElementTree.ParseError):
+        return ""
+    pieces = []
+    for element in tree.iter():
+        tag = element.tag.split("}")[-1]
+        if tag not in ("text", "tspan"):
+            continue
+        for chunk in (element.text, element.tail if tag == "tspan" else None):
+            if chunk and chunk.strip():
+                pieces.append(chunk.strip())
+    arabic = [
+        piece for piece in pieces
+        if re.search(r"[\u0600-\u06FF]", piece)
+        and not piece.startswith("الوحدة")
+        and not piece.startswith("الدرس")
+    ]
+    return re.sub(r"\s+", " ", " ".join(arabic)).strip()
+
+
 def read_file_bytes(path):
     """Read a file and return its bytes, or raise OSError."""
     with open(path, "rb") as handle:
@@ -665,13 +695,20 @@ def verify_candidate(root, key, manifest_relpath, data, asset_names, report):
     if isinstance(title_ar, str) and title_ar.strip():
         page_one = join_root(root, asset_dir_relpath_for(key) + "/" + canonical_page_file(1))
         if os.path.isfile(page_one):
-            drawn = svg_plain_text(page_one)
-            if title_ar.strip() not in drawn:
+            drawn = svg_title_text(page_one)
+            if not drawn:
                 report.add(
                     manifest_relpath,
                     "displayTitleAr",
-                    "the title does not appear in the page-001 artwork; the page says "
-                    "{0!r} and the artwork says {1!r}".format(title_ar.strip(), drawn[:160]),
+                    "no title could be read from the page-001 artwork, so the title "
+                    "cannot be checked against it",
+                )
+            elif title_ar.strip() != drawn:
+                report.add(
+                    manifest_relpath,
+                    "displayTitleAr",
+                    "the title does not match the page-001 artwork; the page says "
+                    "{0!r} and the artwork says {1!r}".format(title_ar.strip(), drawn),
                 )
 
     schema_version = data.get("schemaVersion")
