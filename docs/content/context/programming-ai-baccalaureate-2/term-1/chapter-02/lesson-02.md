@@ -9,7 +9,7 @@
 - مسار الأصول: `/assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-02/`
 - Course: `programming-ai-baccalaureate-2` — البرمجة والذكاء الاصطناعي، تانية بكالوريا
 - Term: `term-1` — ترم أول
-- العنوان العربي: تصميم أمن الشبكات
+- العنوان العربي: تصميم أمان الشبكات
 - العنوان الإنجليزي: Network Security Design
 - السؤال المحوري: كيف يمكن لمؤسسة أن تصمم شبكتها بحيث، حتى لو تم اختراق أحد الدفاعات، يظل النظام محميًا؟
 
