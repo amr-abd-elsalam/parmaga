@@ -20,11 +20,16 @@
       يرفع راية تمنع التسجيل، ويلغي التسجيلات ويمسح الكاشات.
       (docs/decisions/ADR-0033-service-worker.md)
 
+   8. القرار والقياسات في docs/decisions/ADR-0033-service-worker.md.
+      وأول تنشيط لهذه النسخة يحذف كاشات النظام القديم المدمجة
+      (parmaga-<hash>) مرة واحدة، فمن نزّل دروسًا به يفقدها مرة واحدة
+      ويعود إليه الدرس بزيارته؛ لا مسار ترحيل، وهذا مقصود ومعلن.
+
    ما لا يفعله: لا يخزّن نطاقًا آخر، ولا يلمس غير GET، ولا يعرض شيئًا.
    ========================================================================== */
 'use strict';
 
-var BUILD = '2c38a057';
+var BUILD = 'fdc28a39';
 var PRECACHE = ["/",
   "/courses/programming-ai-baccalaureate-2/",
   "/courses/programming-ai-baccalaureate-2/term-1/",
