@@ -718,6 +718,51 @@ class TestToolBehaviour(VerifyLessonTestCase):
 if __name__ == "__main__":
     unittest.main()
 
+class SvgTextExtractionTests(unittest.TestCase):
+    """The extractor must read a title however the artwork carries it.
+
+    Lesson 3-2 draws its Arabic title directly inside <text>, while 4-2 splits
+    it across <tspan> lines. An extractor that reads only one shape reports the
+    other as empty, which is a false pass in the title guard.
+    """
+
+    def extract(self, markup):
+        handle = tempfile.NamedTemporaryFile("wb", suffix=".svg", delete=False)
+        try:
+            handle.write(markup.encode("utf-8"))
+            handle.close()
+            return verify_lesson.svg_plain_text(handle.name)
+        finally:
+            os.unlink(handle.name)
+
+    def test_text_directly_inside_text_element(self):
+        text = self.extract(
+            '<svg xmlns="http://www.w3.org/2000/svg"><text x="1" y="2">'
+            "طرق اتصال تطبيقات الويب</text></svg>"
+        )
+        self.assertIn("طرق اتصال تطبيقات الويب", text)
+
+    def test_text_split_across_tspan_lines(self):
+        text = self.extract(
+            '<svg xmlns="http://www.w3.org/2000/svg"><text x="1" y="2">'
+            "<tspan>تصميم المعلومات</tspan>"
+            "<tspan>وتجربة المستخدم</tspan>"
+            "<tspan>للمواقع الإلكترونية</tspan></text></svg>"
+        )
+        self.assertIn("للمواقع الإلكترونية", text)
+        self.assertIn("تصميم المعلومات وتجربة المستخدم للمواقع الإلكترونية", text)
+
+    def test_style_and_metadata_are_not_read_as_titles(self):
+        text = self.extract(
+            '<svg xmlns="http://www.w3.org/2000/svg"><style>.a{fill:#fff}</style>'
+            "<metadata><title>عنوان مخفي</title></metadata>"
+            '<text x="1" y="2">العنوان المرسوم</text></svg>'
+        )
+        self.assertNotIn("عنوان مخفي", text)
+        self.assertNotIn("fill", text)
+        self.assertIn("العنوان المرسوم", text)
+
+
 class LessonTitleMatchesArtworkTests(unittest.TestCase):
     """The H1 is generated from displayTitleAr, and the artwork is approved.
 
