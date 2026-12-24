@@ -72,7 +72,8 @@ def svg_bytes(payload=""):
 def default_assets():
     """Return two distinct, security clean assets for a valid lesson."""
     return {
-        "page-001.svg": svg_bytes('<rect width="10" height="10"/>'),
+        "page-001.svg": svg_bytes('<rect width="10" height="10"/>'
+                                '<text x="10" y="20">درس اختباري</text>'),
         "page-002.svg": svg_bytes('<rect width="20" height="20"/>'),
     }
 
@@ -280,6 +281,7 @@ class TestValidLesson(VerifyLessonTestCase):
         assets = {
             "page-{0:03d}.svg".format(order): svg_bytes(
                 '<rect width="{0}" height="10"/>'.format(order)
+                + ('<text x="10" y="20">درس اختباري</text>' if order == 1 else '')
             )
             for order in range(1, 6)
         }
@@ -406,7 +408,8 @@ class TestPagesAndNumbering(VerifyLessonTestCase):
 
     def test_numbering_gap_fails(self):
         assets = {
-            "page-001.svg": svg_bytes('<rect width="1" height="1"/>'),
+            "page-001.svg": svg_bytes('<rect width="1" height="1"/>'
+                                      '<text x="10" y="20">درس اختباري</text>'),
             "page-002.svg": svg_bytes('<rect width="2" height="2"/>'),
             "page-004.svg": svg_bytes('<rect width="4" height="4"/>'),
         }
@@ -714,3 +717,39 @@ class TestToolBehaviour(VerifyLessonTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class LessonTitleMatchesArtworkTests(unittest.TestCase):
+    """The H1 is generated from displayTitleAr, and the artwork is approved.
+
+    A title that drifts from page-001 is invisible until someone compares the
+    two, so the comparison is checked here and in the blocking verifier. The
+    lesson 2-2 case that motivated this: the page said «أمن الشبكات» and the
+    artwork said «أمان الشبكات».
+    """
+
+    def lesson_pairs(self):
+        import glob
+
+        pairs = []
+        pattern = os.path.join(REPO_ROOT, "tools", "publish_configs", "**", "*.json")
+        for config_path in sorted(glob.glob(pattern, recursive=True)):
+            with open(config_path, "r", encoding="utf-8") as handle:
+                config = json.load(handle)
+            rel = config_path.split("publish_configs" + os.sep, 1)[1]
+            rel = rel[: -len(".json")].replace(os.sep, "/")
+            pairs.append((rel, config.get("displayTitleAr", "")))
+        return pairs
+
+    def test_every_lesson_title_is_drawn_in_its_own_page_one(self):
+        pairs = self.lesson_pairs()
+        self.assertTrue(pairs, "no lesson configs found")
+        drifted = []
+        for rel, title in pairs:
+            page = os.path.join(REPO_ROOT, "assets", "lessons", rel, "page-001.svg")
+            if not os.path.isfile(page) or not title:
+                drifted.append((rel, "missing artwork or title"))
+                continue
+            if title.strip() not in verify_lesson.svg_plain_text(page):
+                drifted.append((rel, title))
+        self.assertEqual(drifted, [], "titles that disagree with the page-001 artwork: %s" % drifted)
+
