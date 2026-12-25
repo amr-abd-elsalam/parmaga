@@ -325,6 +325,14 @@ SW_FILES = ("/assets/fonts/Cairo-400.woff2", "/assets/fonts/Cairo-700.woff2",
             "/assets/images/fav32.png", "/assets/images/fav192.png",
             "/assets/images/fav512.png", "/manifest.webmanifest")
 
+# مقاسات صورة الإعلان في الرئيسة كما تختارها <picture> في index.html: كلها
+# محمّلة مسبقًا، فالصفحة الرئيسة تفتح بلا اتصال وصورتها معها. والـPNG
+# الاحتياطي (793 ك.ب) لا يُحمَّل مسبقًا: ستة أضعاف الثلاثة، وهو لمتصفح لا
+# يفهم WebP وحده، و`png` في STATIC_RE يخزّنه في أول زيارة متصلة على أي حال.
+SW_AD_IMAGES = ("/assets/images/amr-abdelsalam-ad-768.webp",
+                "/assets/images/amr-abdelsalam-ad-1080.webp",
+                "/assets/images/amr-abdelsalam-ad-1536.webp")
+
 
 def service_worker_precache():
     """قائمة القشرة وبصماتها: كل ملف بمعرّفه `?v=` كما تُخدَم الصفحات.
@@ -339,19 +347,24 @@ def service_worker_precache():
         stamp = script_version(name)
         urls.append("/assets/js/%s?v=%s" % (name, stamp) if stamp else "/assets/js/%s" % name)
     urls.extend(SW_FILES)
+    urls.extend(SW_AD_IMAGES)
     return urls
 
 
 def service_worker_build():
-    """بصمة البناء: CSS وJS وsw.js نفسه، نفسها في sw.js وفي الصفحات.
+    """بصمة البناء: CSS وJS وsw.js نفسه وصور الإعلان، نفسها في sw.js وفي الصفحات.
 
     sw.js يُقرأ وقد حُلَّ محل BUILD وPRECACHE مكانهما، وإلا دارت البصمة على
     نفسها. وبلا إدخال sw.js في البصمة لا يتغيّر العنوان حين يُصلَح العامل
     وحده، فيبقى على الحافة أربع ساعات — وهي الحالة التي جاء هذا كله لها.
+    وبايتات صور الإعلان داخلة لأنها محمّلة مسبقًا في قشرة البناء: تبديل
+    الصورة بلا تغيير في CSS ولا JS ولا sw.js لا يغيّر البصمة، فتبقى الصورة
+    القديمة في القشرة تُخدَم أبدًا. فالصورة التي تُخزَّن مسبقًا تدخل البصمة.
     """
     digest = hashlib.sha256()
     for path in [Path(REPO_ROOT) / "assets" / "css" / "parmaga.css"] + \
-            sorted((Path(REPO_ROOT) / "assets" / "js").glob("*.js")):
+            sorted((Path(REPO_ROOT) / "assets" / "js").glob("*.js")) + \
+            [Path(REPO_ROOT) / url.lstrip("/") for url in SW_AD_IMAGES]:
         if path.is_file():
             digest.update(hashlib.sha256(path.read_bytes()).hexdigest().encode("ascii"))
     sw = Path(SW_PATH)

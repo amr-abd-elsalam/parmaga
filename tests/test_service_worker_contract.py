@@ -19,7 +19,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SW = ROOT / 'sw.js'
 REGISTER = ROOT / 'assets' / 'js' / 'sw-register.js'
 OFFLINE = ROOT / 'offline.html'
+INDEX = ROOT / 'index.html'
 AUDIO_CAP = 60 * 1024 * 1024
+AD_PNG = '/assets/images/amr-abdelsalam-ad.png'
 
 
 def sw_text():
@@ -29,6 +31,23 @@ def sw_text():
 def expected_build():
     """من الدالة نفسها التي يبني بها الختم، لا نسخة ثانية قد تتخلّف."""
     return publish_lesson.service_worker_build()
+
+
+def static_re():
+    """بدائل STATIC_RE كما هي في الملف، لا كسلسلة تُبحث عنها."""
+    line = next((row for row in sw_text().splitlines()
+                 if row.startswith('var STATIC_RE = ')), '')
+    body = line.split('=', 1)[1].strip().strip(';')
+    body = body[1:body.rindex('/')]
+    return body[body.index('(') + 1:body.rindex(')')].split('|')
+
+
+def page_ad_renditions():
+    """مقاسات WebP التي يمكن لـ<picture> في الرئيسة أن تختارها فعلًا."""
+    html = INDEX.read_bytes().decode('utf-8')
+    block = re.search(r'<picture class="advertisement-picture">.*?</picture>', html, re.S)
+    return sorted(set(re.findall(r'/assets/images/amr-abdelsalam-ad-[0-9]+\.webp',
+                                 block.group(0))))
 
 
 def pages():
@@ -124,6 +143,35 @@ class ServiceWorkerContract(unittest.TestCase):
                       'بلا skipWaiting يبقى العامل القديم يخدم الصفحات المفتوحة بعد النشر')
         self.assertIn('self.clients.claim()', text,
                       'بلا claim لا يستلم العامل الجديد الصفحات المفتوحة')
+
+    def test_webp_is_in_the_static_matcher(self):
+        self.assertIn('webp', static_re(),
+                      'webp ليست في STATIC_RE، فطلبها وقت التشغيل لا يُخدَم من الكاش')
+        self.assertIn('json', static_re())
+
+    def test_ad_renditions_are_precached_exactly_as_the_page_selects_them(self):
+        listed = [url for url in publish_lesson.service_worker_precache()
+                  if url.endswith('.webp')]
+        self.assertEqual(sorted(listed), page_ad_renditions(),
+                         'قائمة القشرة لا تطابق مقاسات <picture> في الرئيسة: '
+                         'الرئيسة بلا صورة إعلان بلا اتصال')
+
+    def test_png_fallback_is_not_precached(self):
+        self.assertNotIn(AD_PNG, publish_lesson.service_worker_precache(),
+                         'الـPNG الاحتياطي 793 ك.ب لا يُحمَّل مسبقًا: ستة أضعاف '
+                         'المقاسات الثلاثة، وpng في STATIC_RE يخزّنه في أول زيارة')
+
+    def test_build_fingerprint_covers_the_ad_renditions(self):
+        full = expected_build()
+        original = publish_lesson.SW_AD_IMAGES
+        try:
+            publish_lesson.SW_AD_IMAGES = original[:-1]
+            without_last = publish_lesson.service_worker_build()
+        finally:
+            publish_lesson.SW_AD_IMAGES = original
+        self.assertNotEqual(full, without_last,
+                            'بايتات صورة الإعلان ليست في بصمة البناء، فتبديل الصورة '
+                            'لا يُنشئ قشرة جديدة وتبقى القديمة تُخدَم أبدًا')
 
     def test_offline_fallback_exists_and_is_cached(self):
         self.assertTrue(OFFLINE.is_file())
