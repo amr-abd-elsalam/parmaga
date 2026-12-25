@@ -25,11 +25,16 @@
       (parmaga-<hash>) مرة واحدة، فمن نزّل دروسًا به يفقدها مرة واحدة
       ويعود إليه الدرس بزيارته؛ لا مسار ترحيل، وهذا مقصود ومعلن.
 
+   9. صورة الإعلان في الرئيسة تعمل بلا اتصال: مقاساتها الثلاثة WebP
+      محمّلة مسبقًا في القشرة، وwebp داخل STATIC_RE فيُخزَّن أي webp
+      يُطلب لاحقًا. وبايتاتها داخل بصمة البناء، فتبديل الصورة يُنشئ
+      قشرة جديدة ويصل إلى الطالب. (ADR-0033 ملحق 1)
+
    ما لا يفعله: لا يخزّن نطاقًا آخر، ولا يلمس غير GET، ولا يعرض شيئًا.
    ========================================================================== */
 'use strict';
 
-var BUILD = 'fdc28a39';
+var BUILD = 'ef33d9d2';
 var PRECACHE = ["/",
   "/courses/programming-ai-baccalaureate-2/",
   "/courses/programming-ai-baccalaureate-2/term-1/",
@@ -45,7 +50,10 @@ var PRECACHE = ["/",
   "/assets/images/fav32.png",
   "/assets/images/fav192.png",
   "/assets/images/fav512.png",
-  "/manifest.webmanifest"];
+  "/manifest.webmanifest",
+  "/assets/images/amr-abdelsalam-ad-768.webp",
+  "/assets/images/amr-abdelsalam-ad-1080.webp",
+  "/assets/images/amr-abdelsalam-ad-1536.webp"];
 /* الحرجة: إن سقط أحدها فالتركيب يفشل ولا يُنشأ عامل بقشرة فارغة. */
 var CRITICAL = ["/", "/offline.html", "/assets/css/parmaga.css?v=08cb89bc"];
 
@@ -53,7 +61,7 @@ var SHELL_CACHE = 'parmaga-shell-' + BUILD;
 var CONTENT_CACHE = 'parmaga-content-v1';
 var OFFLINE_URL = '/offline.html';
 var AUDIO_RE = /\.(m4a|mp3)$/i;
-var STATIC_RE = /\.(svg|css|js|woff2|png|ico|webmanifest|json)$/i;
+var STATIC_RE = /\.(svg|css|js|woff2|png|ico|webmanifest|webp|json)$/i;
 var NAV_TIMEOUT_MS = 3000;
 var AUDIO_CAP = 60 * 1024 * 1024;          /* سقف محتوى الطالب على الجهاز */
 var AUDIO_INDEX_URL = '/__audio-index__';

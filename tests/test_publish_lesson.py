@@ -436,6 +436,14 @@ class AllNewLessonTests(unittest.TestCase):
         # وكل سكربت في الصفحة صار يحمل بصمة ملفه، فالمجلد كله لا سكربت التثبيت وحده.
         shutil.copytree(os.path.join(REPO_ROOT, "assets", "js"),
                         os.path.join(self.root, "assets", "js"))
+        # وبصمة البناء تشمل مقاسات صورة الإعلان المحمّلة مسبقًا، فنسخة الاختبار
+        # تحتاجها لتحسب البصمة نفسها؛ بلاها تخرج بصمة أخرى فيفشل الاختبار على
+        # منشئ سليم — وهو ما كشفته هذه الصورة حين دخلت البصمة.
+        for url in publish_lesson.SW_AD_IMAGES:
+            rel = url.lstrip("/")
+            target = os.path.join(self.root, rel)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copy2(os.path.join(REPO_ROOT, rel), target)
         for href in publish_lesson.published_lesson_paths(REPO_ROOT):
             rel = os.path.join(href[1:], "index.html")
             target = os.path.join(self.root, rel)
