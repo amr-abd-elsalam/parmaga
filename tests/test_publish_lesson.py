@@ -242,7 +242,8 @@ class ToolInventoryTests(unittest.TestCase):
 
     RECORDED = ["annotate_svg_title.py", "browser_baseline.py", "build_sitemap.py",
                 "check_schema.py", "fix_bidi_numbers.py", "indexnow.py",
-                "normalize_rtl_svg.py", "publish_lesson.py", "verify_lesson.py"]
+                "lesson_schema.py", "normalize_rtl_svg.py", "publish_lesson.py",
+                "verify_lesson.py"]
 
     def test_tools_python_files_are_the_recorded_set(self):
         base = os.path.join(REPO_ROOT, "tools")
@@ -650,6 +651,19 @@ class SeoTitlesTests(unittest.TestCase):
         self.assertIn("\u0645\u0639 \u062a\u0633\u062c\u064a\u0644 \u0635\u0648\u062a\u064a", with_audio)
         self.assertNotIn("\u0645\u0639 \u062a\u0633\u062c\u064a\u0644 \u0635\u0648\u062a\u064a", without)
 
+def _walk_nodes(value):
+    """كل العقد في كتلة JSON-LD، بأي عمق."""
+    if isinstance(value, dict):
+        yield value
+        for item in value.values():
+            for node in _walk_nodes(item):
+                yield node
+    elif isinstance(value, list):
+        for item in value:
+            for node in _walk_nodes(item):
+                yield node
+
+
 class StructuredDataTests(unittest.TestCase):
     """JSON-LD: كتلة @graph واحدة على كل صفحة من 23، تُحلَّل وتُطابق مصدرها.
 
@@ -800,11 +814,21 @@ class StructuredDataTests(unittest.TestCase):
         self.assertGreaterEqual(checked, 22)
 
     def test_no_dead_course_info_properties_anywhere(self):
+        """خصائص CourseInfo الميتة تُمنع على عقدة Course وحدها.
+
+        الحارس كان يمنعها في أي موضع من الكتلة، وهو أوسع من سببه: القائمة
+        كلها خصائص وُضعت لـCourseInfo ثم أعلنت Google إهمالها، ومنها hasPart.
+        وhasPart صالحة على LearningResource وتحمل اليوم أقسام الدرس. فالنطاق
+        الآن هو العقدة التي تُهمّ: Course. وما زاد على ذلك ممنوع كما كان.
+        """
         for url, blocks in publish_lesson.schema_blocks().items():
             with self.subTest(url=url):
-                body = json.dumps(blocks, ensure_ascii=False)
-                for field in self.DEAD:
-                    self.assertNotIn('"%s"' % field, body)
+                for node in _walk_nodes(blocks):
+                    if node.get("@type") != "Course":
+                        continue
+                    for field in self.DEAD:
+                        self.assertNotIn(field, node,
+                                         "%s: Course carries dead %s" % (url, field))
 
     def test_lesson_pages_carry_breadcrumb_article_and_both_parents(self):
         for url, path in self._pages().items():
@@ -859,7 +883,14 @@ class StructuredDataTests(unittest.TestCase):
                                  json.load(open(manifest, encoding="utf-8"))["displayTitleEn"])
                 self.assertEqual(resource["provider"], {"@id": self.SITE + "/#org"})
                 self.assertEqual(resource["author"], {"@id": self.SITE + "/#instructor"})
-                self.assertTrue(resource["teaches"].startswith("شرح "))
+                # teaches صارت عناوين الأقسام نفسها بدل جملة واحدة: كل عنوان
+                # منها موجود حرفيًّا في نص الصفحة، فلا يُدّعى ما لا يُقرأ.
+                self.assertIsInstance(resource["teaches"], list)
+                self.assertGreaterEqual(len(resource["teaches"]), 10)
+                body = path.read_text(encoding="utf-8")
+                for title in resource["teaches"]:
+                    self.assertIn(html.escape(title, quote=True) if False else title,
+                                  html.unescape(body), title)
                 # التواريخ على الصفحة لا على المورد، فلا تتكرر في عقدتين.
                 self.assertNotIn("datePublished", resource)
                 self.assertNotIn("dateModified", resource)
