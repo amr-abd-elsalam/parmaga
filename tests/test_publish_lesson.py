@@ -909,9 +909,14 @@ class StructuredDataTests(unittest.TestCase):
         course = course[0]
         self.assertEqual(course["@id"], self.COURSE_ID)
         for field in ("name", "description", "url", "inLanguage", "educationalLevel",
-                      "provider", "author", "instructor", "syllabusSections"):
+                      "provider", "author", "syllabusSections"):
             with self.subTest(field=field):
                 self.assertIn(field, course)
+        # instructor ليست خاصية في Course: قائمة schema.org/Course لا تحتويها،
+        # ومُحقِّق schema.org يعدّها UNKNOWN_FIELD. وكانت تشير إلى @id نفسه الذي
+        # يشير إليه author، فلا معلومة تُفقد بإزالتها. العقد الآن هو العكس:
+        # وجودها فشل.
+        self.assertNotIn("instructor", course)
         self.assertNotIn("isAccessibleForFree", course)
         sections = course["syllabusSections"]
         self.assertEqual(len(sections), 7)
