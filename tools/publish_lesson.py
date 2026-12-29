@@ -719,6 +719,15 @@ def heading_count(transcript, page):
     return len(transcript) if len(transcript) <= 2 else 2
 
 
+# عناوين الأقسام من عناوين الشرائح نفسها: ترقية بنية فقط، بلا كلمة جديدة.
+# العنوان يُضاف h2 مخفيًّا بأداة الموقع القائمة (.viewer-sr)، فيبقى الشكل
+# المرئي بايتًا بايتًا كما هو، ويبقى h3 داخل النص على حاله لأن اللاعب
+# والمشغّل يعتمدان عليه. درس واحد في كل مرة، فالتراجع سطر واحد.
+SECTION_HEADING_LESSONS = {
+    "programming-ai-baccalaureate-2/term-1/chapter-04/lesson-03",
+}
+
+
 def render_page_block(page, transcript, total, is_first, config):
     n = page["order"]
     page_id = page["id"]
@@ -731,6 +740,8 @@ def render_page_block(page, transcript, total, is_first, config):
         config["course"], config["term"], config["chapter"], config["lesson"], page_id)
     lines = [
         '<li class="lesson-page" id="%s" data-page-index="%d">' % (html_id, n),
+    ]
+    lines += [
         '<h2 role="presentation">الصفحة %d من %d</h2>' % (n, total),
         '<img class="lesson-page-image" data-page-image src="%s" width="%s" height="%s"%s%s alt="%s">'
             % (src, page["width"], page["height"], lazy, priority, alt),
@@ -742,10 +753,17 @@ def render_page_block(page, transcript, total, is_first, config):
     # هما عنوانا الصفحة الحقيقيان، فيصيران h3 داخل مخطط العناوين بعد أن خرج
     # العدّاد منه. التنسيق يُعاد إلى تنسيق الفقرة في الورقة، فلا يتغيّر الشكل.
     headings = heading_count(transcript, page)
+    lesson_key = "%s/%s/%s/%s" % (config["course"], config["term"],
+                                  config["chapter"], config["lesson"])
+    promote = lesson_key in SECTION_HEADING_LESSONS
     for index, item in enumerate(transcript):
         body = (isolate_rtl_numbers(item["text"]) if item["dir"] == "rtl"
                 else html_escape(item["text"], quote=True))
         tag = "h3" if index < headings else "p"
+        # عنوان الشريحة العربي هو عنوان القسم: h2 في مكانه، بلا نسخة ثانية
+        # وبلا نص مخفي. العنوان الإنجليزي يبقى h3 تحته.
+        if promote and index == 0 and tag == "h3" and item["lang"] == "ar":
+            tag = "h2"
         lines.append('<%s lang="%s" dir="%s">%s</%s>'
                      % (tag, item["lang"], item["dir"], body, tag))
     lines.append("</div>")
