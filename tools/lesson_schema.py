@@ -1,8 +1,11 @@
 """حقول مخطط الدرس من بيانات الصفحة نفسها، بلا قيمة مخترعة.
 
-المصادر كلها موجودة أصلًا: عناوين الشرائح من نص كل صفحة، وعدد الصفحات من
-الإعداد، ومدة الاستماع من ملفات الشرح الصوتي المنشورة مع الدرس، والمصطلحات
-من شرائح القاموس التي تحمل اسمها في نص بديل الصورة. لا يُكتب هنا نص جديد،
+المصادر كلها موجودة أصلًا: عناوين الشرائح من نص كل صفحة، ومدة الاستماع من
+ملفات الشرح الصوتي المنشورة مع الدرس، والمصطلحات من شرائح القاموس التي تحمل
+اسمها في نص بديل الصورة.
+
+numberOfPages أُخرجت بقرار المالك: ليست خاصية في LearningResource (مكانها
+Book)، ومُحقِّق schema.org يعدّها UNKNOWN_FIELD، فلا تبقى في الصفحة. لا يُكتب هنا نص جديد،
 ولا تُضاف صفحة لا تحتوي هذه المصادر.
 """
 from __future__ import annotations
@@ -122,7 +125,6 @@ def schema_fields(config):
                      "url": SITE + route + "#" + next(
                          anchor for candidate, anchor in titles if candidate == title)}
                     for title in unique],
-        "numberOfPages": config["declaredPageCount"],
     }
     duration = iso_duration(audio_seconds(config))
     if duration:
@@ -150,10 +152,12 @@ def sync(write=False):
             graph = entry.get("@graph") or []
             for node in graph:
                 if node.get("@type") == "LearningResource":
+                    # الحقول التي أُخرجت من المولّد تُزال من الكتلة المنشورة،
+                    # وإلا بقيت في الملف بعد أن تُرك التوليد.
+                    node.pop("numberOfPages", None)
                     node.update(fields)
         report.append((route, len(fields["hasPart"]), len(fields["teaches"]),
-                       len(fields.get("keywords", [])), fields.get("timeRequired"),
-                       fields["numberOfPages"]))
+                       len(fields.get("keywords", [])), fields.get("timeRequired")))
     if write:
         with open(SCHEMA_BLOCKS_PATH, "w", encoding="utf-8") as handle:
             handle.write(json.dumps(blocks, ensure_ascii=False, indent=1) + "\n")
@@ -169,9 +173,9 @@ def main(argv):
         for config in lesson_configs():
             print(config["lesson"], "|", " · ".join(glossary_terms(config)[:12]))
         return 0
-    for route, parts, teaches, terms, duration, pages in sync(write=args.write):
-        print("%s hasPart=%d teaches=%d keywords=%d time=%s pages=%d"
-              % (route, parts, teaches, terms, duration, pages))
+    for route, parts, teaches, terms, duration in sync(write=args.write):
+        print("%s hasPart=%d teaches=%d keywords=%d time=%s"
+              % (route, parts, teaches, terms, duration))
     return 0
 
 
