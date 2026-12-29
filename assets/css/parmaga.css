@@ -1525,7 +1525,10 @@ body:not(.page-lesson) .site-footer {
 }
 
 .transcript-body p,
-.transcript-body h3 {
+.transcript-body h3,
+/* عنوان القسم في نص الصفحة: h2 لا بد أن يرث خطّ الفقرة كلونها، وقاعدة
+   .page-lesson main h2 أخصّ منه، فيُرفع الاختصاص هنا بدل تغيير المستند. */
+.page-lesson .transcript-body h2 {
   margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-3);
   line-height: var(--pg-line-height-body);
   /* عنوان الصفحة صار h3 ليدخل مخطط العناوين، ويرث خطّ الفقرة ولونها فلا
