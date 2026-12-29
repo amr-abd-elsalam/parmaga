@@ -59,15 +59,16 @@ class _LessonParser(html.parser.HTMLParser):
         elif tag in ("title", "h1"):
             self._capture = tag
             self._buf = []
-        # عنوان الصفحة صار h3 والمتن بقي p؛ كلاهما سطر في نص الصفحة.
-        elif tag in ("p", "h3") and self._in_body:
+        # عنوان الصفحة صار h3، وعنوان القسم h2 (ترقية العناوين)، والمتن بقي p؛
+        # كلها سطور في نص الصفحة نفسه.
+        elif tag in ("p", "h2", "h3") and self._in_body:
             self._capture = tag
             self._buf = []
 
     def handle_endtag(self, tag):
         if self._capture is not None and tag == self._capture:
             text = "".join(self._buf)
-            if tag in ("p", "h3"):
+            if tag in ("p", "h2", "h3"):
                 self.items.append(text)
             else:
                 self.heads[tag] = text
