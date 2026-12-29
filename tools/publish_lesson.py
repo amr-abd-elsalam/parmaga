@@ -724,7 +724,20 @@ def heading_count(transcript, page):
 # المرئي بايتًا بايتًا كما هو، ويبقى h3 داخل النص على حاله لأن اللاعب
 # والمشغّل يعتمدان عليه. درس واحد في كل مرة، فالتراجع سطر واحد.
 SECTION_HEADING_LESSONS = {
+    "programming-ai-baccalaureate-2/term-1/chapter-01/lesson-01",
+    "programming-ai-baccalaureate-2/term-1/chapter-01/lesson-02",
+    "programming-ai-baccalaureate-2/term-1/chapter-01/lesson-03",
+    "programming-ai-baccalaureate-2/term-1/chapter-01/lesson-04",
+    "programming-ai-baccalaureate-2/term-1/chapter-02/lesson-01",
+    "programming-ai-baccalaureate-2/term-1/chapter-02/lesson-02",
+    "programming-ai-baccalaureate-2/term-1/chapter-02/lesson-03",
+    "programming-ai-baccalaureate-2/term-1/chapter-03/lesson-01",
+    "programming-ai-baccalaureate-2/term-1/chapter-03/lesson-02",
+    "programming-ai-baccalaureate-2/term-1/chapter-03/lesson-03",
+    "programming-ai-baccalaureate-2/term-1/chapter-04/lesson-01",
+    "programming-ai-baccalaureate-2/term-1/chapter-04/lesson-02",
     "programming-ai-baccalaureate-2/term-1/chapter-04/lesson-03",
+    "programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04",
 }
 
 
@@ -756,14 +769,18 @@ def render_page_block(page, transcript, total, is_first, config):
     lesson_key = "%s/%s/%s/%s" % (config["course"], config["term"],
                                   config["chapter"], config["lesson"])
     promote = lesson_key in SECTION_HEADING_LESSONS
+    promoted = False
     for index, item in enumerate(transcript):
         body = (isolate_rtl_numbers(item["text"]) if item["dir"] == "rtl"
                 else html_escape(item["text"], quote=True))
         tag = "h3" if index < headings else "p"
         # عنوان الشريحة العربي هو عنوان القسم: h2 في مكانه، بلا نسخة ثانية
         # وبلا نص مخفي. العنوان الإنجليزي يبقى h3 تحته.
-        if promote and index == 0 and tag == "h3" and item["lang"] == "ar":
+        # أول سطر عنوان عربي في الشريحة يصير h2، ولو سبقه سطر إنجليزي (شيفرة
+        # أو عنوان إنجليزي): الشريحة لا تبقى بلا عنوان قسم.
+        if promote and not promoted and tag == "h3" and item["lang"] == "ar":
             tag = "h2"
+            promoted = True
         lines.append('<%s lang="%s" dir="%s">%s</%s>'
                      % (tag, item["lang"], item["dir"], body, tag))
     lines.append("</div>")
