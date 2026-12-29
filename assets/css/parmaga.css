@@ -519,6 +519,19 @@ summary:focus-visible {
   margin-block: 0;
 }
 
+/* عنوان الوحدة أو الترم رابطًا إلى صفحته: المقياس والوزن واللون كما هما بلا
+   خط، والخط يُرسم عند التحويم أو التركيز وحده، كما في فهرس المنهج. */
+.page-hub .home-unit-title > a {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+
+.page-hub .home-unit-title > a:hover,
+.page-hub .home-unit-title > a:focus-visible {
+  text-decoration: underline;
+}
+
 /* The terms page proves the measure the site can hold; hub prose takes the same one. */
 .page-hub main > p,
 .page-hub main .page-section > p,

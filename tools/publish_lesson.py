@@ -1539,13 +1539,21 @@ def _lesson_card(entry):
            html_escape(entry["title"]), html_escape(entry["pivot"])))
 
 
-def _unit_block(unit_h1, entries, section_id, level=2, heading=True):
-    """وحدة كما تعرضها الرئيسة: عنوانها ثم شبكة بطاقات دروسها."""
+def _unit_block(unit_h1, entries, section_id, level=2, heading=True, unit_href=None):
+    """وحدة كما تعرضها الرئيسة: عنوانها ثم شبكة بطاقات دروسها.
+
+    على صفحة الترم يحمل عنوان الوحدة رابطًا إلى صفحتها: الصفحة تقول «اضغط على
+    الوحدة تشوف دروسها» ولا وحدة فيها رابط، وهذه الوحدة الوحيدة التي تعرف
+    طريقها. المقياس والوزن واللون كما هما، والخط عند التحويم أو التركيز وحده.
+    """
     cards = "\n".join(_lesson_card(e) for e in entries)
     if heading:
+        title = html_escape(unit_h1)
+        if unit_href:
+            title = '<a href="%s">%s</a>' % (html_escape(unit_href, quote=True), title)
         head = ('<section class="page-section" aria-labelledby="%s">\n'
                 '<h%d id="%s" class="home-unit-title">%s</h%d>\n'
-                % (section_id, level, section_id, html_escape(unit_h1), level))
+                % (section_id, level, section_id, title, level))
     else:
         head = '<section class="page-section" aria-label="دروس الوحدة">\n'
     return head + ('<ul class="home-lesson-grid" role="list">\n%s\n</ul>\n</section>' % cards)
@@ -1593,8 +1601,10 @@ def build_hub_pages():
     # Variant B: the picker's own rows as content on the page, no bar, no dialog.
     sections = ('<section class="page-section hub-index" aria-labelledby="term-1">\n'
                 '<h2 id="term-1" class="home-unit-title">'
-                '<span class="home-unit-label">الترم الأول:</span> أربع وحدات، أربعة عشر درسًا.</h2>\n'
+                '<a href="%s"><span class="home-unit-label">الترم الأول:</span>'
+                ' أربع وحدات، أربعة عشر درسًا.</a></h2>\n'
                 '<div class="hub-measure">\n<ol class="lesson-picker-list" role="list">\n'
+                % TERM_PATH
                 + "\n".join(items) + '\n</ol>\n</div>\n</section>')
     # الترم الثاني في الصفحة نفسها، بالشكل نفسه وبلا رابط: صفوفه نص لا هدف نقر،
     # فلا href ولا بديل ولا حالة تحويم ولا مؤشر يد. الغلاف يحمل الصنف نفسه فيأخذ
@@ -1622,7 +1632,8 @@ def build_hub_pages():
 
     # الترم: الوحدات الأربع، كل وحدة عنوانها ثم بطاقات دروسها
     term = HUB_COPY[TERM_PATH]
-    blocks = [_unit_block(unit_h1, lessons.get(chapter, []), "unit-%d" % i)
+    blocks = [_unit_block(unit_h1, lessons.get(chapter, []), "unit-%d" % i,
+                          unit_href=TERM_PATH + chapter + "/")
               for i, (chapter, unit_h1) in enumerate([(c[0], c[1]) for c in UNIT_COPY], 1)]
     pages.append(render(TERM_PATH, term["title"], term["h1"], term["desc"], term["intro"],
                         "\n".join(blocks),
