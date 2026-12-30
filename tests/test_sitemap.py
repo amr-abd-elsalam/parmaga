@@ -125,6 +125,71 @@ class SitemapShapeTest(unittest.TestCase):
         self.assertEqual(build_sitemap.check(self.root, text, False), [])
 
 
+class NoindexPageTest(unittest.TestCase):
+    """صفحة noindex تخرج من الخريطة بالوسم الذي في الصفحة، لا بقائمة استثناءات.
+
+    القاعدة واحدة في المكانين: من يضع الوسم في الصفحة يُخرجها من الخريطة، ومن
+    يرفعه يُدخلها. فلا قائمتان تتباعدان، ولا صفحة تُفهرس وهي تقول إنها ليست
+    للفهرسة.
+    """
+
+    NOINDEX = ('<html><head><meta name="robots" content="noindex">'
+               '<title>x</title></head><body><h1>x</h1></body></html>')
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix="sitemap-noindex-")
+
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def _urls(self, expected):
+        return [url.replace(build_sitemap.BASE_URL, "") for url in
+                re.findall(r"<loc>([^<]*)</loc>", expected)]
+
+    def test_a_noindex_page_is_left_out_of_the_sitemap(self):
+        page(self.root, "index.html")
+        page(self.root, "hidden/index.html", self.NOINDEX)
+        expected, lastmods, _notes = build_sitemap.build(self.root, "", False)
+        self.assertEqual(self._urls(expected), ["/"])
+        self.assertEqual([u.replace(build_sitemap.BASE_URL, "") for u in lastmods], ["/"])
+
+    def test_the_tag_is_read_in_any_attribute_order_and_in_any_case(self):
+        page(self.root, "index.html")
+        page(self.root, "a/index.html", '<meta content="noindex, follow" name="robots">')
+        page(self.root, "b/index.html", '<META NAME="ROBOTS" CONTENT="NOINDEX">')
+        page(self.root, "c/index.html", '<meta name="robots" content="index, follow">')
+        expected, _lastmods, _notes = build_sitemap.build(self.root, "", False)
+        self.assertEqual(self._urls(expected), ["/", "/c/"])
+
+    def test_an_entry_for_a_noindex_page_is_an_error(self):
+        page(self.root, "index.html")
+        page(self.root, "hidden/index.html", self.NOINDEX)
+        today = datetime.date.today().isoformat()
+        text = sitemap_text(
+            "  <url>\n    <loc>https://parmaga.com/</loc>\n    <lastmod>%s</lastmod>\n  </url>" % today,
+            "  <url>\n    <loc>https://parmaga.com/hidden/</loc>\n"
+            "    <lastmod>%s</lastmod>\n  </url>" % today)
+        problems = build_sitemap.check(self.root, text, False)
+        self.assertTrue(
+            any("entry for a noindex page: https://parmaga.com/hidden/" in p for p in problems),
+            problems)
+
+    def test_removing_the_tag_puts_the_page_back(self):
+        page(self.root, "index.html")
+        page(self.root, "later/index.html", self.NOINDEX)
+        expected, _lastmods, _notes = build_sitemap.build(self.root, "", False)
+        self.assertNotIn("/later/", self._urls(expected))
+        page(self.root, "later/index.html", "<html><body><h1>x</h1></body></html>")
+        expected, _lastmods, _notes = build_sitemap.build(self.root, "", False)
+        self.assertIn("/later/", self._urls(expected))
+
+    def test_the_term_2_page_is_noindex_and_out_of_the_published_sitemap(self):
+        rel = os.path.join("courses", "programming-ai-baccalaureate-2", "term-2", "index.html")
+        self.assertTrue(build_sitemap.is_noindex(REPO_ROOT, rel))
+        with open(os.path.join(REPO_ROOT, "sitemap.xml"), encoding="utf-8") as handle:
+            self.assertNotIn("programming-ai-baccalaureate-2/term-2/", handle.read())
+
+
 class DirtyPageLastmodTest(unittest.TestCase):
     """تاريخ لا يُكتب لصفحة لم يتغيّر محتواها.
 

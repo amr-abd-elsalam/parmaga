@@ -1484,6 +1484,14 @@ HUB_COPY = {
 
 TERM2_PATH = COURSE_PATH + "term-2/"
 
+# الترم الثاني لا درس منشور فيه، وصفحته تقول ذلك بنفسها: «دروس هذا الترم لم
+# تُنشر بعد». صفحة تقول إنها بلا مضمون لا تُعرض في البحث، ووسم noindex هو
+# القاعدة التي يقرأها tools/build_sitemap.py فتخرج من الخريطة. والرابط إليها
+# يبقى من الرئيسة: noindex ليست إلغاء رابط، والصفحة تظل مقصدًا حقيقيًّا.
+# أول درس يُنشر في الترم الثاني يُرفع بهذا الوسم، ويحرس ذلك اختبار يفشل يومها.
+NOINDEX_META = '<meta name="robots" content="noindex">'
+
+
 # الترم الثاني: ثلاث وحدات، تسع دروس، ولا درس منشور بعد. الأسماء والعناوين من
 # نص الرئيسة نفسه لا من إعادة صياغة، ورقم الوحدة هو رقم الفصل: 5-x في chapter-05.
 TERM2_UNIT_COPY = [
@@ -1658,6 +1666,16 @@ def _unit_lesson_rows(entries):
     return '<ol class="lesson-picker-list" role="list">%s</ol>' % "".join(rows)
 
 
+def indexable_hub_pages(pages):
+    """صفحات المنهج التي تدخل sitemap.xml: كل صفحة لا تحمل وسم noindex.
+
+    كاتب الخريطة الثاني هو cmd_hubs، وكان يضيف كل صفحة منهج لا تجد لها مدخلًا،
+    فيُعيد صفحةً أخرجها build_sitemap بالوسم نفسه. القاعدة هنا أيضًا من الوسم،
+    لا من قائمة: الكاتبان يقرآن ما في الصفحة، فلا يتناقضان.
+    """
+    return [(path, html) for path, html in pages if NOINDEX_META not in html]
+
+
 def build_hub_pages():
     """يرجع [(مسار, html)] لصفحات المنهج الست، مبنيّة من القالب والنصوص أعلاه."""
     template = read_text(os.path.join(TOOLS_DIR, "templates", "hub-page.html.tmpl")).replace("\r\n", "\n")
@@ -1666,7 +1684,7 @@ def build_hub_pages():
     lessons = _hub_lessons()
     pages = []
 
-    def render(path, title, h1, desc, intro, sections, crumb, script=""):
+    def render(path, title, h1, desc, intro, sections, crumb, script="", robots=""):
         html = template
         html = html.replace("{{HUB_TITLE}}", html_escape(title, quote=True))
         html = html.replace("{{HUB_DESCRIPTION}}", html_escape(desc, quote=True))
@@ -1675,6 +1693,7 @@ def build_hub_pages():
         html = html.replace("{{HUB_INTRO}}", " ".join(html_escape(p) for p in intro))
         html = html.replace("{{HUB_SECTIONS}}", sections)
         html = html.replace("{{HUB_CRUMB}}", crumb)
+        html = html.replace("{{HUB_ROBOTS}}", robots)
         html = html.replace("{{CSS_VERSION}}", css_version)
         html = html.replace("{{ACADEMIC_YEAR}}", ACADEMIC_YEAR)
         html = stamp_versions(html, css_version)
@@ -1719,7 +1738,9 @@ def build_hub_pages():
             % (html_escape(label), html_escape(name)))
     sections += ('\n<section class="page-section hub-index" aria-labelledby="term-2">\n'
                  '<h2 id="term-2" class="home-unit-title">'
-                 '<span class="home-unit-label">الترم الثاني:</span> ثلاث وحدات، تسعة دروس.</h2>\n'
+                 '<a href="' + TERM2_PATH + '">'
+                 '<span class="home-unit-label">الترم الثاني:</span> ثلاث وحدات، تسعة دروس.'
+                 '</a></h2>\n'
                  '<div class="hub-measure">\n'
                  + "\n".join(term2_items) + '\n</div>\n</section>')
     pages.append(render(COURSE_PATH, course["title"], course["h1"], course["desc"],
@@ -1765,7 +1786,8 @@ def build_hub_pages():
     term2_sections += "\n".join(term2_units)
     pages.append(render(TERM2_PATH, TERM2_COPY["title"], TERM2_COPY["h1"], TERM2_COPY["desc"],
                         TERM2_COPY["intro"], term2_sections,
-                        _crumb([("الرئيسية", "/"), ("المنهج", COURSE_PATH), ("الترم الثاني", None)])))
+                        _crumb([("الرئيسية", "/"), ("المنهج", COURSE_PATH), ("الترم الثاني", None)]),
+                        robots=NOINDEX_META + "\n"))
 
     # الوحدة: بطاقات دروسها وحدها
     for chapter, unit_h1, unit_title, unit_desc, unit_intro, _context in UNIT_COPY:
@@ -1792,7 +1814,7 @@ def cmd_hubs(in_place=False, output_dir=None, force=False):
         print("hubs: %s -> %s" % (path, target))
     sitemap_path = os.path.join(REPO_ROOT, "sitemap.xml")
     sitemap = read_text(sitemap_path)
-    for path, _html in pages:
+    for path, _html in indexable_hub_pages(pages):
         url = "https://parmaga.com" + path
         # المطابقة على <loc> كاملة: مسار المنهج بادئة لكل مسار درس، فالبحث عن
         # السلسلة وحدها يجده داخل مسار الدرس ويظنّه مضافًا.

@@ -27,6 +27,11 @@ HASH_LINE = re.compile(r"parmaga\.css\?v=[0-9a-f]+")
 LOC_RE = re.compile(r"<loc>([^<]*)</loc>")
 LASTMOD_RE = re.compile(r"<lastmod>([^<]*)</lastmod>")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# الصفحة التي تحمل هذا الوسم لا تُفهرس، فلا تُدرج في الخريطة. القاعدة هي الوسم
+# نفسه في الصفحة، لا قائمة استثناءات هنا: من يضع الوسم يُخرج الصفحة، ومن يرفعه
+# يُدخلها، ولا قائمتان تتباعدان. والترتيب حرّ داخل الوسم.
+NOINDEX_RE = re.compile(
+    r'<meta(?=[^>]*\bname="robots")(?=[^>]*\bcontent="[^"]*\bnoindex\b)[^>]*>', re.I)
 
 
 def run_git(args, root):
@@ -60,6 +65,20 @@ def pages_on_disk(root):
             rel = os.path.join(rel_dir, "index.html") if rel_dir else "index.html"
             found.append(rel.replace(os.sep, "/"))
     return sorted(found)
+
+
+def is_noindex(root, rel_path):
+    """هل تحمل الصفحة وسم noindex؟ تُقرأ كما تُخدَم، لا من قائمة مكتوبة."""
+    try:
+        with open(os.path.join(root, rel_path), encoding="utf-8") as handle:
+            return bool(NOINDEX_RE.search(handle.read()))
+    except OSError:
+        return False
+
+
+def indexable_pages(root):
+    """صفحات القرص التي يُسمح بفهرستها، بالمسار النسبي، بترتيب ثابت."""
+    return [rel for rel in pages_on_disk(root) if not is_noindex(root, rel)]
 
 
 def url_for(rel_path):
@@ -176,7 +195,7 @@ def existing_entries(text):
 def build(root, previous_text, complete_history):
     """(نص sitemap المتوقع، خريطة lastmod، تقرير) — الحساب نفسه في الوضعين."""
     today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
-    pages = pages_on_disk(root)
+    pages = indexable_pages(root)
     by_url = {url_for(rel): rel for rel in pages}
     order, previous_lastmods = existing_entries(previous_text)
     ordered = [url for url in order if url in by_url]
@@ -229,7 +248,8 @@ def check(root, text, complete_history):
     """أخطاء بنيوية صريحة، ثم مقارنة كاملة بين المتوقع والموجود."""
     problems = []
     pages = pages_on_disk(root)
-    on_disk = {url_for(rel): rel for rel in pages}
+    noindex = {url_for(rel) for rel in pages if is_noindex(root, rel)}
+    on_disk = {url_for(rel): rel for rel in pages if url_for(rel) not in noindex}
     order, lastmods = existing_entries(text)
 
     for block in re.findall(r"<url>(.*?)</url>", text, re.S):
@@ -241,7 +261,10 @@ def check(root, text, complete_history):
         if not LASTMOD_RE.search(block):
             problems.append("missing lastmod: %s" % url)
         if url not in on_disk:
-            problems.append("entry without a page on disk: %s" % url)
+            if url in noindex:
+                problems.append("entry for a noindex page: %s" % url)
+            else:
+                problems.append("entry without a page on disk: %s" % url)
         if not url.startswith(BASE_URL + "/") or not url.endswith("/"):
             problems.append("not a canonical trailing-slash URL: %s" % url)
     for url, rel in sorted(on_disk.items()):
