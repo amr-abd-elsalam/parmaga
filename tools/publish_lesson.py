@@ -1484,11 +1484,10 @@ HUB_COPY = {
 
 TERM2_PATH = COURSE_PATH + "term-2/"
 
-# الترم الثاني لا درس منشور فيه، وصفحته تقول ذلك بنفسها: «دروس هذا الترم لم
-# تُنشر بعد». صفحة تقول إنها بلا مضمون لا تُعرض في البحث، ووسم noindex هو
-# القاعدة التي يقرأها tools/build_sitemap.py فتخرج من الخريطة. والرابط إليها
-# يبقى من الرئيسة: noindex ليست إلغاء رابط، والصفحة تظل مقصدًا حقيقيًّا.
-# أول درس يُنشر في الترم الثاني يُرفع بهذا الوسم، ويحرس ذلك اختبار يفشل يومها.
+# الترم الثاني أُخرج من الفهرسة بوسم noindex ثم أُعيد بطلب المالك: تصدير Search
+# Console أظهر 23 عنوانًا مفهرسًا و10 غير مفهرسة، ولا تُسحب صفحة من الفهرس والموقع
+# في هذه السن. الوسم يبقى أداةً متاحة (ADR-0034): القاعدة في build_sitemap
+# وcmd_hubs تقرأ الوسم من الصفحة، فمن يضعه لصفحة لاحقة تُخرج تلقائيًّا.
 NOINDEX_META = '<meta name="robots" content="noindex">'
 
 
@@ -1786,8 +1785,7 @@ def build_hub_pages():
     term2_sections += "\n".join(term2_units)
     pages.append(render(TERM2_PATH, TERM2_COPY["title"], TERM2_COPY["h1"], TERM2_COPY["desc"],
                         TERM2_COPY["intro"], term2_sections,
-                        _crumb([("الرئيسية", "/"), ("المنهج", COURSE_PATH), ("الترم الثاني", None)]),
-                        robots=NOINDEX_META + "\n"))
+                        _crumb([("الرئيسية", "/"), ("المنهج", COURSE_PATH), ("الترم الثاني", None)])))
 
     # الوحدة: بطاقات دروسها وحدها
     for chapter, unit_h1, unit_title, unit_desc, unit_intro, _context in UNIT_COPY:
