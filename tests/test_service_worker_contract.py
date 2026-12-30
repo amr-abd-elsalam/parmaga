@@ -189,6 +189,56 @@ class ServiceWorkerContract(unittest.TestCase):
         register = text.index("navigator.serviceWorker.register(workerUrl()")
         self.assertLess(guard, register, 'الفحص يجب أن يسبق التسجيل')
 
+    def test_critical_css_hash_matches_precache_and_every_page(self):
+        """بصمة CSS واحدة في CRITICAL وPRECACHE وكل صفحة، أو يفشل هذا الاختبار باسمه.
+
+        العيب الذي جاء هذا الاختبار له: الختم كان يكتب BUILD وPRECACHE وحدهما،
+        فبقي مدخل CSS في CRITICAL على بصمة قديمة أبدًا. التركيب يطلب الورقة
+        مرتين بمفتاحين مختلفين، ويبقى مفتاح ميت في الكاش، ولا يفشل شيء لأن
+        المضيف يجيب 200 لأي استعلام. فالحارس يقارن الثلاثة معًا، ويقارنها
+        بالملف نفسه، لا ببعضها فقط.
+        """
+        critical = re.search(r"var CRITICAL = \[([^\]]*)\];", sw_text(), re.S)
+        self.assertIsNotNone(critical, 'CRITICAL غائب من sw.js')
+        critical_css = re.findall(r'/assets/css/parmaga\.css\?v=([0-9a-f]+)', critical.group(1))
+        self.assertEqual(len(critical_css), 1,
+                         'CRITICAL يحمل %d مدخل CSS بدل واحد: %s'
+                         % (len(critical_css), critical_css))
+
+        precache = re.search(r"var PRECACHE = \[(.*?)\];", sw_text(), re.S)
+        precache_css = re.findall(r'/assets/css/parmaga\.css\?v=([0-9a-f]+)', precache.group(1))
+        self.assertEqual(len(precache_css), 1, 'PRECACHE يحمل %d مدخل CSS' % len(precache_css))
+
+        self.assertEqual(
+            critical_css[0], precache_css[0],
+            'بصمة CSS في CRITICAL (%s) تخالف بصمة PRECACHE (%s): الختم لا يكتب CRITICAL'
+            % (critical_css[0], precache_css[0]))
+
+        actual = hashlib.sha256((ROOT / 'assets' / 'css' / 'parmaga.css').read_bytes()).hexdigest()[:8]
+        self.assertEqual(
+            critical_css[0], actual,
+            'بصمة CSS في CRITICAL (%s) ليست بصمة الورقة الحالية (%s)'
+            % (critical_css[0], actual))
+
+        stale = []
+        for page in pages():
+            html = page.read_bytes().decode('utf-8')
+            for stamp in re.findall(r'/assets/css/parmaga\.css\?v=([0-9a-f]+)', html):
+                if stamp != critical_css[0]:
+                    stale.append('%s:%s' % (page.relative_to(ROOT), stamp))
+        self.assertEqual(stale, [],
+                         'صفحات تحمل بصمة CSS غير التي في CRITICAL: %s' % stale)
+
+    def test_stamp_rewrites_the_css_entry_inside_critical(self):
+        """الختم نفسه يُصلح CRITICAL، فلا يعود الافتراق ولو بأيدٍ أخرى."""
+        stale = 'var CRITICAL = ["/", "/offline.html", "/assets/css/parmaga.css?v=deadbeef"];'
+        precache = ['/assets/css/parmaga.css?v=0badf00d']
+        out = publish_lesson.stamp_critical(stale, precache)
+        self.assertIn('/assets/css/parmaga.css?v=0badf00d', out,
+                      'الختم لم يكتب بصمة PRECACHE داخل CRITICAL')
+        self.assertNotIn('deadbeef', out, 'بصمة قديمة بقيت في CRITICAL بعد الختم')
+        self.assertIn('"/offline.html"', out, 'الختم أضاع عضوًا غير CSS من CRITICAL')
+
     def test_every_page_carries_the_build_stamp(self):
         build = expected_build()
         missing = []

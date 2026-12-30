@@ -34,7 +34,7 @@
    ========================================================================== */
 'use strict';
 
-var BUILD = '5be5a45c';
+var BUILD = '5500420f';
 var PRECACHE = ["/",
   "/courses/programming-ai-baccalaureate-2/",
   "/courses/programming-ai-baccalaureate-2/term-1/",
@@ -55,7 +55,7 @@ var PRECACHE = ["/",
   "/assets/images/amr-abdelsalam-ad-1080.webp",
   "/assets/images/amr-abdelsalam-ad-1536.webp"];
 /* الحرجة: إن سقط أحدها فالتركيب يفشل ولا يُنشأ عامل بقشرة فارغة. */
-var CRITICAL = ["/", "/offline.html", "/assets/css/parmaga.css?v=08cb89bc"];
+var CRITICAL = ["/", "/offline.html", "/assets/css/parmaga.css?v=5c064880"];
 
 var SHELL_CACHE = 'parmaga-shell-' + BUILD;
 var CONTENT_CACHE = 'parmaga-content-v1';
