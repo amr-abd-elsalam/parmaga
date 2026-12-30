@@ -40,8 +40,8 @@ ADR_0022_PATH = (
 SECTION_BEGIN = "/* BEGIN lesson-board */"
 SECTION_END = "/* END lesson-board */"
 
-PRINT_BLOCK_LINES = 103
-PRINT_BLOCK_SHA1 = "a5ac1bfa37c4fe371d01e041b26d48b43d9f5d2b"
+PRINT_BLOCK_LINES = 104
+PRINT_BLOCK_SHA1 = "f08444400cab9c9b311bc1c4ad9089c339a871c9"
 VIEWER_SHA256 = (
     # مرساة بايتات العارض. تغيّرت مع نقل الشريط السفلي من النموذج:
 
