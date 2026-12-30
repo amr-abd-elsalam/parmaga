@@ -1153,3 +1153,144 @@ class CacheBusterTests(unittest.TestCase):
                     self.assertEqual(
                         query, "?v=%s" % publish_lesson.script_version())
 
+COURSE_LESSON_RE = re.compile(
+    r"^/courses/programming-ai-baccalaureate-2/term-1/chapter-\d\d/lesson-\d\d/$")
+COURSE_PAGE_REL = os.path.join("courses", "programming-ai-baccalaureate-2", "index.html")
+
+
+class _CoursePageParser(html.parser.HTMLParser):
+    """يقرأ صفحة المنهج كما تُعرض: كل وحدة ثم صفوف دروسها تحتها، بالترتيب.
+
+    صف الوحدة في الصفحة رابط أيضًا، فالميّز بينهما هو مسار الhref لا الصنف:
+    مسار درس يطابق COURSE_LESSON_RE، ومسار وحدة لا يطابقه فيُطرح.
+    """
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.units = []
+        self.loose = []
+        self._in_main = 0
+        self._row = None
+        self._field = None
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "main":
+            self._in_main += 1
+            return
+        if not self._in_main:
+            return
+        if tag == "li" and a.get("data-unit-id"):
+            self.units.append((a["data-unit-id"], []))
+        elif tag == "a" and a.get("class") == "lesson-picker-link" and a.get("href"):
+            self._row = {"href": a["href"], "code": "", "title": ""}
+        elif tag == "span" and self._row is not None:
+            cls = a.get("class") or ""
+            if cls == "lesson-picker-code":
+                self._field = "code"
+            elif cls == "lesson-picker-title":
+                self._field = "title"
+
+    def handle_endtag(self, tag):
+        if tag == "main":
+            self._in_main = max(0, self._in_main - 1)
+        elif tag == "span":
+            self._field = None
+        elif tag == "a" and self._row is not None:
+            row, self._row, self._field = self._row, None, None
+            if not COURSE_LESSON_RE.match(row["href"]):
+                return
+            if self.units:
+                self.units[-1][1].append(row)
+            else:
+                self.loose.append(row)
+
+    def handle_data(self, data):
+        if self._field and self._row is not None:
+            self._row[self._field] += data
+
+
+class CoursePageLessonListTests(unittest.TestCase):
+    """صفحة المنهج تربط الدروس الأربعة عشر أنفسها، لا الوحدات وحدها.
+
+    الصفحة كانت 132 كلمة وأربعة روابط وحدات ولا رابط درس واحد، وكل درس منشور
+    له صفحته. هذه الحراسة تثبت ثلاثة أشياء: الصفحة تربط الأربعة عشر، وكل وحدة
+    تربط دروسها هي وحدها بترتيبها المنشور، والعنوان هو عنوان إعداد الدرس نفسه.
+    """
+
+    @property
+    def page_path(self):
+        return os.path.join(REPO_ROOT, COURSE_PAGE_REL)
+
+    def _page(self):
+        with open(self.page_path, encoding="utf-8") as f:
+            return f.read()
+
+    def _parse(self):
+        parser = _CoursePageParser()
+        parser.feed(self._page())
+        parser.close()
+        return parser
+
+    def _published(self):
+        """الدروس من الإعدادات: الوحدة ثم ترتيب رمز الدرس، مع عنوانه المعتمد."""
+        by_chapter = {}
+        configs = pathlib.Path(REPO_ROOT, "tools", "publish_configs")
+        for path in sorted(configs.rglob("*.json")):
+            config = publish_lesson.load_config(str(path))
+            href = "/courses/%s/%s/%s/%s/" % (
+                config["course"], config["term"], config["chapter"], config["lesson"])
+            by_chapter.setdefault(config["chapter"], []).append(
+                (config["displayNumber"], href, config["displayTitleAr"]))
+        return {chapter: [(href, title) for _number, href, title in sorted(rows)]
+                for chapter, rows in by_chapter.items()}
+
+    def test_the_course_page_links_every_published_lesson(self):
+        parser = self._parse()
+        linked = [row["href"] for _unit, rows in parser.units for row in rows]
+        expected = [href for rows in self._published().values() for href, _t in rows]
+        self.assertEqual(len(expected), 14)
+        self.assertEqual(parser.loose, [], "lesson row outside a unit block")
+        self.assertEqual(sorted(linked), sorted(expected))
+        self.assertEqual(len(set(linked)), len(linked), "a lesson is linked twice")
+
+    def test_each_unit_block_lists_its_own_lessons_in_published_order(self):
+        published = self._published()
+        parser = self._parse()
+        units = [unit for unit, _rows in parser.units]
+        self.assertEqual(
+            units,
+            ["/courses/programming-ai-baccalaureate-2/term-1/chapter-0%d/" % i
+             for i in (1, 2, 3, 4)])
+        for unit_href, rows in parser.units:
+            chapter = unit_href.rstrip("/").rsplit("/", 1)[-1]
+            with self.subTest(unit=chapter):
+                self.assertEqual([row["href"] for row in rows],
+                                 [href for href, _t in published[chapter]])
+                self.assertEqual([row["title"] for row in rows],
+                                 [title for _h, title in published[chapter]])
+
+    def test_lesson_rows_carry_the_title_and_no_description(self):
+        parser = self._parse()
+        rows = [row for _unit, unit_rows in parser.units for row in unit_rows]
+        self.assertTrue(rows)
+        for row in rows:
+            self.assertTrue(row["title"].strip(), row["href"])
+            self.assertTrue(row["code"].strip(), row["href"])
+        text = self._page()
+        self.assertNotIn("home-lesson-question", text)
+        section = text.split('id="term-1"', 1)[1].split("</section>", 1)[0]
+        self.assertNotIn("<img", section)
+
+    def test_the_term_2_block_invents_no_lesson_link(self):
+        """الترم الثاني بلا صفحة دروس، فلا رابط درس فيه: لا شيء يوهم بنقرة إلى 404."""
+        parser = self._parse()
+        linked = [row["href"] for _unit, rows in parser.units for row in rows]
+        self.assertEqual([href for href in linked if not COURSE_LESSON_RE.match(href)], [])
+
+    def test_the_committed_course_page_is_what_the_builder_writes(self):
+        built = dict(publish_lesson.build_hub_pages())
+        # build_hub_pages() يعيد الصفحة بسطور CRLF جاهزة للكتابة، فلا تحويل هنا.
+        expected = built[publish_lesson.COURSE_PATH]
+        with open(self.page_path, encoding="utf-8", newline="") as f:
+            self.assertEqual(f.read(), expected)

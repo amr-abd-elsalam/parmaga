@@ -1633,6 +1633,31 @@ def _unit_block(unit_h1, entries, section_id, level=2, heading=True, unit_href=N
     return head + ('<ul class="home-lesson-grid" role="list">\n%s\n</ul>\n</section>' % cards)
 
 
+def _unit_lesson_rows(entries):
+    """دروس الوحدة صفوفًا تحت صفّها في صفحة المنهج: الرمز والعنوان وحدهما.
+
+    الصف نفسه الذي يعرضه شريط «الدروس» في صفحة الدرس: الصنف والبنية والحدّ
+    والحشو كما هي، فلا صنف جديد ولا سطر في الورقة. ولا وصف هنا: الموقع يكرر
+    الوصف الواحد في ست صفحات، ونسخة خامسة عشر منه تزيد التكرار الذي رصده
+    تدقيق الموقع بدل أن تحلّه. والعنوان من إعداد الدرس نفسه، لا نصًّا مكتوبًا
+    هنا، فلا ينفصل عمّا تعرضه صفحة الدرس.
+    """
+    if not entries:
+        return ""
+    rows = []
+    for index, entry in enumerate(entries, 1):
+        rows.append(
+            '<li class="lesson-picker-item" data-lesson-id="%s">'
+            '<a class="lesson-picker-link" href="%s">'
+            '<span class="lesson-picker-head">'
+            '<span class="lesson-picker-code">الدرس %s</span>'
+            '<span class="lesson-picker-title">%s</span>'
+            '</span></a></li>'
+            % (html_escape(entry["href"], quote=True), html_escape(entry["href"], quote=True),
+               arabic_ordinal(index), html_escape(entry["title"])))
+    return '<ol class="lesson-picker-list" role="list">%s</ol>' % "".join(rows)
+
+
 def build_hub_pages():
     """يرجع [(مسار, html)] لصفحات المنهج الست، مبنيّة من القالب والنصوص أعلاه."""
     template = read_text(os.path.join(TOOLS_DIR, "templates", "hub-page.html.tmpl")).replace("\r\n", "\n")
@@ -1668,10 +1693,11 @@ def build_hub_pages():
             '<span class="lesson-picker-head">'
             '<span class="lesson-picker-code">%s &#183; %d دروس</span>'
             '<span class="lesson-picker-title">%s</span>'
-            '</span></a></li>'
+            '</span></a>%s</li>'
             % (TERM_PATH, chapter, TERM_PATH, chapter,
                html_escape(unit_h1.split(": ", 1)[0]), count,
-               html_escape(unit_h1.split(": ", 1)[-1])))
+               html_escape(unit_h1.split(": ", 1)[-1]),
+               _unit_lesson_rows(lessons.get(chapter, []))))
     # Variant B: the picker's own rows as content on the page, no bar, no dialog.
     sections = ('<section class="page-section hub-index" aria-labelledby="term-1">\n'
                 '<h2 id="term-1" class="home-unit-title">'
