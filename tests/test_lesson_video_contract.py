@@ -107,6 +107,16 @@ class TestUnitPlaylist(unittest.TestCase):
             self.assertIn("https://www.youtube.com/playlist?list=%s" % playlist, html, chapter)
             self.assertIn('target="_blank" rel="noopener"', html, chapter)
 
+    def test_playlist_sits_at_the_top_as_a_video_card(self):
+        # الطلب: القائمة في أعلى صفحة الوحدة وبشكل الفيديو نفسه، لا رابطًا أسفل الصفحة.
+        for chapter in self.data["units"]:
+            html = read(unit_html(chapter))
+            self.assertLess(html.index('class="lesson-video-facade"'),
+                            html.index('class="home-lesson-grid"'), chapter)
+            self.assertIn('class="lesson-video-poster"', html, chapter)
+            self.assertIn("/assets/images/videos/playlist-%s.webp" % chapter, html, chapter)
+            self.assertNotIn('class="hub-playlist"', html, chapter)
+
     def test_no_playlist_on_a_lesson_page(self):
         html = read(lesson_html("chapter-01", "lesson-01"))
         self.assertNotIn("youtube.com/playlist", html)
