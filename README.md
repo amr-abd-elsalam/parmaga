@@ -129,6 +129,7 @@ Parmaga منهج برمجة مجاني ثنائي اللغة، عربي وإنج
 │       ├── ADR-0018-brand-icons-and-web-manifest.md
 │       ├── ADR-0019-install-promotion-ui.md
 │       ├── ADR-0020-amendment-1-hero-buttons.md
+│       ├── ADR-0020-amendment-2-lesson-page-script.md
 │       ├── ADR-0020-smart-install-banner-and-hero-cta.md
 │       ├── ADR-0021-amendment-1-phone-board-rail.md
 │       ├── ADR-0021-amendment-2-script-budget.md
@@ -372,7 +373,7 @@ Gate A مسجَّل اليوم بوصفه **Required Status Check على `main`*
 - `ADR-0017-curriculum-structure-and-lesson-index.md`: يستوعب بنية منهج البكالوريا 2 — ترمان وسبع وحدات وثلاثة وعشرون درسًا بعناوينها بالعربية والإنجليزية — بوصف هذا الملف السجل الواحد للحقيقة بلا ملف بيانات ولا generator، ويثبّت `chapter-NN` برقم الوحدة متصلًا عبر الترمين و`lesson-NN` بترتيبه داخلها، ويعرض المنهج كاملًا في الرئيسة برابط للمنشور ونصّ بلا رابط لما لم يُنشر، بصفر CSS جديد وبلا مساس بـ`sitemap.xml`.
 - `ADR-0018-brand-icons-and-web-manifest.md`: يوحّد كتلة الهوية في رأس كل صفحة، ويعتمد `--pg-navy-700` حبرًا للعلامة، ويضيف `manifest.webmanifest` بـ`minimal-ui`، ويؤجّل Service Worker بقرار بلا إذن تنفيذ — وقد انقضى التأجيل بـ`ADR-0033`.
 - `ADR-0019-install-promotion-ui.md`: يحدّد نطاق مرحلة Install Promotion UI وحدودها.
-- `ADR-0020-smart-install-banner-and-hero-cta.md`: بانر تثبيت ذكي وCTA في الصفحة الرئيسة، ببوابتين مستقلتين وظهور محكوم بالجلسة وبفعل المستخدم.
+- `ADR-0020-smart-install-banner-and-hero-cta.md`: بانر تثبيت ذكي وCTA في الصفحة الرئيسة، ببوابتين مستقلتين وظهور محكوم بالجلسة وبفعل المستخدم. وملحقه الأول `ADR-0020-amendment-1-hero-buttons.md` لأزرار المقدمة، وملحقه الثاني `ADR-0020-amendment-2-lesson-page-script.md` يُخرج سكربت الترويج من صفحة الدرس بعد قياس: 16ms من زمن السكربت على 6× تباطؤ معالج و6.2 كيلوبايت مضغوطة، مقابل صفر وظيفة هناك. والمنع نفسه لم يتغيّر: لا شريط ولا CTA في صفحة الدرس.
 - `ADR-0021-lesson-board-overlay.md`: طبقة بورد الدرس العائمة — Canvas ونموذج strokes وأوامر جلسة في الذاكرة، بلا تخزين دائم وبلا شبكة وبلا build step.
 - `ADR-0022-transparent-lesson-ink-overlay.md`: طبقة الحبر الشفافة فوق الدرس، يبقى معها محتوى الدرس مقروءًا خلف الحبر، وتنتهي أوامر الجلسة بانتهائها.
 - `ADR-0023-brand-image-refresh.md`: تحديث صورة الإعلان بمقاساتها القديمة وشفافية كاملة، ويعلن انقضاء قيد `ADR-0018` بند 9 في عائلة `amr-abdelsalam-ad.*` وحدها، ويجرّد حاويتها من الخلفية والظل.
