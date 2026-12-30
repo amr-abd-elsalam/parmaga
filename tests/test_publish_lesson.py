@@ -45,7 +45,7 @@ class _LessonParser(html.parser.HTMLParser):
         self.heads = {}
         self.meta = {}
         self._in_body = False
-        self._inner = False
+        self._depth = 0
         self._inner_lines = []
         self.blocks = []
         self._capture = None
@@ -58,13 +58,12 @@ class _LessonParser(html.parser.HTMLParser):
         elif tag == "meta" and (a.get("name") or a.get("property")):
             self.meta[a.get("name") or a.get("property")] = a.get("content")
         elif tag == "div" and a.get("class") == "transcript-body":
-            # كتلة ثانية داخل الأولى: نص الصفحة الإنجليزي في طيّ متداخل في
-            # دروس المجموعة الظاهرة. تُجمع كل كتلة على حدة، فلا يختلط الترتيب.
-            if self._in_body:
-                self._inner = True
+            # عدّاد عمق لا علم: الكتلة الخارجية عربية، وكل كتلة أعمق إنجليزية.
+            # العلم الواحد كان يكفي ليومه، لكن العدّاد لا ينكسر لو زاد تداخل.
+            self._depth += 1
+            self._in_body = True
+            if self._depth > 1:
                 self._inner_lines = []
-            else:
-                self._in_body = True
         elif tag in ("title", "h1"):
             self._capture = tag
             self._buf = []
@@ -79,16 +78,17 @@ class _LessonParser(html.parser.HTMLParser):
             text = "".join(self._buf)
             if tag in ("p", "h2", "h3"):
                 self.items.append(text)
-                if self._inner:
+                if self._depth > 1:
                     self._inner_lines.append(text)
             else:
                 self.heads[tag] = text
             self._capture = None
-        elif tag == "div" and self._inner:
-            self._inner = False
-            self.blocks.append(self._inner_lines)
-        elif tag == "div" and self._in_body:
-            self._in_body = False
+        elif tag == "div" and self._depth:
+            self._depth -= 1
+            if self._depth == 0:
+                self._in_body = False
+            else:
+                self.blocks.append(self._inner_lines)
 
     def handle_data(self, data):
         if self._capture is not None:
@@ -194,11 +194,21 @@ class CommittedLessonTests(unittest.TestCase):
         self.assertTrue(rendered == committed, "%s page differs from render" % lesson)
 
     def _assert_round_trip(self, lesson):
+        """جولة النص كاملة، بترتيب المستند الجديد: عربي كل شريحة ثم إنجليزيها.
+
+        كانت المقارنة على الترتيب المتشابك القديم (عربي، إنجليزي، عربي…).
+        بعد عرض العربي مفتوحًا صار المستند يعرض عربي الشريحة ثم إنجليزيها في
+        طيّ، فتُبنى القائمة المتوقعة بالترتيب نفسه. المقارنة لم تُخفَّف: كل
+        سطر من الإعداد يُقارن حرفًا بحرف وبالترتيب داخل لغته.
+        """
         config, _manifest, committed = self._load(lesson)
         parsed = _parse(committed.decode("utf-8"))
         self.assertEqual(parsed.alts, [p["descriptionAr"] for p in config["pages"]])
-        self.assertEqual(
-            parsed.items, [i["text"] for p in config["pages"] for i in p["transcript"]])
+        expected = [i["text"] for p in config["pages"]
+                    for lang in ("ar", "en")
+                    for i in p["transcript"]
+                    if (i["lang"] == "ar") == (lang == "ar")]
+        self.assertEqual(parsed.items, expected)
 
     def test_lesson_01_page_regenerates_byte_for_byte(self):
         self._assert_regenerates("lesson-01")
@@ -212,13 +222,17 @@ class CommittedLessonTests(unittest.TestCase):
     def test_lesson_02_transcript_round_trips(self):
         self._assert_round_trip("lesson-02")
 
-    def _load_chapter_04(self, lesson):
-        """درس من الوحدة الرابعة بعينه: CONFIG_DIR يشير إلى الوحدة الأولى."""
-        base = os.path.join(os.path.dirname(CONFIG_DIR), "chapter-04")
+    def _load_chapter_04(self, lesson, chapter="chapter-04"):
+        """درس بعينه: CONFIG_DIR يشير إلى الوحدة الأولى وحدها."""
+        base = os.path.join(os.path.dirname(CONFIG_DIR), chapter)
         config = publish_lesson.load_config(os.path.join(base, lesson + ".json"))
         path = os.path.join(REPO_ROOT, publish_lesson.lesson_html_relpath_for(config))
         with open(path, "rb") as f:
             return config, None, f.read()
+
+    def _assert_visible_arabic_in(self, chapter, lesson):
+        config, _manifest, committed = self._load_chapter_04(lesson, chapter)
+        return self._assert_visible_arabic_body(config, committed)
 
     def _assert_visible_arabic(self, lesson):
         """العربي ظاهرًا في كتلة مفتوحة، والإنجليزي في طيّ متداخل باسمه.
@@ -227,7 +241,11 @@ class CommittedLessonTests(unittest.TestCase):
         حرفًا بحرف وبالترتيب نفسه، والفرق الوحيد أن الكتلتين مفصولتان.
         """
         config, _manifest, committed = self._load_chapter_04(lesson)
+        return self._assert_visible_arabic_body(config, committed)
+
+    def _assert_visible_arabic_body(self, config, committed):
         html = committed.decode("utf-8")
+        lesson = config["lesson"]
         parsed = _parse(html)
         # الترتيب المتوقّع: لكل صفحة عربيُها بترتيبه ثم إنجليزيُّها بترتيبه.
         expected = [i["text"] for p in config["pages"]
@@ -246,30 +264,53 @@ class CommittedLessonTests(unittest.TestCase):
             expected = [i["text"] for i in page["transcript"] if i["lang"] != "ar"]
             self.assertEqual(block, expected, "%s %s: الكتلة الإنجليزية" % (lesson, page["id"]))
 
-    def test_lesson_04_01_shows_arabic_and_folds_english(self):
-        self._assert_visible_arabic("lesson-01")
-
-    def test_lesson_04_04_shows_arabic_and_folds_english(self):
-        self._assert_visible_arabic("lesson-04")
-
-    def test_other_lessons_keep_the_transcript_folded(self):
-        """الاثنا عشر الأخرى تبقى كما كانت: بلا open وبلا طيّ متداخل."""
-        visible = publish_lesson.VISIBLE_TRANSCRIPT_LESSONS
-        checked = 0
-        for chapter in sorted((pathlib.Path(REPO_ROOT) / "tools" / "publish_configs"
-                               / "programming-ai-baccalaureate-2" / "term-1").glob("chapter-0*")):
+    def _visible_lessons(self):
+        base = pathlib.Path(REPO_ROOT) / "tools" / "publish_configs" \
+            / "programming-ai-baccalaureate-2" / "term-1"
+        found = []
+        for chapter in sorted(base.glob("chapter-0*")):
             for config_path in sorted(chapter.glob("lesson-*.json")):
-                config = publish_lesson.load_config(str(config_path))
-                key = "%s/%s/%s/%s" % (config["course"], config["term"],
-                                       config["chapter"], config["lesson"])
-                if key in visible:
-                    continue
-                path = pathlib.Path(REPO_ROOT) / publish_lesson.lesson_html_relpath_for(config)
-                html = path.read_text(encoding="utf-8")
-                self.assertNotIn('<details class="lesson-transcript" open>', html, key)
-                self.assertNotIn("<summary>النص الإنجليزي</summary>", html, key)
-                checked += 1
-        self.assertEqual(checked, 12)
+                found.append((chapter.name, config_path.stem))
+        return found
+
+    def test_every_published_lesson_shows_arabic_and_folds_english(self):
+        lessons = self._visible_lessons()
+        self.assertEqual(len(lessons), 14)
+        for chapter, lesson in lessons:
+            with self.subTest(chapter=chapter, lesson=lesson):
+                self._assert_visible_arabic_in(chapter, lesson)
+
+    def test_a_slide_without_english_renders_no_empty_fold(self):
+        """شريحة عربية بلا مقابل إنجليزي: لا صندوق «النص الإنجليزي» فارغًا."""
+        config = publish_lesson.load_config(os.path.join(
+            CONFIG_DIR, "lesson-01.json"))
+        page = {"order": 2, "id": "page-002", "width": 1080, "height": 1350,
+                "descriptionAr": "وصف"}
+        arabic_only = [
+            {"text": "عنوان عربي", "lang": "ar", "dir": "rtl"},
+            {"text": "متن عربي", "lang": "ar", "dir": "rtl"},
+        ]
+        html = publish_lesson.render_page_block(page, arabic_only, 2, False, config)
+        self.assertIn("عنوان عربي", html)
+        self.assertNotIn("النص الإنجليزي", html,
+                         "طيّ إنجليزي أُخرج لشريحة بلا نص إنجليزي")
+        self.assertEqual(html.count('<details class="lesson-transcript"'), 1)
+
+        with_english = arabic_only + [{"text": "English body", "lang": "en", "dir": "ltr"}]
+        html = publish_lesson.render_page_block(page, with_english, 2, False, config)
+        self.assertIn("النص الإنجليزي", html, "الطيّ الإنجليزي غاب مع وجود نص")
+        self.assertEqual(html.count('<details class="lesson-transcript"'), 2)
+
+    def test_every_published_lesson_is_in_the_visible_set(self):
+        """المجموعة الظاهرة تغطي الدروس المنشورة كلها، فلا يبقى درس مطويًّا سهوًا."""
+        keys = set(publish_lesson.VISIBLE_TRANSCRIPT_LESSONS)
+        for chapter, lesson in self._visible_lessons():
+            config = publish_lesson.load_config(os.path.join(
+                os.path.dirname(CONFIG_DIR), chapter, lesson + ".json"))
+            key = "%s/%s/%s/%s" % (config["course"], config["term"],
+                                   config["chapter"], config["lesson"])
+            self.assertIn(key, keys, "%s خارج المجموعة الظاهرة" % key)
+        self.assertEqual(len(keys), 14)
 
 
 class ContextPacketTests(unittest.TestCase):
