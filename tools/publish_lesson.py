@@ -1739,13 +1739,15 @@ def build_hub_pages():
     lessons = _hub_lessons()
     pages = []
 
-    def render(path, title, h1, desc, intro, sections, crumb, script="", robots=""):
+    def render(path, title, h1, desc, intro, sections, crumb, script="", robots="",
+               playlist=""):
         html = template
         html = html.replace("{{HUB_TITLE}}", html_escape(title, quote=True))
         html = html.replace("{{HUB_DESCRIPTION}}", html_escape(desc, quote=True))
         html = html.replace("{{HUB_URL}}", "https://parmaga.com" + path)
         html = html.replace("{{HUB_H1}}", html_escape(h1))
         html = html.replace("{{HUB_INTRO}}", " ".join(html_escape(p) for p in intro))
+        html = html.replace("{{HUB_PLAYLIST}}", playlist)
         html = html.replace("{{HUB_SECTIONS}}", sections)
         html = html.replace("{{HUB_CRUMB}}", crumb)
         html = html.replace("{{HUB_ROBOTS}}", robots)
@@ -1849,20 +1851,31 @@ def build_hub_pages():
         path = TERM_PATH + chapter + "/"
         unit_sections = _unit_block(unit_h1, lessons.get(chapter, []), "lessons", heading=False)
         playlist = playlists.get(chapter)
+        playlist_block = ""
         if playlist:
-            # قائمة تشغيل الوحدة: رابط واحد خارجي، بنمط الرابط الثانوي نفسه
-            # (action-link) وبلا سكربت — لا شيء يُحمَّل من يوتيوب قبل الضغط.
-            unit_sections += (
-                '\n<p class="hub-playlist"><a class="action-link" '
+            # قائمة التشغيل في أعلى صفحة الوحدة، بالشكل نفسه الذي عليه فيديو
+            # الدرس (ملصق 16:9 وزر تشغيل)، ووجهتها يوتيوب في تبويب جديد.
+            # الملصق ملف لنا بزر تشغيل مخبوز فيه، فلا شيء يُطلب من يوتيوب قبل الضغط.
+            unit_label = unit_h1.split(": ", 1)[0]
+            playlist_block = (
+                '<section class="lesson-video" aria-labelledby="unit-playlist-title">\n'
+                '<h2 class="lesson-video-title" id="unit-playlist-title">قائمة تشغيل الوحدة</h2>\n'
+                '<a class="lesson-video-facade" '
                 'href="https://www.youtube.com/playlist?list=%s" '
-                'target="_blank" rel="noopener">'
-                'قائمة تشغيل الوحدة على يوتيوب</a></p>'
-                % html_escape(playlist, quote=True))
+                'target="_blank" rel="noopener">\n'
+                '<img class="lesson-video-poster" '
+                'src="/assets/images/videos/playlist-%s.webp" '
+                'width="1280" height="720" alt="قائمة تشغيل %s على يوتيوب" '
+                'decoding="async">\n'
+                '</a>\n'
+                '</section>'
+                % (html_escape(playlist, quote=True), chapter, html_escape(unit_label)))
         pages.append(render(path, unit_title, unit_h1, unit_desc, [unit_intro],
                             unit_sections,
                             _crumb([("الرئيسية", "/"), ("المنهج", COURSE_PATH),
                                     ("الترم الأول", TERM_PATH),
-                                    (unit_h1.split(": ", 1)[0], None)])))
+                                    (unit_h1.split(": ", 1)[0], None)]),
+                            playlist=playlist_block))
     return pages
 
 
