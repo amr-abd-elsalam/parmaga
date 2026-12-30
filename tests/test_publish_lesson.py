@@ -932,8 +932,10 @@ class StructuredDataTests(unittest.TestCase):
 
         الحارس كان يمنعها في أي موضع من الكتلة، وهو أوسع من سببه: القائمة
         كلها خصائص وُضعت لـCourseInfo ثم أعلنت Google إهمالها، ومنها hasPart.
-        وhasPart صالحة على LearningResource وتحمل اليوم أقسام الدرس. فالنطاق
-        الآن هو العقدة التي تُهمّ: Course. وما زاد على ذلك ممنوع كما كان.
+        وhasPart كانت صالحة على LearningResource وتحمل أقسام الدرس، ثم أُخرجت
+        منه بقرار (ADR-0032 ملحق 6) لأنها كانت تكرر عناوين teaches نفسها
+        WebPageElement باسم ورابط مرساة. فالنطاق هنا هو العقدة التي تُهمّ:
+        Course. وما زاد على ذلك ممنوع كما كان، ومنه hasPart في أي عقدة.
         """
         for url, blocks in publish_lesson.schema_blocks().items():
             with self.subTest(url=url):
@@ -1486,3 +1488,41 @@ class TermTwoNoindexTests(unittest.TestCase):
         self.assertNotIn(publish_lesson.TERM2_PATH, paths)
         self.assertIn(publish_lesson.TERM_PATH, paths)
         self.assertIn(publish_lesson.COURSE_PATH, paths)
+
+class LearningResourceShapeTests(unittest.TestCase):
+    """مورد الدرس بعد إخراج hasPart: لا يصف أقسامه مرتين، ولا يبقى رقيقًا.
+
+    ADR-0032 ملحق 6: hasPart كانت تُعيد عناوين الأقسام نفسها التي تحملها
+    teaches، مرة نصوصًا ومرة WebPageElement باسم ورابط مرساة. والمراسي في
+    الصفحة نفسها، فلا شيء يُفقد بإخراجها. هذا الاختبار يثبت أن الوصف باقٍ:
+    teaches والأقسام، والمدة، والكلمات المفتاحية، والإحالة إلى المقرر.
+    """
+
+    REQUIRED = ("name", "description", "url", "inLanguage", "accessMode",
+                "learningResourceType", "educationalLevel", "teaches", "isPartOf")
+
+    def _resources(self):
+        for url, blocks in publish_lesson.schema_blocks().items():
+            if "/lesson-" not in url:
+                continue
+            for node in _walk_nodes(blocks):
+                if node.get("@type") == "LearningResource":
+                    yield url, node
+
+    def test_no_lesson_resource_carries_has_part(self):
+        seen = 0
+        for url, node in self._resources():
+            with self.subTest(url=url):
+                self.assertNotIn("hasPart", node)
+                seen += 1
+        self.assertEqual(seen, 14)
+
+    def test_every_lesson_resource_keeps_its_description_of_contents(self):
+        for url, node in self._resources():
+            with self.subTest(url=url):
+                for field in self.REQUIRED:
+                    self.assertIn(field, node, "%s: missing %s" % (url, field))
+                self.assertTrue(node["teaches"], url)
+                self.assertTrue(node["teaches"] == list(dict.fromkeys(node["teaches"])),
+                                "%s: teaches repeats a title" % url)
+                self.assertRegex(node.get("timeRequired", ""), r"^PT\d+M")

@@ -119,12 +119,11 @@ def schema_fields(config):
     titles = section_titles(config)
     unique = list(dict.fromkeys(title for title, _anchor in titles))
     route = lesson_route(config)
+    # hasPart خرج: كان يعيد عناوين الأقسام نفسها مرتين، مرة نصوصًا في teaches
+    # ومرة WebPageElement باسم ورابط مرساة لكل قسم. والمراسي في الصفحة نفسها،
+    # وteaches يقول ما تحتويه، فلا شيء يُفقد بإخراجه.
     fields = {
         "teaches": unique,
-        "hasPart": [{"@type": "WebPageElement", "name": title,
-                     "url": SITE + route + "#" + next(
-                         anchor for candidate, anchor in titles if candidate == title)}
-                    for title in unique],
     }
     duration = iso_duration(audio_seconds(config))
     if duration:
@@ -155,8 +154,9 @@ def sync(write=False):
                     # الحقول التي أُخرجت من المولّد تُزال من الكتلة المنشورة،
                     # وإلا بقيت في الملف بعد أن تُرك التوليد.
                     node.pop("numberOfPages", None)
+                    node.pop("hasPart", None)
                     node.update(fields)
-        report.append((route, len(fields["hasPart"]), len(fields["teaches"]),
+        report.append((route, len(fields["teaches"]),
                        len(fields.get("keywords", [])), fields.get("timeRequired")))
     if write:
         with open(SCHEMA_BLOCKS_PATH, "w", encoding="utf-8") as handle:
@@ -173,9 +173,9 @@ def main(argv):
         for config in lesson_configs():
             print(config["lesson"], "|", " · ".join(glossary_terms(config)[:12]))
         return 0
-    for route, parts, teaches, terms, duration in sync(write=args.write):
-        print("%s hasPart=%d teaches=%d keywords=%d time=%s"
-              % (route, parts, teaches, terms, duration))
+    for route, teaches, terms, duration in sync(write=args.write):
+        print("%s teaches=%d keywords=%d time=%s"
+              % (route, teaches, terms, duration))
     return 0
 
 
