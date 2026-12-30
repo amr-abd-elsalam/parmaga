@@ -1413,5 +1413,22 @@ class HubPageTitleTests(unittest.TestCase):
         for path in self.TITLES:
             with self.subTest(path=path):
                 for desc in self._descriptions(self._page(path)):
+                    # الصيغتان: «لثانية ثانوي بكالوريا» في الترمين، و«لثانية
+                    # بكالوريا» وحدها في وصف الوحدة الثانية. كلتاهما صيغة صف
+                    # لا يكتبها البحث، فالثانية كانت أسهل ما يُنسى.
                     self.assertNotIn("لثانية ثانوي بكالوريا", desc)
+                    self.assertNotIn("لثانية بكالوريا", desc)
                     self.assertLessEqual(len(desc), publish_lesson.META_DESCRIPTION_MAX)
+
+    def test_the_unpublished_term_2_unit_titles_use_the_same_phrasing(self):
+        """لا صفحة تعرضها اليوم، فتثبيتها هنا هو ما يمنع أن تُنسى.
+
+        أول درس يُنشر في الترم الثاني يصنع صفحات وحداته بهذه العناوين، ولن
+        يكون أحد ينظر في هذا الملف يومها.
+        """
+        self.assertEqual(len(publish_lesson.TERM2_UNIT_COPY), 3)
+        for chapter, _unit_h1, unit_title, _d, _i, _c in publish_lesson.TERM2_UNIT_COPY:
+            with self.subTest(chapter=chapter):
+                self.assertTrue(unit_title.endswith("— البرمجة بكالوريا 2027"), unit_title)
+                self.assertNotIn("ثانية بكالوريا", unit_title)
+                self.assertLessEqual(len(unit_title), 70)
