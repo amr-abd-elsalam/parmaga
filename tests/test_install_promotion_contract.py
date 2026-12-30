@@ -57,7 +57,10 @@ ADR20_PATH = (
     ROOT / 'docs' / 'decisions' / 'ADR-0020-smart-install-banner-and-hero-cta.md'
 )
 
-HTML_PAGES = (INDEX_PATH, NOT_FOUND_PATH, LESSON_PATH)
+# الرئيسة و404 وحدها: صفحة الدرس خرجت من هذا العقد بملحق ADR-0020 الثاني،
+# وغياب الوسم عنها هو ما يحرسه الاختبار التالي.
+HTML_PAGES = (INDEX_PATH, NOT_FOUND_PATH)
+LESSON_TEMPLATE_PATH = ROOT / 'tools' / 'templates' / 'lesson-page.html.tmpl'
 
 PRINT_BLOCK_LINES = 103
 PRINT_BLOCK_SHA1 = "a5ac1bfa37c4fe371d01e041b26d48b43d9f5d2b"
@@ -160,7 +163,26 @@ def selector_lines(section):
 
 
 class TestPages(unittest.TestCase):
-    """الصفحات الثلاث: سطر سكربت واحد، وصفر markup، وصفر معالج سطري."""
+    """الرئيسة و404: سطر سكربت واحد، وصفر markup، وصفر معالج سطري.
+
+    وصفحة الدرس خارج ذلك منذ ملحق ADR-0020 الثاني: لا سكربت ترويج عليها أصلًا.
+    """
+
+    def test_lesson_pages_do_not_load_the_promotion_script(self):
+        """سكربت الترويج لا يُحمَّل على صفحة درس: لا في القالب ولا في الصفحات الأربع عشرة.
+
+        ملحق ADR-0020 الثاني: السكربت كان يُحمَّل صامتًا هناك، وقياسه 16ms من زمن
+        السكربت على 6× تباطؤ معالج و6.2 كيلوبايت مضغوطة، مقابل صفر وظيفة: التقاط
+        beforeinstallprompt لا يعيش بعد تنقل كامل.
+        """
+        template = read_text(LESSON_TEMPLATE_PATH)
+        self.assertNotIn('pwa-install', template)
+        pages = sorted(
+            (ROOT / 'courses').glob('**/lesson-*/index.html'))
+        self.assertEqual(len(pages), 14)
+        for path in pages:
+            with self.subTest(page=str(path.relative_to(ROOT))):
+                self.assertNotIn('pwa-install', read_text(path))
 
     def test_script_line_once_per_page_with_defer(self):
         """وسم واحد لكل صفحة، وبصمته تساوي بصمة الملف الآن (ملحق 1، يستبدل E2)."""
