@@ -771,7 +771,19 @@ SECTION_HEADING_LESSONS = {
 # و56.7%؛ فتح الكل يضاعف الطول ويقطع إيقاع القراءة العربية. درس واحد في كل
 # مرة، فإخراج درس من هذه المجموعة يعيده إلى حاله السابقة بلا أثر آخر.
 VISIBLE_TRANSCRIPT_LESSONS = {
+    "programming-ai-baccalaureate-2/term-1/chapter-01/lesson-01",
+    "programming-ai-baccalaureate-2/term-1/chapter-01/lesson-02",
+    "programming-ai-baccalaureate-2/term-1/chapter-01/lesson-03",
+    "programming-ai-baccalaureate-2/term-1/chapter-01/lesson-04",
+    "programming-ai-baccalaureate-2/term-1/chapter-02/lesson-01",
+    "programming-ai-baccalaureate-2/term-1/chapter-02/lesson-02",
+    "programming-ai-baccalaureate-2/term-1/chapter-02/lesson-03",
+    "programming-ai-baccalaureate-2/term-1/chapter-03/lesson-01",
+    "programming-ai-baccalaureate-2/term-1/chapter-03/lesson-02",
+    "programming-ai-baccalaureate-2/term-1/chapter-03/lesson-03",
     "programming-ai-baccalaureate-2/term-1/chapter-04/lesson-01",
+    "programming-ai-baccalaureate-2/term-1/chapter-04/lesson-02",
+    "programming-ai-baccalaureate-2/term-1/chapter-04/lesson-03",
     "programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04",
 }
 
@@ -831,14 +843,17 @@ def render_page_block(page, transcript, total, is_first, config):
         for index, item in enumerate(transcript):
             if item["lang"] == "ar":
                 lines.append(_transcript_line(item, tag_for(index)))
-        lines.append('<details class="lesson-transcript">')
-        lines.append("<summary>النص الإنجليزي</summary>")
-        lines.append('<div class="transcript-body">')
-        for index, item in enumerate(transcript):
-            if item["lang"] != "ar":
-                lines.append(_transcript_line(item, tag_for(index)))
-        lines.append("</div>")
-        lines.append("</details>")
+        # لا يُخرج طيّ إنجليزي فارغ: شريحة عربية بلا مقابل إنجليزي تبقى
+        # بعربيها وحده، فلا يظهر صندوق «النص الإنجليزي» بلا نص تحته.
+        if any(item["lang"] != "ar" for item in transcript):
+            lines.append('<details class="lesson-transcript">')
+            lines.append("<summary>النص الإنجليزي</summary>")
+            lines.append('<div class="transcript-body">')
+            for index, item in enumerate(transcript):
+                if item["lang"] != "ar":
+                    lines.append(_transcript_line(item, tag_for(index)))
+            lines.append("</div>")
+            lines.append("</details>")
     else:
         for index, item in enumerate(transcript):
             lines.append(_transcript_line(item, tag_for(index)))
