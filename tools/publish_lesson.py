@@ -1655,7 +1655,8 @@ def _unit_lesson_rows(entries):
             '</span></a></li>'
             % (html_escape(entry["href"], quote=True), html_escape(entry["href"], quote=True),
                arabic_ordinal(index), html_escape(entry["title"])))
-    return '<ol class="lesson-picker-list" role="list">%s</ol>' % "".join(rows)
+    return ('<ol class="lesson-picker-list lesson-picker-list--nested" role="list">%s</ol>'
+            % "".join(rows))
 
 
 def build_hub_pages():
