@@ -2592,11 +2592,6 @@ body:not(.page-lesson) .site-footer {
   list-style: none;
 }
 
-/* دروس الوحدة مُزاحة عن صفّها في صفحة المنهج وحدها: الصف يتبع وحدته ولا
-   يبدو مكوّنًا آخر. الإزاحة على الصنف المضاف للقائمة الداخلية هناك، فلا
-   تتحرك قوائم الدروس في صفحة الدرس ولا في صفحة الترم. */
-.lesson-picker-list--nested { padding-inline-start: 20px; }
-
 .lesson-picker-link {
   display: grid;
   gap: 2px;

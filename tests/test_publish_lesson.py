@@ -1155,14 +1155,17 @@ class CacheBusterTests(unittest.TestCase):
 
 COURSE_LESSON_RE = re.compile(
     r"^/courses/programming-ai-baccalaureate-2/term-1/chapter-\d\d/lesson-\d\d/$")
+COURSE_UNIT_RE = re.compile(
+    r"^/courses/programming-ai-baccalaureate-2/term-1/chapter-\d\d/$")
 COURSE_PAGE_REL = os.path.join("courses", "programming-ai-baccalaureate-2", "index.html")
 
 
 class _CoursePageParser(html.parser.HTMLParser):
-    """يقرأ صفحة المنهج كما تُعرض: كل وحدة ثم صفوف دروسها تحتها، بالترتيب.
+    """يقرأ صفحة المنهج كما تُعرض: عنوان وحدة ثم صفوف دروسه تحته.
 
-    صف الوحدة في الصفحة رابط أيضًا، فالميّز بينهما هو مسار الhref لا الصنف:
-    مسار درس يطابق COURSE_LESSON_RE، ومسار وحدة لا يطابقه فيُطرح.
+    الوحدة عنوان h3.home-unit-title كما في الرئيسة، لا صفًّا كصفوف الدروس،
+    فالميّز هنا الوسم والصنف لا مسار الرابط وحده. الوحدة غير المنشورة عنوان
+    بلا رابط، فتُقرأ بـhref = None.
     """
 
     def __init__(self):
@@ -1170,8 +1173,10 @@ class _CoursePageParser(html.parser.HTMLParser):
         self.units = []
         self.loose = []
         self._in_main = 0
+        self._heading = None
         self._row = None
         self._field = None
+        self._text = None
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -1180,43 +1185,67 @@ class _CoursePageParser(html.parser.HTMLParser):
             return
         if not self._in_main:
             return
-        if tag == "li" and a.get("data-unit-id"):
-            self.units.append((a["data-unit-id"], []))
-        elif tag == "a" and a.get("class") == "lesson-picker-link" and a.get("href"):
+        classes = (a.get("class") or "").split()
+        if tag == "h3" and "home-unit-title" in classes:
+            self.units.append({"href": None, "lessons": [], "label": "", "name": ""})
+            self._heading = len(self.units) - 1
+        elif tag == "a" and self._heading is not None and a.get("href"):
+            if self.units[self._heading]["href"] is None:
+                self.units[self._heading]["href"] = a["href"]
+        elif tag == "a" and "lesson-picker-link" in classes and a.get("href"):
             self._row = {"href": a["href"], "code": "", "title": ""}
+        elif tag == "span" and self._heading is not None and "home-unit-label" in classes:
+            self._text = "label"
         elif tag == "span" and self._row is not None:
-            cls = a.get("class") or ""
-            if cls == "lesson-picker-code":
+            if "lesson-picker-code" in classes:
                 self._field = "code"
-            elif cls == "lesson-picker-title":
+            elif "lesson-picker-title" in classes:
                 self._field = "title"
 
     def handle_endtag(self, tag):
         if tag == "main":
             self._in_main = max(0, self._in_main - 1)
+        elif tag == "h3":
+            self._heading, self._text = None, None
         elif tag == "span":
+            if self._text == "label":
+                self._text = "name"
             self._field = None
-        elif tag == "a" and self._row is not None:
-            row, self._row, self._field = self._row, None, None
-            if not COURSE_LESSON_RE.match(row["href"]):
-                return
-            if self.units:
-                self.units[-1][1].append(row)
-            else:
-                self.loose.append(row)
+        elif tag == "a":
+            if self._row is not None:
+                row, self._row, self._field = self._row, None, None
+                if not COURSE_LESSON_RE.match(row["href"]):
+                    return
+                if self.units:
+                    self.units[-1]["lessons"].append(row)
+                else:
+                    self.loose.append(row)
+            elif self._text == "name":
+                self._text = None
 
     def handle_data(self, data):
-        if self._field and self._row is not None:
+        if self._text == "label" and self._heading is not None:
+            self.units[self._heading]["label"] += data
+        elif self._text == "name" and self._heading is not None:
+            self.units[self._heading]["name"] += data
+        elif self._field and self._row is not None:
             self._row[self._field] += data
 
 
 class CoursePageLessonListTests(unittest.TestCase):
-    """صفحة المنهج تربط الدروس الأربعة عشر أنفسها، لا الوحدات وحدها.
+    """صفحة المنهج: وحدات كعنوانات الرئيسة، ودروس كل وحدة تحتها روابط.
 
     الصفحة كانت 132 كلمة وأربعة روابط وحدات ولا رابط درس واحد، وكل درس منشور
-    له صفحته. هذه الحراسة تثبت ثلاثة أشياء: الصفحة تربط الأربعة عشر، وكل وحدة
-    تربط دروسها هي وحدها بترتيبها المنشور، والعنوان هو عنوان إعداد الدرس نفسه.
+    له صفحته. ثم كانت الوحدة صفًّا يلبس ثوب الدرس. هذه الحراسة تثبت الشكل
+    الذي أقره المالك: عنوان h3 بالصنف نفسه الذي تستخدمه الرئيسة، تحته دروس
+    وحدته هي بترتيبها المنشور وبعنوان إعدادها.
     """
+
+    # السلسلتان المعتمدتان: تغيّرهما بغير قرار يفشل هنا.
+    TITLE = "منهج البرمجة والذكاء الاصطناعي للصف الثاني الثانوي بكالوريا 2027"
+    DESCRIPTION = ("منهج البرمجة والذكاء الاصطناعي للصف الثاني الثانوي بكالوريا 2027 "
+                   "مجانًا: سبع وحدات على ترمين، والترم الأول منشور كاملًا في أربع "
+                   "وحدات وأربعة عشر درسًا.")
 
     @property
     def page_path(self):
@@ -1247,32 +1276,46 @@ class CoursePageLessonListTests(unittest.TestCase):
 
     def test_the_course_page_links_every_published_lesson(self):
         parser = self._parse()
-        linked = [row["href"] for _unit, rows in parser.units for row in rows]
+        linked = [row["href"] for unit in parser.units for row in unit["lessons"]]
         expected = [href for rows in self._published().values() for href, _t in rows]
         self.assertEqual(len(expected), 14)
-        self.assertEqual(parser.loose, [], "lesson row outside a unit block")
+        self.assertEqual(parser.loose, [], "lesson row outside a unit")
         self.assertEqual(sorted(linked), sorted(expected))
         self.assertEqual(len(set(linked)), len(linked), "a lesson is linked twice")
 
-    def test_each_unit_block_lists_its_own_lessons_in_published_order(self):
+    def test_each_unit_is_a_heading_with_its_own_lessons_in_published_order(self):
         published = self._published()
         parser = self._parse()
-        units = [unit for unit, _rows in parser.units]
-        self.assertEqual(
-            units,
-            ["/courses/programming-ai-baccalaureate-2/term-1/chapter-0%d/" % i
-             for i in (1, 2, 3, 4)])
-        for unit_href, rows in parser.units:
-            chapter = unit_href.rstrip("/").rsplit("/", 1)[-1]
+        units = parser.units
+        self.assertEqual(len(units), 7, "four published units and three unpublished")
+        for index, (chapter, unit_h1, _t, _d, _i, _c) in enumerate(publish_lesson.UNIT_COPY):
+            label, name = unit_h1.split(": ", 1)
+            unit = units[index]
             with self.subTest(unit=chapter):
-                self.assertEqual([row["href"] for row in rows],
+                self.assertEqual(unit["href"],
+                                 "/courses/programming-ai-baccalaureate-2/term-1/%s/" % chapter)
+                self.assertEqual(unit["label"], label + ":")
+                # المسافة بين الشارة والاسم جزء من النص المقروء، لا من الاسم.
+                self.assertEqual(unit["name"].strip(), name)
+                self.assertEqual([row["href"] for row in unit["lessons"]],
                                  [href for href, _t in published[chapter]])
-                self.assertEqual([row["title"] for row in rows],
+                self.assertEqual([row["title"] for row in unit["lessons"]],
                                  [title for _h, title in published[chapter]])
+
+    def test_the_unpublished_units_are_headings_with_no_link_and_no_lesson(self):
+        """الترم الثاني بلا صفحة دروس، فلا رابط ولا صف: لا شيء يوهم بنقرة إلى 404."""
+        units = self._parse().units
+        self.assertEqual(len(units), 7)
+        for unit in units[4:]:
+            with self.subTest(unit=unit["label"]):
+                self.assertIsNone(unit["href"])
+                self.assertEqual(unit["lessons"], [])
+                self.assertTrue(unit["label"].strip())
+                self.assertTrue(unit["name"].strip())
 
     def test_lesson_rows_carry_the_title_and_no_description(self):
         parser = self._parse()
-        rows = [row for _unit, unit_rows in parser.units for row in unit_rows]
+        rows = [row for unit in parser.units for row in unit["lessons"]]
         self.assertTrue(rows)
         for row in rows:
             self.assertTrue(row["title"].strip(), row["href"])
@@ -1282,11 +1325,20 @@ class CoursePageLessonListTests(unittest.TestCase):
         section = text.split('id="term-1"', 1)[1].split("</section>", 1)[0]
         self.assertNotIn("<img", section)
 
-    def test_the_term_2_block_invents_no_lesson_link(self):
-        """الترم الثاني بلا صفحة دروس، فلا رابط درس فيه: لا شيء يوهم بنقرة إلى 404."""
-        parser = self._parse()
-        linked = [row["href"] for _unit, rows in parser.units for row in rows]
-        self.assertEqual([href for href in linked if not COURSE_LESSON_RE.match(href)], [])
+    def test_the_course_page_title_and_description_are_the_agreed_strings(self):
+        text = self._page()
+        titles = re.findall(r"<title>([^<]*)</title>", text)
+        self.assertEqual(titles, [self.TITLE])
+        self.assertNotIn("| برمجة", titles[0])
+        self.assertIn('property="og:title" content="%s"' % self.TITLE, text)
+        descriptions = re.findall(r'<meta name="description" content="([^"]*)"', text)
+        self.assertEqual(descriptions, [self.DESCRIPTION])
+        self.assertIn('property="og:description" content="%s"' % self.DESCRIPTION, text)
+        # «مجانًا» خرج من العنوان، فيجب أن يبقى في الوصف، ومعه «بكالوريا».
+        self.assertIn("بكالوريا", descriptions[0])
+        self.assertIn("مجانًا", descriptions[0])
+        self.assertLessEqual(len(descriptions[0]), publish_lesson.META_DESCRIPTION_MAX)
+        self.assertLessEqual(len(titles[0]), 70)
 
     def test_the_committed_course_page_is_what_the_builder_writes(self):
         built = dict(publish_lesson.build_hub_pages())

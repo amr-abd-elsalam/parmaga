@@ -1464,8 +1464,8 @@ TERM_PATH = COURSE_PATH + "term-1/"
 HUB_COPY = {
     COURSE_PATH: {
         "h1": "البرمجة والذكاء الاصطناعي — الصف الثاني الثانوي، البكالوريا",
-        "title": "البرمجة والذكاء الاصطناعي ثانية بكالوريا 2027 مجانًا | برمجة",
-        "desc": "منهج البرمجة والذكاء الاصطناعي للصف الثاني الثانوي: سبع وحدات على ترمين. الترم الأول منشور كاملًا في أربع وحدات وأربعة عشر درسًا.",
+        "title": "منهج البرمجة والذكاء الاصطناعي للصف الثاني الثانوي بكالوريا 2027",
+        "desc": "منهج البرمجة والذكاء الاصطناعي للصف الثاني الثانوي بكالوريا 2027 مجانًا: سبع وحدات على ترمين، والترم الأول منشور كاملًا في أربع وحدات وأربعة عشر درسًا.",
         "intro": [
             "منهج البرمجة والذكاء الاصطناعي للصف الثاني الثانوي في نظام البكالوريا المصرية، سبع وحدات موزعة على ترمين: الترم الأول أربع وحدات، والترم الثاني ثلاث لم تُنشر بعد.",
             "كل درس منشور يُعرض صفحة بصفحة، ولكل صفحة نصها الكامل بالعربية والإنجليزية، فتقدر تقرا الدرس كاملًا من غير ما تفتح صورة. والمنهج كله مجانًا، بدون حساب ولا تسجيل.",
@@ -1655,8 +1655,7 @@ def _unit_lesson_rows(entries):
             '</span></a></li>'
             % (html_escape(entry["href"], quote=True), html_escape(entry["href"], quote=True),
                arabic_ordinal(index), html_escape(entry["title"])))
-    return ('<ol class="lesson-picker-list lesson-picker-list--nested" role="list">%s</ol>'
-            % "".join(rows))
+    return '<ol class="lesson-picker-list" role="list">%s</ol>' % "".join(rows)
 
 
 def build_hub_pages():
@@ -1685,19 +1684,19 @@ def build_hub_pages():
 
     # المنهج: الترم، ثم الوحدات الأربع في شريط صفحة الدرس نفسه
     course = HUB_COPY[COURSE_PATH]
+    # الوحدة عنوان كما في الرئيسة، لا صفًّا كصفوف الدروس: الصنف نفسه والبنية
+    # نفسها (h + home-unit-title + home-unit-label ثم اسم الوحدة)، ودروسها
+    # تحته. الصفّ كان يلبس ثوب الدرس فلا يفرّقه إلا الإزاحة، والعنوان يفرّقه
+    # بالمستوى والوزن والوسم.
     items = []
-    for i, (chapter, unit_h1, _t, _d, _i, _context) in enumerate(UNIT_COPY, 1):
-        count = len(lessons.get(chapter, []))
+    for chapter, unit_h1, _t, _d, _i, _context in UNIT_COPY:
+        label, name = unit_h1.split(": ", 1)
         items.append(
-            '<li class="lesson-picker-item" data-unit-id="%s%s/">'
-            '<a class="lesson-picker-link" href="%s%s/">'
-            '<span class="lesson-picker-head">'
-            '<span class="lesson-picker-code">%s &#183; %d دروس</span>'
-            '<span class="lesson-picker-title">%s</span>'
-            '</span></a>%s</li>'
-            % (TERM_PATH, chapter, TERM_PATH, chapter,
-               html_escape(unit_h1.split(": ", 1)[0]), count,
-               html_escape(unit_h1.split(": ", 1)[-1]),
+            '<h3 class="home-unit-title">'
+            '<a href="%s%s/">'
+            '<span class="home-unit-label">%s:</span> %s'
+            '</a></h3>\n%s'
+            % (TERM_PATH, chapter, html_escape(label), html_escape(name),
                _unit_lesson_rows(lessons.get(chapter, []))))
     # Variant B: the picker's own rows as content on the page, no bar, no dialog.
     sections = ('<section class="page-section hub-index" aria-labelledby="term-1">\n'
@@ -1712,21 +1711,17 @@ def build_hub_pages():
     # الحدّ والحشو والمقاس ذاتهما، ويُضاف cursor: default وحده في الورقة.
     term2_items = []
     for chapter, unit_h1, _t, _d, _i, _c in TERM2_UNIT_COPY:
-        count = len(TERM2_LESSONS[chapter])
+        label, name = unit_h1.split(": ", 1)
         term2_items.append(
-            '<li class="lesson-picker-item">'
-            '<span class="lesson-picker-link lesson-picker-link--static">'
-            '<span class="lesson-picker-head">'
-            '<span class="lesson-picker-code">%s &#183; %d دروس</span>'
-            '<span class="lesson-picker-title">%s</span>'
-            '</span></span></li>'
-            % (html_escape(unit_h1.split(": ", 1)[0]), count,
-               html_escape(unit_h1.split(": ", 1)[-1])))
+            '<h3 class="home-unit-title">'
+            '<span class="home-unit-label">%s:</span> %s'
+            '</h3>'
+            % (html_escape(label), html_escape(name)))
     sections += ('\n<section class="page-section hub-index" aria-labelledby="term-2">\n'
                  '<h2 id="term-2" class="home-unit-title">'
                  '<span class="home-unit-label">الترم الثاني:</span> ثلاث وحدات، تسعة دروس.</h2>\n'
-                 '<div class="hub-measure">\n<ol class="lesson-picker-list" role="list">\n'
-                 + "\n".join(term2_items) + '\n</ol>\n</div>\n</section>')
+                 '<div class="hub-measure">\n'
+                 + "\n".join(term2_items) + '\n</div>\n</section>')
     pages.append(render(COURSE_PATH, course["title"], course["h1"], course["desc"],
                         course["intro"], sections,
                         _crumb([("الرئيسية", "/"), ("المنهج", None)])))
