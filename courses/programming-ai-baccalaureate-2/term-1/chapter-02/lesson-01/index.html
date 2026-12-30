@@ -26,7 +26,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <link rel="preload" as="image" href="/assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-01/page-001.svg?v=3732f788" fetchpriority="high">
-<link rel="stylesheet" href="/assets/css/parmaga.css?v=576b9929">
+<link rel="stylesheet" href="/assets/css/parmaga.css?v=fc66bbc8">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -230,6 +230,20 @@
    "worksFor": {
     "@id": "https://parmaga.com/#org"
    }
+  },
+  {
+   "@type": "VideoObject",
+   "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-01/#video",
+   "name": "الدرس 2-1 | تقنيات التشفير والمصادقة | الأمن السيبراني | البرمجة والذكاء الاصطناعي | بكالوريا 2027",
+   "description": "شرح تقنيات التشفير والمصادقة لتانية ثانوي بكالوريا: كيف يعمل التشفير وTLS وHTTPS، والمصادقة الثنائية، وكيف يحميان الاتصال والخدمات.",
+   "thumbnailUrl": "https://parmaga.com/assets/images/videos/vGBNDdE5CYE.webp",
+   "uploadDate": "2026-12-06T08:02:03+00:00",
+   "contentUrl": "https://www.youtube.com/watch?v=vGBNDdE5CYE",
+   "embedUrl": "https://www.youtube-nocookie.com/embed/vGBNDdE5CYE",
+   "inLanguage": "ar",
+   "isPartOf": {
+    "@id": "https://parmaga.com/courses/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-01/#resource"
+   }
   }
  ]
 }
@@ -238,7 +252,7 @@
 <script src="/assets/js/lesson-board.js?v=c7ccad25" defer></script>
 <script src="/assets/js/scroll-top.js?v=d1235c8e" defer></script>
 <script src="/assets/js/lesson-nav.js?v=ea1c5c43" defer></script>
-<script src="/assets/js/sw-register.js?v=68883538" data-sw-build="aa7ad27f" defer></script>
+<script src="/assets/js/sw-register.js?v=68883538" data-sw-build="1af31797" defer></script>
 </head>
 <body class="page-lesson" data-lesson-id="/courses/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-01/">
 <main>
@@ -292,6 +306,15 @@
 </ol>
 </nav>
 </header>
+
+<section class="lesson-video" data-lesson-video aria-labelledby="lesson-video-title">
+<h2 class="lesson-video-title" id="lesson-video-title">فيديو الدرس</h2>
+<button type="button" class="lesson-video-facade" data-video-play data-video-id="vGBNDdE5CYE" data-video-title="الدرس 2-1 | تقنيات التشفير والمصادقة | الأمن السيبراني | البرمجة والذكاء الاصطناعي | بكالوريا 2027">
+<img class="lesson-video-poster" data-src="/assets/images/videos/vGBNDdE5CYE.webp" width="1280" height="720" alt="" decoding="async">
+<span class="lesson-video-cta"><span class="lesson-video-icon" aria-hidden="true">▶</span><span class="lesson-video-label">تشغيل الفيديو</span></span>
+</button>
+<p class="lesson-video-note">لا يُطلَب شيء من يوتيوب قبل الضغط على التشغيل.</p>
+</section>
 
 <div class="lesson-viewer-controls" data-viewer-controls data-audio-base="/assets/lessons/programming-ai-baccalaureate-2/term-1/chapter-02/lesson-01/audio/" data-audio-version="601e80a0" hidden>
 <p class="viewer-status viewer-sr" data-viewer-status role="status" aria-live="polite">جارٍ التحضير…</p>
@@ -1586,6 +1609,40 @@
   <p>2027 © <span class="footer-name">م. عمرو عبدالسلام</span> · جميع الحقوق محفوظة</p>
   <a href="/terms/">حقوق النشر وشروط الاستخدام</a>
 </footer>
+
+<script>
+/* واجهة الفيديو: لا شيء من يوتيوب قبل الضغط على التشغيل. السكربت مضمَّن لا
+   خارجيًا لسبب واحد: ألا يزيد عدد الطلبات قبل load على صفحة الدرس. */
+(function () {
+  function loadPoster() {
+    var poster = document.querySelector('.lesson-video-poster[data-src]');
+    if (!poster) { return; }
+    poster.src = poster.getAttribute('data-src');
+    poster.removeAttribute('data-src');
+  }
+  if (document.readyState === 'complete') {
+    loadPoster();
+  } else {
+    window.addEventListener('load', function () {
+      if ('requestIdleCallback' in window) { requestIdleCallback(loadPoster); }
+      else { setTimeout(loadPoster, 0); }
+    });
+  }
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-video-play]');
+    if (!button) { return; }
+    var frame = document.createElement('iframe');
+    frame.className = 'lesson-video-frame';
+    frame.src = 'https://www.youtube-nocookie.com/embed/'
+      + encodeURIComponent(button.getAttribute('data-video-id')) + '?autoplay=1&rel=0';
+    frame.title = button.getAttribute('data-video-title') || 'فيديو الدرس';
+    frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    frame.allowFullscreen = true;
+    frame.setAttribute('loading', 'eager');
+    button.replaceWith(frame);
+  });
+})();
+</script>
 
 </body>
 </html>

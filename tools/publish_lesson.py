@@ -1221,6 +1221,62 @@ def build_lesson_strip(path, root):
     return "\n".join(parts)
 
 
+VIDEOS_PATH = os.path.join(TOOLS_DIR, "lesson_videos.json")
+
+
+def lesson_videos():
+    """بيانات الفيديو من ملف واحد: معرّف كل درس، وعنوانه، وتاريخ نشره، وملصقه.
+
+    لا شيء هنا مخترع: العنوان من oEmbed، وتاريخ النشر من تغذية قائمة يوتيوب
+    نفسها، والملصق نسخة محلية من صورة الفيديو بمقاس 1280×720. وما ليس في
+    الملف لا يُكتب في الصفحة.
+    """
+    if not os.path.isfile(VIDEOS_PATH):
+        return {"lessons": {}, "units": {}}
+    with open(VIDEOS_PATH, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def lesson_video_entry(config):
+    return lesson_videos().get("lessons", {}).get(
+        "%s/%s" % (config["chapter"], config["lesson"]))
+
+
+def lesson_video_html(config):
+    """واجهة الفيديو: ملصق محلي وزر تشغيل، ولا iframe ولا سكربت يوتيوب قبل الضغط.
+
+    الصورة تُحمَّل بكسلها المحلي وحده، والضغطة وحدها هي التي تُنشئ الإطار
+    (السكربت المضمَّن في القالب). فالصفحة لا تطلب من يوتيوب شيئًا في التحميل
+    الأول، ولا يعرف الزائر أن الفيديو مستضاف هناك قبل أن يطلبه بنفسه.
+    """
+    entry = lesson_video_entry(config)
+    if not entry:
+        return ""
+    video_id = entry["videoId"]
+    title = entry.get("title") or ("فيديو الدرس " + config["displayNumber"])
+    poster = "/" + entry["poster"].lstrip("/")
+    parts = [
+        '<section class="lesson-video" data-lesson-video '
+        'aria-labelledby="lesson-video-title">',
+        '<h2 class="lesson-video-title" id="lesson-video-title">فيديو الدرس</h2>',
+        '<button type="button" class="lesson-video-facade" data-video-play '
+        'data-video-id="%s" data-video-title="%s">'
+        % (html_escape(video_id, quote=True), html_escape(title, quote=True)),
+        '<img class="lesson-video-poster" data-src="%s" width="%d" height="%d" alt="" '
+        'decoding="async">'
+        % (html_escape(poster, quote=True), entry.get("posterWidth", 1280),
+           entry.get("posterHeight", 720)),
+        '<span class="lesson-video-cta">'
+        '<span class="lesson-video-icon" aria-hidden="true">▶</span>'
+        '<span class="lesson-video-label">تشغيل الفيديو</span>'
+        '</span>',
+        '</button>',
+        '<p class="lesson-video-note">لا يُطلَب شيء من يوتيوب قبل الضغط على التشغيل.</p>',
+        '</section>',
+    ]
+    return "\n".join(parts)
+
+
 def build_html(config, manifest):
     tmpl = read_text(os.path.join(TOOLS_DIR, "templates", "lesson-page.html.tmpl"))
     tmpl = tmpl.replace("\r\n", "\n")
@@ -1264,6 +1320,7 @@ def build_html(config, manifest):
     # المسار مرئيٌّ تحت وصف الدرس، بمقياس الصفحة نفسه ولون النص الثانوي،
     # فيُقرأ مسارًا لا عنوانًا. والعنصر الأخير نصٌّ لا رابط.
     tmpl = tmpl.replace("{{LESSON_TRAIL}}", lesson_trail_html_for(path))
+    tmpl = tmpl.replace("{{LESSON_VIDEO}}", lesson_video_html(config))
     permanent_url = "https://parmaga.com/courses/%s/%s/%s/%s/" % (
         config["course"], config["term"], config["chapter"], config["lesson"])
     blocks = []
@@ -1788,10 +1845,22 @@ def build_hub_pages():
                         _crumb([("الرئيسية", "/"), ("المنهج", COURSE_PATH), ("الترم الثاني", None)])))
 
     # الوحدة: بطاقات دروسها وحدها
+    playlists = lesson_videos().get("units", {})
     for chapter, unit_h1, unit_title, unit_desc, unit_intro, _context in UNIT_COPY:
         path = TERM_PATH + chapter + "/"
+        unit_sections = _unit_block(unit_h1, lessons.get(chapter, []), "lessons", heading=False)
+        playlist = playlists.get(chapter)
+        if playlist:
+            # قائمة تشغيل الوحدة: رابط واحد خارجي، بنمط الرابط الثانوي نفسه
+            # (action-link) وبلا سكربت — لا شيء يُحمَّل من يوتيوب قبل الضغط.
+            unit_sections += (
+                '\n<p class="hub-playlist"><a class="action-link" '
+                'href="https://www.youtube.com/playlist?list=%s" '
+                'target="_blank" rel="noopener">'
+                'قائمة تشغيل الوحدة على يوتيوب</a></p>'
+                % html_escape(playlist, quote=True))
         pages.append(render(path, unit_title, unit_h1, unit_desc, [unit_intro],
-                            _unit_block(unit_h1, lessons.get(chapter, []), "lessons", heading=False),
+                            unit_sections,
                             _crumb([("الرئيسية", "/"), ("المنهج", COURSE_PATH),
                                     ("الترم الأول", TERM_PATH),
                                     (unit_h1.split(": ", 1)[0], None)])))

@@ -62,8 +62,8 @@ ADR20_PATH = (
 HTML_PAGES = (INDEX_PATH, NOT_FOUND_PATH)
 LESSON_TEMPLATE_PATH = ROOT / 'tools' / 'templates' / 'lesson-page.html.tmpl'
 
-PRINT_BLOCK_LINES = 104
-PRINT_BLOCK_SHA1 = "f08444400cab9c9b311bc1c4ad9089c339a871c9"
+PRINT_BLOCK_LINES = 105
+PRINT_BLOCK_SHA1 = "65ad989d72d67b49cb256a5dc67cd5ea084cf380"
 # مرساة بايتات العارض. تغيّرت مع نقل الشريط السفلي من النموذج (PR مستقل):
 
 # كانت 880510aca9a1cb12c7d468a5cf23462627e7ea822d796e79d851ba819e026278، وصارت 5f3a88fe6b567e6fbcc8c9422bee2a7da8eb198ae7ad4ef968b62b4f6abd5230. البصمة موجودة لتُحدَّث بوعي لا لتمنع التغيير.
