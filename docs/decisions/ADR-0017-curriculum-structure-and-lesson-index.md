@@ -125,3 +125,35 @@
 لا يُغيَّر في هذا السجل ما اتُّخذ فيه من قرار يوم كتابته. الأسطر التي تكتب اسم الوحدة الثالثة واسم الدرسين 3-1 و3-2 تبقى كما كُتبت، لأن السجل يحفظ ما قُرِّر حينها. ويُضاف إليها هذا التصحيح وحده: الكلمة التي كُتبت «الوب» ليست كلمة عربية، والصواب «الويب»، وقد صُحّحت في سلسلة النشر كلها — `displayTitleAr` في config الدرسين وملفيهما في `docs/content/manifests`، وجملتا الوصف في الموضعين نفسهما، وملفا السياق، وخمسة مواضع في صفحة كل درس: `title` و`meta description` و`og:title` و`og:description` و`h1` — في الالتزام `10f2d4f64e2cdac81ba15ebacb033005fb7e14e6` على الفرع `fix/chapter-03-web-word`، وسطر التعديل هذا في الالتزام الذي يليه على الفرع نفسه.
 
 ولم يتغير أي أصل SVG في هذا التصحيح: رسم page-001 في الدرسين كان يكتب «الويب» صحيحًا، فبقيت بصمات الأصول والـManifest كما هي، وبقيت العهدة بلا مساس. ويبقى السطر الذي يسمّي الوحدة الرابعة «تصميم الوب والوسائط» على حاله، لأنه خارج نطاق هذا التصحيح.
+
+## سجل تعليقات ورقة الأنماط — 2026-12-30
+
+نُقلت تعليقات `assets/css/parmaga.css` التي تخصّ هذا القرار إلى هذا السجل حرفيًّا قبل حذفها من الورقة، ومعها موضعها الأصلي: رقم السطر في الورقة وقت النقل، ومحدِّد القاعدة الذي يليها. والورقة بعد النقل 97,788 بايت على القرص (من 139,720)، و16,472 مضغوطة (من 31,886). وما بقي فيها من تعليقات هو تحذيرات موضعية قصيرة تعمل في مكانها وحده، وموضعها الورقة نفسها.
+
+**L228 — `.page-terms main`**
+
+```css
+/* Home page — index.html */
+```
+
+**L358 — `@media screen`**
+
+```css
+/* Homepage contact buttons: depth without layout borders. */
+```
+
+**L488 — `.page-hub main > .page-section:first-of-type > .home-unit-title:first-`**
+
+```css
+/* The homepage's unit heading carries a top margin to separate units from each other.
+   At the top of a hub page there is nothing to separate it from, and the band reads as
+   a broken element. */
+```
+
+**L495 — `.hub-index-item`**
+
+```css
+/* The course index: four of the same thing, so they sit close enough to read as a list.
+   The unit heading keeps its size and weight and gives up its underline; the size is the
+   affordance, and hover and focus bring the underline back. */
+```

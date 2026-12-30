@@ -60,3 +60,53 @@ Repo → المذكرة
 - لا توجد قاعدة بيانات أو حالة محفوظة مرتبطة بالتغيير.
 - يمكن التراجع عن Patch A بتراجع Git واحد يعيد كتل CSS المضمّنة ويحذف الملفين الجديدين.
 - تبقى هوية المذكرة معرفة فقط وغير مطبقة حتى اعتماد Patch B وتنفيذه.
+
+## سجل تعليقات ورقة الأنماط — 2026-12-30
+
+نُقلت تعليقات `assets/css/parmaga.css` التي تخصّ هذا القرار إلى هذا السجل حرفيًّا قبل حذفها من الورقة، ومعها موضعها الأصلي: رقم السطر في الورقة وقت النقل، ومحدِّد القاعدة الذي يليها. والورقة بعد النقل 97,788 بايت على القرص (من 139,720)، و16,472 مضغوطة (من 31,886). وما بقي فيها من تعليقات هو تحذيرات موضعية قصيرة تعمل في مكانها وحده، وموضعها الورقة نفسها.
+
+**L6 — `*::after`**
+
+```css
+/* Neutral shadow token — not tied to any theme.
+     Kept deliberately soft: shadows only separate one surface from the one
+     below it. The raw value stays inside :root. */
+```
+
+**L11 — `*::after`**
+
+```css
+/* Parmaga Memo Palette — the applied theme as of Patch B.
+     This palette is the single source of truth for colour. */
+```
+
+**L23 — `*::after`**
+
+```css
+/* لون التمييز النصّي: كان قيمة خامًا في عنوان المقدمة وحده، فصار رمزًا
+     يستعمله العنوان واسم المعلّم معًا، فلا ينفصلان عند أول تعديل. */
+```
+
+**L36 — `*::after`**
+
+```css
+/* Spacing scale — extracted from the current styles. */
+```
+
+**L56 — `*::after`**
+
+```css
+/* Typography. */
+```
+
+**L70 — `*::after`**
+
+```css
+/* Borders, focus, sizing, and layout. */
+```
+
+**L88 — `*::after`**
+
+```css
+/* Shadows — restrained, only to lift a surface off the one below it. */
+```
