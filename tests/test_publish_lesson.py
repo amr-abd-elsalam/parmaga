@@ -1346,3 +1346,72 @@ class CoursePageLessonListTests(unittest.TestCase):
         expected = built[publish_lesson.COURSE_PATH]
         with open(self.page_path, encoding="utf-8", newline="") as f:
             self.assertEqual(f.read(), expected)
+
+class HubPageTitleTests(unittest.TestCase):
+    """عناوين الترمين والوحدات الأربع: ست سلاسل معتمدة، مثبّتة هنا.
+
+    صياغة «ثانية بكالوريا» خرجت بقرار: البحث يكتب «الصف الثاني بكالوريا»،
+    والوحدة تحمل «البرمجة بكالوريا» بلا صفة الصف حتى لا يتجاوز عنوانها ما
+    يعرضه مقتطف النتيجة. والوصف يستعمل «للصف الثاني الثانوي بكالوريا».
+    """
+
+    BASE = "/courses/programming-ai-baccalaureate-2/"
+
+    TITLES = {
+        BASE + "term-1/":
+            "الترم الأول — البرمجة والذكاء الاصطناعي، الصف الثاني بكالوريا 2027",
+        BASE + "term-2/":
+            "الترم الثاني — البرمجة والذكاء الاصطناعي، الصف الثاني بكالوريا 2027",
+        BASE + "term-1/chapter-01/":
+            "الوحدة الأولى: تكنولوجيا المعلومات والمجتمع — البرمجة بكالوريا 2027",
+        BASE + "term-1/chapter-02/":
+            "الوحدة الثانية: الأمن السيبراني — البرمجة بكالوريا 2027",
+        BASE + "term-1/chapter-03/":
+            "الوحدة الثالثة: تطبيقات الويب — البرمجة بكالوريا 2027",
+        BASE + "term-1/chapter-04/":
+            "الوحدة الرابعة: تصميم الويب والوسائط — البرمجة بكالوريا 2027",
+    }
+
+    def _page(self, path):
+        with open(os.path.join(REPO_ROOT, path.strip("/"), "index.html"), encoding="utf-8") as f:
+            return f.read()
+
+    def _descriptions(self, text):
+        return re.findall(r'<meta name="description" content="([^"]*)"', text)
+
+    def test_every_hub_title_matches_the_agreed_string(self):
+        self.assertEqual(len(self.TITLES), 6)
+        for path, expected in self.TITLES.items():
+            with self.subTest(path=path):
+                text = self._page(path)
+                titles = re.findall(r"<title>([^<]*)</title>", text)
+                self.assertEqual(titles, [expected])
+                self.assertIn('property="og:title" content="%s"' % expected, text)
+                self.assertNotIn("ثانية بكالوريا", titles[0])
+                self.assertLessEqual(len(titles[0]), 70)
+
+    def test_the_unit_titles_keep_their_unit_name_verbatim(self):
+        for chapter, unit_h1, _t, _d, _i, _c in publish_lesson.UNIT_COPY:
+            with self.subTest(chapter=chapter):
+                label, name = unit_h1.split(": ", 1)
+                self.assertEqual(self.TITLES[self.BASE + "term-1/" + chapter + "/"],
+                                 "%s: %s — البرمجة بكالوريا 2027" % (label, name))
+
+    def test_the_term_descriptions_use_the_grade_phrase_and_match_og(self):
+        for path in (self.BASE + "term-1/", self.BASE + "term-2/"):
+            with self.subTest(path=path):
+                text = self._page(path)
+                descriptions = self._descriptions(text)
+                self.assertEqual(len(descriptions), 1)
+                desc = descriptions[0]
+                self.assertIn("للصف الثاني الثانوي بكالوريا", desc)
+                self.assertNotIn("لثانية ثانوي بكالوريا", desc)
+                self.assertIn('property="og:description" content="%s"' % desc, text)
+                self.assertLessEqual(len(desc), publish_lesson.META_DESCRIPTION_MAX)
+
+    def test_no_page_keeps_the_old_grade_phrase_in_its_description(self):
+        for path in self.TITLES:
+            with self.subTest(path=path):
+                for desc in self._descriptions(self._page(path)):
+                    self.assertNotIn("لثانية ثانوي بكالوريا", desc)
+                    self.assertLessEqual(len(desc), publish_lesson.META_DESCRIPTION_MAX)
