@@ -150,5 +150,12 @@ class TestVideoObject(unittest.TestCase):
                              "%s/%s" % (config["chapter"], config["lesson"]))
 
 
+    def test_no_note_under_the_video(self):
+        # طلب صاحب الموقع: لا سطر تفسيري تحت الفيديو. الملصق وزر التشغيل يكفيان.
+        for config in configs():
+            html = read(lesson_html(config["chapter"], config["lesson"]))
+            self.assertNotIn("lesson-video-note", html,
+                             "%s/%s" % (config["chapter"], config["lesson"]))
+
 if __name__ == "__main__":
     unittest.main()
