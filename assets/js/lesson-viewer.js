@@ -17,7 +17,7 @@
 
   var SVG_NS = 'http://www.w3.org/2000/svg';
 
-  /* قائمة سماح مغلقة مبنية على جرد الأصول الفعلي. أي عنصر خارجها يُحذف. */
+
   var ALLOWED_ELEMENTS = {
     svg: 1, g: 1, defs: 1, title: 1, desc: 1, metadata: 1,
     path: 1, rect: 1, circle: 1, ellipse: 1, line: 1, polygon: 1, polyline: 1,
@@ -27,7 +27,7 @@
     feBlend: 1, feColorMatrix: 1, feComposite: 1, feFlood: 1, feMerge: 1, feMergeNode: 1
   };
 
-  /* سمات مسموحة. لا href، ولا xlink:href، ولا on*، ولا أي شيء خارج القائمة. */
+
   var ALLOWED_ATTRS = {
     id: 1, class: 1, transform: 1, viewBox: 1, width: 1, height: 1,
     x: 1, y: 1, x1: 1, y1: 1, x2: 1, y2: 1, cx: 1, cy: 1, r: 1, rx: 1, ry: 1,
@@ -51,7 +51,7 @@
     'paint-order': 1, 'clip-rule': 1, 'color-interpolation-filters': 1
   };
 
-  /* سمة style مسموحة على الجذر وحدها، وبخصائص تخطيطية محددة لا غير. */
+
   var ALLOWED_ROOT_STYLE_PROPS = {
     width: 1, height: 1, 'max-width': 1, 'max-height': 1,
     'min-width': 1, 'min-height': 1, display: 1, margin: 1,
@@ -62,18 +62,18 @@
     path: 1, rect: 1, line: 1, circle: 1, ellipse: 1, polygon: 1, polyline: 1
   };
 
-  /* ADR-0012 §10: قائمة سرعات مغلقة مرتبة، لا مدى مستمر ولا أداة سحب.
-     البداية عند 1× وهي العنصر رقم 3 في القائمة. */
+
+
   var SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4];
   var SPEED_START_INDEX = 3;
 
-  /* NARRATION_MODE = true: الشرح المسجل بدل صوت القلم والعصافير.
-     اقلبه إلى false ليعود محرك الصوت كما هو، بلا أي تعديل آخر. */
+
+
   var NARRATION_MODE = true;
 
-  /* مسار الشرح: الدرس يحمل مقاطعه تحت /assets/lessons/<...>/audio/، وهو مسار
-     مطلق في الصفحة. يُقرأ من الشريط، وإلا فالنسبي كما في النموذج.
-     ودرس بلا شرح لا يسأل عن ملفات غير موجودة: AVAILABLE تحرس الجلب. */
+
+
+
   var AUDIO_BASE = 'audio/';
   var AUDIO_VERSION = '';
   var AUDIO_AVAILABLE = false;
@@ -82,20 +82,20 @@
     var base = host ? host.getAttribute('data-audio-base') : '';
     var version = host ? host.getAttribute('data-audio-version') : '';
     if (base) { AUDIO_BASE = base; AUDIO_AVAILABLE = true; }
-    /* بصمة صوت الدرس: الصوت يُخدَم بأربع ساعات، فبلا بصمة يسمع القارئ العائد
-       التسجيل القديم بعد استبداله. البصمة من الملفات نفسها عند البناء. */
+
+
     if (version) { AUDIO_VERSION = '?v=' + version; }
   }());
 
-  /* ADR-0013 §6: مهلة الخمول الوحيدة. تطوي اللوحة المفتوحة وحدها، ويُعلّق
-     عدّها أثناء INTERACTIVE_RUNNING فلا يُحتسب زمن مشاهدة الحركة منها. */
+
+
   var PANEL_IDLE_MS = 5000;
 
-  /* ADR-0013 §2 (يستبدل ADR-0012 §11): قلم واحد واقعي بدل ثلاثة أشكال رمزية.
-     الهندسة محلية بالكامل — أضلاع ومستطيلات مكتوبة هنا، لا dependency ولا
-     CDN ولا أصل مجلوب ولا خط أيقونات ولا صورة. القلم معرّف حول سنّه: السنّ
-     في نقطة الأصل والجسم يمتد إلى -y بطول اسمي معلوم، فيكفي translate
-     واحد للسنّ وrotate واحد لاتجاه الكتابة وscale واحد للطول. */
+
+
+
+
+
   var PEN_PARTS = [
     { tag: 'polygon', cls: 'nib', attrs: { points: '0,0 -3.1,-13 3.1,-13' } },
     { tag: 'polygon', cls: 'tip', attrs: { points: '-3.1,-13 3.1,-13 4.2,-21 -4.2,-21' } },
@@ -107,10 +107,10 @@
   ];
   var PEN_NOMINAL_LEN = 101;     /* طول الهندسة الاسمية بوحدات القلم */
   var PEN_TILT_DEG = 36;         /* ميل القلم عن العمود كما تحمله يد بشرية */
-  /* الهندسة ممتدة إلى -y أي إلى أعلى، والجسم يجب أن يمتد إلى أسفل السطر
-     الجاري: ما فوقه مكتوب ومقروء فلا يُحجب، وما تحته لم يُكشف بعد فلا يضيع
-     شيء بحجبه. و180 − الميل تقلب الامتداد رأسيًا وتُبقي الانحناء نحو جهة
-     السير كما هو: نحو اليسار في العربية ونحو اليمين في الإنجليزية. */
+
+
+
+
   var PEN_ANGLE_BASE = 180 - PEN_TILT_DEG;
   var PEN_TILT_WOBBLE = 1.6;     /* تمايل طبيعي صغير حول الميل، بالدرجات */
   var PEN_LEN_PER_LINE = 4.2;    /* الطول نسبة إلى ارتفاع السطر المكتوب */
@@ -118,7 +118,7 @@
   var PEN_LEN_MAX_RATIO = 0.150; /* حدّ أعلى نسبة إلى ارتفاع viewBox */
   var PEN_BASELINE_RATIO = 0.80; /* موضع السنّ من ارتفاع صندوق السطر */
 
-  /* توقيتات أساسية بالمللي ثانية عند سرعة 1 */
+
   var BASE_CHAR_MS = 26;
   var BASE_SPACE_MS = 34;
   var BASE_PUNCT_MS = 150;
@@ -127,7 +127,7 @@
   var BASE_SHAPE_MS = 420;
   var BASE_JITTER_MS = 14;
 
-  /* حدود التصنيف المحافظ، نسبية إلى viewBox لا مطلقة */
+
   var LARGE_AREA_RATIO = 0.14;   /* أكبر من هذا = خلفية أو إطار: يبقى ثابتًا */
   var LONG_THIN_RATIO = 0.55;    /* أطول من هذا مع سمك ضئيل = تسطير: يبقى ثابتًا */
   var THIN_SIZE_RATIO = 0.012;   /* سمك ضئيل نسبة إلى البعد الأصغر */
@@ -151,18 +151,18 @@
     current: 1,
     speedIndex: SPEED_START_INDEX,
     speed: SPEEDS[SPEED_START_INDEX],
-    /* إظهار القلم اختيار جلسة واحدة في ذاكرة الصفحة: لا Storage ولا URL. */
+
     penVisible: true,
-    /* بديلا التخزين المحلي: ذاكرة الجلسة وحدها (ADR-0012 §11). */
+
     savedLang: 'ar',
     reduced: false,
     ready: false,
     running: false,
     paused: false,
     resume: null,
-    /* ADR-0012 §12: مصدر الحقيقة الوحيد للوضع هو phase بحالاته الخمس.
-       وmode مشتق منه لا مستقل عنه: 'static' في FULL و'interactive' فيما
-       سواه، ولا يُكتب إلا في setPhase. فلا مصدر حالة ثانٍ ولا مزامنة. */
+
+
+
     phase: 'FULL',
     startAt: 0,
     startTime: 0,
@@ -179,22 +179,22 @@
 
   /* ---------- أدوات الإلغاء ومنع السباقات ---------- */
 
-  /* ADR-0013 §4 و§8: طلب بدء عابر لا حالة موازية. startRequested راية لحظة
-     الإيماءة وحدها، تُستهلك في أول سطر من loadPage فلا تتسرب إلى نداء آخر.
-     وpendingStart رقم جيل التحميل الذي طُلب بدؤه، فأي جيل أحدث أو إبطال أو
-     فشل أو teardown يجعله غير مطابق فيسقط الطلب صامتًا. */
-  /* هوية الدرس تُقرأ من الصفحة نفسها، ويُبنى عليها موضع القراءة المحفوظ
-     لكل درس: العودة إلى درس تركتَه في صفحة معيّنة تفتحها على تلك الصفحة.
-     الـfragment يبقى الأصل حين يوجد؛ المحفوظ بديل عند غيابه وحده. */
+
+
+
+
+
+
+
   var LESSON_ID = (document.body && document.body.getAttribute('data-lesson-id')) || '';
 
-  /* قرار المالك (ADR-0012 §11): لا Storage ولا Cookie ولا persistence.
-     هذا هو الموضع الوحيد الذي يخالف فيه المنقولُ النموذجَ عن قصد: النموذج
-     يحفظ آخر صفحة وآخر لغة في تخزين المتصفح، وهما هنا في ذاكرة الصفحة وحدها. */
-  /* التشغيل المتصل: يبدا مع كل تشغيل ويُلغى بالاييقاف او التخطي. */
+
+
+
+
   var autoAdvance = true;
   var startRequested = false;
-  /* طلب معلّق من لوحة «⋯» في وضع القراءة: يُنفَّذ بعد نجاح التركيب. */
+
   var pendingAction = null;
   var pendingStart = null;
 
@@ -219,9 +219,9 @@
     return id;
   }
 
-  /* نقطة الاستئناف تُسجَّل عند كل جدولة. الإيقاف المؤقت إلغاءٌ للمؤقت وحده
-     مع بقاء الاستمرارية وجيلها، فيستأنف العرض من موضعه لا من بدايته.
-     الجيل يبقى السلطة النهائية: أي استمرارية قديمة تُرفض عند الاستئناف. */
+
+
+
   function later(gen, fn, delay) {
     if (isStale(gen)) { return -1; }
     state.resume = { gen: gen, fn: fn, delay: delay };
@@ -385,7 +385,7 @@
     } catch (err) { segmenter = null; }
   }
 
-  /* نطاقات التشكيل والعلامات الملتصقة: لا تُفصل عن حرفها في مسار الاحتياط. */
+
   function isCombining(code) {
     return (code >= 0x0300 && code <= 0x036F) ||
            (code >= 0x0610 && code <= 0x061A) ||
@@ -437,20 +437,20 @@
   }
 
   /* ---------- مزامنة الكتابة مع الشرح المسجل ---------- */
-  /* sync.factor عامل لكل صفحة يجعل الكتابة تنتهي مع نهاية مقطعها: يُحسب من
-     تقدير عمل الخطة ÷ مدة المقطع، ثم تصحّحه حلقة دورية من ساعة الصوت نفسه
-     (currentTime) فلا يتراكم انحراف المؤقتات ولا الـjitter.
-     sync.done وsync.total بالوحدات غير المقيسة نفسها التي تمرّ على scaled(). */
+
+
+
+
   var PACE_MIN = 0.5, PACE_MAX = 2.5, RATE_MIN = 0.5, RATE_MAX = 2.5, LINE_PACE_MAX = 6;
   var sync = { on: false, factor: 1, total: 0, done: 0, timer: 0, paint: 0, timelineOn: false, segFactor: {} };
 
   function clampNum(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
-  /* السرعة الفعلية: سقف واحد للقلم والصوت (0.5×–2.5×) فيبقيا معًا عند 3× و4×. */
+
   function effRate() { return clampNum(state.speed, RATE_MIN, RATE_MAX); }
 
-  /* ارضية التاخير: 8ms كما هي، و4ms في وضع المزامنة وحدها حتى يستطيع القلم
-     ان يلحق بالمقطع عند السرعات العالية بدل ان توقفه الارضية. */
+
+
   function floorMs() { return sync.on ? 4 : 8; }
 
   function scaled(ms) {
@@ -461,7 +461,7 @@
     return v < f ? f : v;
   }
 
-  /* markLog: no-op in the viewer (no log panel) */
+
   function markLog() { }
 
   /* ===== Parmaga V-2: engine transplanted from lab (2026-10-11) ===== */
@@ -475,11 +475,11 @@
   var PUNCT = '\u060C\u061B.\u061F!:\u2026,;?';
   var Script = (function () {
     var AR = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
-    var LAT = /[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F]/; /* letters only */
+    var LAT = /[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F]/; 
     var RTL = /[\u0590-\u08FF\uFB1D-\uFEFC]/;
-    /* 'ar' | 'en' for a letter; neutral characters (space, digit, punctuation) return fallback or null */
+
     function of(ch, fallback) { return AR.test(ch) ? 'ar' : (LAT.test(ch) ? 'en' : (fallback || null)); }
-    /* Script runs of a line; spaces, digits and punctuation stay with the current run */
+
     function runs(text, rtl) {
       var out = [], cur = null;
       for (var i = 0; i < text.length; i += 1) {
@@ -491,7 +491,7 @@
       out.forEach(function (r) { if (!r.sc) { r.sc = rtl ? 'ar' : 'en'; } });
       return out;
     }
-    /* true if the text contains any right-to-left letter */
+
     function isRtl(text) { return RTL.test(text || ''); }
     return { AR: AR, LAT: LAT, of: of, runs: runs, isRtl: isRtl };
   }());
@@ -506,7 +506,7 @@
   var Sound = (function () {
     var DUCK_BIRDS = 0.35, DUCK_PEN = 0.7;
     var AC = window.AudioContext || window.webkitAudioContext || null;
-    /* Tuning, by ear */
+
     var WRITE_LEVEL = 0.5, DRAW_LEVEL = 0.4, TAP_LEVEL = 0.35;
     var PEN_FLOOR = 0.09;   /* what remains of the friction inside a word (0 = pure touches) */
     var PEN_DECAY = 0.03;  /* how fast a nib touch fades to that whisper (s) */
@@ -516,7 +516,7 @@
       ar: { pen: 1850, q: 0.85, damp: 5000, legato: 0.9, form: 0.9, tap: 2300, tapAmt: 0.75, tail: 0.84, release: 0.05 },
       en: { pen: 2900, q: 1.25, damp: 7600, legato: 0.55, form: 0.5, tap: 3700, tapAmt: 0.9, tail: 1, release: 0.025 }
     };
-    /* Arabic letter groups, written as escapes to keep this file ASCII-only */
+
     var AR = {
       dot1: '\u0628\u062C\u062E\u0630\u0632\u0636\u0638\u063A\u0641\u0646',
       dot2: '\u062A\u0642\u064A\u0629',
@@ -567,10 +567,10 @@
         try { fn.apply(null, arguments); } catch (err) { reportSoft(err); }
       };
     }
-    /* Freeze a param at its value: no click, no piled-up automation */
+
     function hold(p, t) {
       if (typeof p.cancelAndHoldAtTime === 'function') {
-        try { p.cancelAndHoldAtTime(t); return; } catch (err) { /* fall back below */ }
+        try { p.cancelAndHoldAtTime(t); return; } catch (err) {  }
       }
       var v = p.value;
       p.cancelScheduledValues(t);
@@ -582,7 +582,7 @@
     function allVoices(fn) { fn(E.n.w); fn(E.n.d); fn(E.n.t); }
     function masterLevel() { return (E.enabled && !E.hidden) ? E.volume * E.volume : 0; }
 
-    /* Run the context only while sound is expected; one sleep timer at most */
+
     function wantRun(on, delayMs) {
       E.want = on;
       if (E.sleepTimer !== null) { window.clearTimeout(E.sleepTimer); E.sleepTimer = null; }
@@ -601,7 +601,7 @@
       }, delayMs || 300);
     }
 
-    /* Paper: pink noise, rare soft fibres, crossfaded loop, soft limiter */
+
     function makeTexture(ctx, seconds, o) {
       var sr = ctx.sampleRate, len = Math.max(4, Math.floor(sr * seconds));
       var fade = Math.min(Math.floor(sr * 0.08), Math.floor(len / 4));
@@ -651,7 +651,7 @@
       n.comp.attack.value = 0.012;
       n.comp.release.value = 0.25;
       n.bus = gain(1);
-      /* Duck stages: speech lowers pen and birds here, the user mix levels are never touched */
+
       n.duckPen = gain(1); n.duckPen.connect(n.master);
       n.duckBirds = gain(1); n.duckBirds.connect(n.master);
       n.pan = typeof ctx.createStereoPanner === 'function' ? ctx.createStereoPanner() : null;
@@ -660,7 +660,7 @@
       n.comp.connect(ctx.destination);
       var wTex = makeTexture(ctx, 4.2, { tickRate: 6, tickAmt: 0.5, white: 0.15 });
       var dTex = makeTexture(ctx, 3.7, { tickRate: 2, tickAmt: 0.25, white: 0.35 });
-      /* Writing voice: pen band + two letter formants, summed, damped, enveloped */
+
       var w = {};
       w.src = loopSource(ctx, wTex, E.rate);
       w.hp = filt('highpass', 220);
@@ -676,14 +676,14 @@
       w.damp.connect(w.env); w.env.connect(n.bus);
       w.src.start();
       n.w = w;
-      /* Drawing voice: lighter, airy tracing */
+
       var d = {};
       d.src = loopSource(ctx, dTex, E.rate);
       d.hp = filt('highpass', 1100); d.bp = bp(E.dBase, 0.6); d.lp = filt('lowpass', 9000); d.env = gain(0);
       d.src.connect(d.hp); d.hp.connect(d.bp); d.bp.connect(d.lp); d.lp.connect(d.env); d.env.connect(n.bus);
       d.src.start();
       n.d = d;
-      /* Tap voice: dots, hamza, harakat, punctuation */
+
       var tv = {};
       tv.src = loopSource(ctx, dTex, 1.3);
       tv.bp = bp(3000, 1.4); tv.lp = filt('lowpass', 6500); tv.env = gain(0);
@@ -743,7 +743,7 @@
         return notes;
       } }
     ];
-    /* Short contact call (landing) and sharp alarm chips (startled) */
+
     function callSong(base) {
       var notes = [{ at: 0, dur: 0.06, f0: base * 0.9, f1: base * 1.15, amp: 0.8 }];
       if (Math.random() < 0.6) { notes.push({ at: 0.12, dur: 0.05, f0: base * 1.05, f1: base * 0.95, amp: 0.6 }); }
@@ -757,7 +757,7 @@
       }
       return notes;
     }
-    /* Small open-air space: decaying stereo noise used as a reverb impulse */
+
     function makeSpace(ctx, seconds) {
       var sr = ctx.sampleRate, len = Math.max(4, Math.floor(sr * seconds)), buf = ctx.createBuffer(2, len, sr);
       for (var c = 0; c < 2; c += 1) {
@@ -766,7 +766,7 @@
       }
       return buf;
     }
-    /* Distance: a near bird is louder, brighter and drier; a far one is softer and wetter */
+
     function distLevel(near) { return 0.22 + 0.78 * Math.pow(near, 1.4); }
     function distSend(near) { return 0.12 + 0.55 * (1 - near); }
     function distTone(near) { return 2600 + 9400 * near; }
@@ -822,7 +822,7 @@
       };
       return b;
     }
-    /* One phrase = automation on the voice's persistent oscillator and gain, nothing created */
+
     function singNotes(v, notes, t0) {
       var f = v.osc.frequency, g = v.env.gain, end = t0;
       f.cancelScheduledValues(t0); g.cancelScheduledValues(t0);
@@ -846,7 +846,7 @@
       hold(v.osc.frequency, t);
       v.busy = t + 0.03;
     }
-    /* A flight: wing beats panned from the old perch to the new one, while the voice moves */
+
     function flyTo(v, near, pos, t) {
       var fl = E.n.b.fl;
       if (E.flBusy > t) { placeVoice(v, near, pos, t, 0.6); return; }
@@ -880,7 +880,7 @@
       var vs = E.n.b.voices, close = null;
       vs.forEach(function (v) { if (v.away < now && v.near > 0.7 && (!close || v.near > close.near)) { close = v; } });
       if (!close) {
-        if (Math.random() < 0.35) { E.hush = now + rnd(0.6, 1.2); } /* nobody close: a brief held breath */
+        if (Math.random() < 0.35) { E.hush = now + rnd(0.6, 1.2); } 
         return;
       }
       vs.forEach(function (o) { if (o !== close && o.busy > now && Math.random() < 0.6) { cutSong(o, now + rnd(0.05, 0.2)); } });
@@ -894,7 +894,7 @@
       E.answerAt = E.hush + rnd(0.2, 0.6); E.answerFrom = close;
       E.writeRun = 0;
     }
-    /* Pen events reach the garden here */
+
     function garden(type, ms) {
       if (!E.n.b || E.mood === 'off' || E.birds <= 0) { return; }
       var now = E.ctx.currentTime, sec = Math.max(0, ms || 0) / 1000;
@@ -923,14 +923,14 @@
       var vs = E.n.b.voices, act = E.mood === 'duck' ? 0.75 : (E.mood === 'tail' ? 0.9 : 1);
       E.chorus = Math.min(1, E.chorus + dt / CHORUS_JOIN_S);
       if (Math.random() < 0.05 * dt) { gust(now); }
-      /* A bird that watched long enough leaves calmly */
+
       vs.forEach(function (v) {
         if (v.curious && now > v.curious && v.busy < now) {
           v.curious = 0;
           flyTo(v, rnd(0.2, 0.45), clamp(v.sp.pan + rnd(-0.3, 0.3), -0.9, 0.9), now + 0.05);
         }
       });
-      /* Curiosity: after a long stretch of writing, one bird lands close to watch */
+
       if (E.mood === 'duck' && E.writeRun > CURIOUS_AFTER_S && E.flBusy < now) {
         var free = vs.filter(function (v) { return !v.curious && v.away < now && v.busy < now; });
         if (free.length) {
@@ -942,14 +942,14 @@
         }
       }
       if (E.hush > now) { return; }
-      /* Wandering: now and then a bird hops to another perch */
+
       vs.forEach(function (v) {
         if (v.curious || v.away > now || v.busy > now || E.flBusy > now) { return; }
         if (Math.random() < 0.025 * dt) {
           flyTo(v, rnd(0.15, 0.75), clamp(v.sp.pan + rnd(-0.4, 0.4), -0.95, 0.95), now + 0.05);
         }
       });
-      /* Songs: take turns, answer each other, fill the pen's silences */
+
       var first = Math.floor(Math.random() * vs.length);
       for (var j = 0; j < vs.length; j += 1) {
         var i = (first + j) % vs.length, v = vs[i];
@@ -994,7 +994,7 @@
       glide(E.n.b.fl.env.gain, 0, t, k);
       E.flBusy = 0; E.answerAt = 0; E.hush = 0; E.quietUntil = 0; E.writeRun = 0;
     }
-    /* mood: 'open' (between paragraphs) | 'duck' (pen on paper) | 'tail' (page ended) | 'off' */
+
     function setMood(m, tc, force) {
       if (E.mood === m && !force) { armBirds(); return; }
       var wake = E.mood === 'off' && m !== 'off';
@@ -1079,7 +1079,7 @@
       E.pan = v;
       steer(E.n.pan.pan, v, t, tc);
     }
-    /* One tap = short soft transient; spaced at least tapGap apart so taps never crackle */
+
     function tapAt(when, amt, hz) {
       var tv = E.n.t, g = tv.env.gain, now = E.ctx.currentTime;
       if (when < now) { when = now; }
@@ -1145,7 +1145,7 @@
       setListener: function (fn) { E.listener = fn; },
       unlock: unlock,
 
-      /* Lifecycle */
+
       resume: guarded(function () { wantRun(true); setMood('open', 0.5); }),
       pause: withCtx(function () {
         var t = E.ctx.currentTime;
@@ -1194,7 +1194,7 @@
         notify();
       },
 
-      /* Writing: one call per grapheme. info = { kind, ms, ch, prev, next, rtl } */
+
       startWriting: guarded(function () {
         var t = E.ctx.currentTime;
         wantRun(true);
@@ -1228,7 +1228,7 @@
           var P = WRITE_LEVEL * pr.weight * E.wordGain;
           var decl = sc === 'ar' ? Math.max(0.86, 1 - 0.025 * E.wordPos) : 1;
           var prevPr = (info.prev && graphemeKind(info.prev) === 'char') ? profile(info.prev, scriptOf(info.prev, info.rtl)) : null;
-          /* Touch: nib heard on landing and accents, then a whisper */
+
           var floor = P * PEN_FLOOR;
           var touch = function (at, peak) {
             glide(g, peak, at, 0.003);
@@ -1247,7 +1247,7 @@
           }
           if (pr.tall && d >= 0.014) { touch(t + d * 0.15, P * 0.45); }
           if ((pr.cross || pr.two) && d >= 0.014) { touch(t + d * 0.6, P * 0.55); }
-          /* Letter colour: formants slide from letter to letter (coarticulation), never jump */
+
           var ftc = Math.max(0.006, d * cfg.form);
           steer(w.f1.frequency, pr.f1 * decl, t, ftc);
           steer(w.f2.frequency, pr.f2 * decl, t, ftc);
@@ -1283,7 +1283,7 @@
         release(E.n.w, t, cfg.release);
       }),
 
-      /* Drawing: starts with the first traced frame, follows the path's bends, ends with the last frame */
+
       startDrawing: guarded(function (info) {
         info = info || {};
         var n = E.n, t = E.ctx.currentTime, g = n.d.env.gain;
@@ -1308,7 +1308,7 @@
         glide(g, 0, t + WATCHDOG_S, 0.05);
       }),
       stopDrawing: withCtx(function () { release(E.n.d, E.ctx.currentTime, 0.02); }),
-      /* A shape that appears at once (no tracing) gets one short soft dab */
+
       drawCue: guarded(function () {
         var n = E.n, t = E.ctx.currentTime, g = n.d.env.gain;
         wantRun(true);
@@ -1317,7 +1317,7 @@
         glide(g, DRAW_LEVEL * 0.55, t, 0.008);
         glide(g, 0, t + 0.04, 0.03);
       }),
-      /* Step mode: one short sound for the item that was just completed */
+
       cue: guarded(function (kind, sc) {
         if (kind !== 'write' && kind !== 'draw') { return; }
         var n = E.n, t = E.ctx.currentTime, v = kind === 'draw' ? n.d : n.w, g = v.env.gain;
@@ -1331,7 +1331,7 @@
         wantRun(false, 500);
       }),
 
-      /* Settings */
+
       setPan: guarded(function (x01) {
         if (typeof x01 === 'number' && isFinite(x01)) { panTo(x01, E.ctx.currentTime, 0.05); }
       }),
@@ -1350,7 +1350,7 @@
           applyVoice();
         } catch (err) { reportSoft(err); }
       },
-      /* Speech ducking: pen stays audible (tactile cue), birds step back */
+
       duck: withCtx(function (on) {
         var t = E.ctx.currentTime;
         steer(E.n.duckBirds.gain, on ? DUCK_BIRDS : 1, t, on ? 0.08 : 0.4);
@@ -1395,7 +1395,7 @@
         }
         notify();
       },
-      /* Optional hybrid: a recorded pen loop replaces the procedural writing source only */
+
       useRecording: function (data, done) {
         done = done || function () {};
         if (!E.ctx || !E.n) { done(false); return; }
@@ -1417,7 +1417,7 @@
         var bad = function (err) { if (err) { reportSoft(err); } done(false); };
         try {
           var p = E.ctx.decodeAudioData(data, ok, bad);
-          if (p && typeof p.catch === 'function') { p.catch(function () { /* handled by bad() */ }); }
+          if (p && typeof p.catch === 'function') { p.catch(function () {  }); }
         } catch (err) { bad(err); }
       },
       describe: function () {
@@ -1592,7 +1592,7 @@
             A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3],
             A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]];
   }
-  /* Reads transform.baseVal without consolidate(), so the DOM attribute is untouched */
+
   function localMatrix(n) {
     var list = n.transform && n.transform.baseVal, m = ID;
     if (!list) { return m; }
@@ -1735,7 +1735,7 @@
                  ruling: single && isRuling(box, view) };
       var closedBoxes = members.filter(isClosedShape).map(function (s) { return rootBox(s, root); }).filter(Boolean);
       var c = center(box), k;
-      /* Frame: the drawing contains a text's center, so it is drawn before that text */
+
       for (k = 0; k < unitBoxes.length; k += 1) {
         var ub = unitBoxes[k];
         if (!ub) { continue; }
@@ -1745,7 +1745,7 @@
           dr.unit = k; dr.rel = 'before'; break;
         }
       }
-      /* Marker: a small drawing beside a line (bullet, dot, icon) is drawn just before that line */
+
       if (dr.unit === -1) {
         var gapBest = Infinity;
         for (k = 0; k < units.length; k += 1) {
@@ -1762,7 +1762,7 @@
         }
         if (dr.rel === 'mark') { marks += 1; }
       }
-      /* Otherwise: nearest text above it (reading order), no distance limit */
+
       if (dr.unit === -1) {
         var best = -1, bestScore = Infinity, anyBest = -1, anyScore = Infinity, lastAbove = -1;
         for (k = 0; k < unitBoxes.length; k += 1) {
@@ -1839,7 +1839,7 @@
       q.splice(i, 1); q.splice(f, 0, it);
     }
     function hasT(b) { return q.some(function (x) { return x.type === 'line' && x.box && insideBox(center(x.box), b); }); }
-    for (i = 0; i < q.length; i += 1) { /* frame over 2+ text units: a picture (art >= 1/4 of it) draws all its art first, a card only thin parts and text frames */
+    for (i = 0; i < q.length; i += 1) { 
       if (q[i].type !== 'draw' || q[i].rel !== 'before' || (i && q[i - 1].type === 'draw')) { continue; }
       var fr = null, us = {}, nu = 0;
       for (k = i; k < q.length && q[k].type === 'draw'; k += 1) { if (q[k].box && (!fr || area(q[k].box) > area(fr))) { fr = q[k].box; } }
@@ -1856,7 +1856,7 @@
       }
       i = k - 1;
     }
-    /* each drawing goes after the last text unit that starts above its bottom (before-drawings only earlier) */
+
     var L = q.filter(function (x) { return x.type === 'line'; }), mv = [], prev = -1, cnt = {};
     var F = L.length && L.every(function (x) { return x.box; }) ? q.filter(function (d) {
       return d.type === 'draw' && d.box && L.some(function (x) { return insideBox(center(x.box), d.box); });
@@ -1982,9 +1982,9 @@
 
   /* ---------- penTo / penRestore (Sound bridge) ---------- */
 
-  /* audioAllowed: sound is off under reduced-motion, on otherwise */
+
   function audioAllowed() { return true; }
-  /* showPenState: no-op in viewer (no status panel); kept for penTo */
+
   function showPenState() { }
 
   function penTo(penState, info) {
@@ -1992,7 +1992,7 @@
     info = info || {};
     state.penState = penState;
     if (prev !== penState) { showPenState(); }
-    /* NARRATION_MODE: القلم والعصافير لا يبدآن أبدًا؛ الشرح المسجل مكانهما. */
+
     if (NARRATION_MODE || !audioAllowed()) { return; }
     switch (penState) {
       case PEN.WRITING:
@@ -2018,7 +2018,7 @@
       default: Sound.stop();
     }
   }
-  /* Silent state change used after resume: the next real event brings the sound back */
+
   function penRestore(penState) {
     state.penState = penState || PEN.IDLE;
     showPenState();
@@ -2026,15 +2026,15 @@
 
   /* ---------- الشرح المسجل (recorded narration) ---------- */
 
-  /* ملف الصفحة: audio/page-00N-<lang>.mp3. وaudio/manifest.json يسرد الصفحات
-     التي لها ملف فعلًا، فالصفحة غير المسرودة لا تُطلب أصلًا: لا 404 ولا ضجيج
-     في الـconsole، وتعمل بلا صوت كما كانت. */
+
+
+
 
   var LANG_LIST = ['ar', 'en'];
   /* narration.gen هو حارس الجيل نفسه: أي callback بعده يُسقط نفسه. */
   var narration = { el: null, gen: -1, page: 0, lang: 'ar', index: null, timelines: { ar: null, en: null }, tlWait: { ar: null, en: null }, reachedEnd: false };
 
-  /* ذاكرة الجلسة وحدها: لا يُقرأ ولا يُكتب خارج الصفحة. */
+
   function readLang() {
     return (state.savedLang === 'ar' || state.savedLang === 'en') ? state.savedLang : 'ar';
   }
@@ -2047,9 +2047,9 @@
 
   function audioUrl(name) { return AUDIO_BASE + name + AUDIO_VERSION; }
 
-  // الصيغة: AAC-LC أحادي 32kbps 32kHz، بنصف حجم الـmp3 وبلا فرق مسموع
-  // (قرار المالك بعد سماع العيّنتين). والقدرة تُسأل مرة واحدة، وإن لم
-  // يفهم المتصفح mp4a.40.2 يبقى الـmp3 كما كان، فلا يخسر أحد التسجيل.
+
+
+
   var NARRATION_AAC = (function () {
     try {
       var probe = document.createElement('audio');
@@ -2082,7 +2082,7 @@
     return idx;
   }
 
-  /* خطوط الزمن: audio/timeline-<lang>.json. الصفحة بلا مدخل تعمل كما هي اليوم. */
+
   function loadTimeline(lang) {
     if (!NARRATION_MODE || !AUDIO_AVAILABLE || typeof window.fetch !== 'function') { return null; }
     if (narration.timelines[lang] !== null) { return narration.tlWait[lang]; }
@@ -2104,8 +2104,8 @@
     return (segs && segs.length) ? segs : null;
   }
 
-  /* نوافذ السطور: سطور الصفحة المكتوبة تُوزَّع على مقاطع الصوت بحصة الحروف
-     المتراكمة، فتحصل كل جملة مكتوبة على نافذة [بداية، نهاية) من زمن المقطع. */
+
+
   function applyLineWindows() {
     sync.timelineOn = false;
     var segs = timelineFor(state.current, narration.lang);
@@ -2114,10 +2114,10 @@
     for (i = 0; i < segs.length; i += 1) { D += segs[i].d; }
     if (!(D > 0)) { return false; }
 
-    /* عمل كل عنصر في الخطة، سطورًا ورسمًا وفواصل، ثم توزيعه على المقاطع
-       المنطوقة بحصة العمل مقابل المدة. السطور التي تقع في مقطع واحد تتقاسم
-       نافذته بحصة عملها، فيسير القلم والرسم بمعامل واحد داخل المقطع ولا
-       تتراكم إزاحة بين جملة وأخرى. قاعدة واحدة، بلا ثوابت لصفحة بعينها. */
+
+
+
+
     var items = [], total = 0;
     state.queue.forEach(function (it) {
       var w;
@@ -2170,7 +2170,7 @@
     return true;
   }
 
-  /* كم ينتظر السطر قبل نافذته، بالزمن الحقيقي (المقطع هو الساعة). */
+
   function holdFor(item) {
     var a = narration.el;
     if (!a || a.paused || !isFinite(a.duration)) { return 0; }
@@ -2179,12 +2179,12 @@
     return Math.min(ms, 10000);
   }
 
-  /* عامل السطر: يلحق بنهاية نافذته من موضعه الآن، لا من بدايتها. */
+
   function setLineFactor(item) {
     var a = narration.el;
     var now = (a && isFinite(a.duration)) ? a.currentTime : item.__win.start;
     var rem = Math.max(0.15, item.__win.end - now);
-    /* داخل السطر يُسمح بمدى أوسع: النافذة هي الحكم، والقلم يلحق بها. */
+
     sync.factor = clampNum(lineWork(item.line) / (rem * 1000), PACE_MIN, LINE_PACE_MAX);
   }
 
@@ -2202,19 +2202,19 @@
   function audioEl() {
     if (narration.el) { return narration.el; }
     var a = document.createElement('audio');
-    /* PORT-LIST 21: لا جلب مسبق لمقطع 100KB عند التحميل. */
+
     a.preload = 'none';
     a.hidden = true;
     a.setAttribute('data-viewer-audio', '');
-    /* الصوت هو الساعة: لا تغيير لنبرة الكلام عند تسريعه. */
+
     try { a.preservesPitch = true; } catch (err) { /* تجاهل */ }
     try { a.webkitPreservesPitch = true; a.mozPreservesPitch = true; } catch (err) { /* تجاهل */ }
-    /* ملف تالف أو مفقود: صمت بلا استثناء وبلا rejection. */
+
     a.addEventListener('error', onAudioError);
     a.addEventListener('ended', onAudioEnded);
     a.addEventListener('loadedmetadata', function () { audioNote(''); applyPendingSeek(a); paintProgress(); });
     a.addEventListener('durationchange', function () { paintProgress(); });
-    /* الواجهة تتبع العنصر لا نيّةً داخلية: تشغيل/إيقاف/انتظار/جاهز */
+
     a.addEventListener('play', function () {
       if (narration.gen !== state.generation) { return; }
       state.running = true; state.paused = false;
@@ -2259,8 +2259,8 @@
     paintProgress();
   }
 
-  /* مسار واحد للصوت: نيّة واحدة (تشغيل/إيقاف) تُطبَّق في مكان واحد، فلا
-     يتشابك أمران سريعان ويتركان العنصر في حالة لا تعرفها الواجهة. */
+
+
   var audioIntent = { play: false, gen: -1, retried: false };
   var audioWatch = { at: 0, t: 0, timer: 0 };
 
@@ -2281,7 +2281,7 @@
     }
   }
 
-  /* كل play() مردود: محاولة ثانية واحدة، ثم إعلان الإيقاف بصدق بدل واجهة تكذب. */
+
   function audioRejected(gen, err) {
     if (gen !== narration.gen || gen !== state.generation) { return; }   /* جيل بائت */
     if (!audioIntent.play) { return; }
@@ -2327,7 +2327,7 @@
   function playNarration(gen) {
     var a = narration.el;
     if (!a || narration.gen !== gen) { return; }
-    /* سحب/مفاتيح أثناء الإيقاف: نُعيد بناء الصفحة عند الموضع بلا صوت. */
+
     if (state.suppressPlay) {
       audioIntent.play = false;
       audioIntent.at = Date.now();
@@ -2343,7 +2343,7 @@
     audioApply();
   }
 
-  /* ملاحظة صوتية ظاهرة للمستخدم بدل واجهة صامتة. */
+
   function audioNote(msg) {
     var n = document.querySelector('[data-viewer-audio-note]');
     if (!n) { return; }
@@ -2354,7 +2354,7 @@
     } else if (!n.hidden) { n.dataset.error = ''; n.textContent = ''; n.hidden = true; }
   }
 
-  /* نهاية المقطع: تصفير الموضع وإبقاء الزر صالحًا، ثم الانتقال بعد وقفة قصيرة. */
+
   function onAudioEnded() {
     if (narration.gen !== state.generation) { return; }
     narration.reachedEnd = true;
@@ -2366,7 +2366,7 @@
     setPhase('INTERACTIVE_IDLE');
     setStatus(statusLine(t('completed')));
     stopPaint(); paintProgress(); updateButtons();
-    if (wasRunning) { return; }        /* القلم ما زال يكتب: finish() يتولى الانتقال */
+    if (wasRunning) { return; }        
     scheduleAdvance();
   }
 
@@ -2380,16 +2380,16 @@
     stopPaint(); updateButtons(); paintProgress();
   }
 
-  /* انتقال واحد فقط: لا يتضاعف من نهاية الصوت ومن نهاية القلم معًا. */
+
   var advanceScheduled = false;
   var advanceTimer = null;
   function scheduleAdvance() {
     if (advanceScheduled) { return; }
     if (!autoAdvance || state.current >= state.pages.length) { return; }
     if (!hasNarration(state.current + 1, narration.lang)) { return; }
-    /* التسليم بعد أن تُسمع الصفحة كاملة، لا بعد أن يفرغ القلم وحده: صفحة
-       تعذّر مقطعها أو مُنع تشغيلها على الجهاز لا تُسلّم، وإلا انقلبت الصفحات
-       تباعًا بلا شرح. الصفحة التي لا مقطع لها ليست حالة الانتقال أصلًا. */
+
+
+
     if (hasNarration(state.current, narration.lang) && !narration.reachedEnd) { return; }
     advanceScheduled = true;
     advanceTimer = window.setTimeout(function () {
@@ -2399,8 +2399,8 @@
     }, 500);
   }
 
-  /* انتقال يدوي (زر أو منتقي صفحات أو تاريخ) يلغي الانتقال التلقائي المنتظر،
-     فلا تصل صفحتان بانتقالين. */
+
+
   function cancelAdvance() {
     if (advanceTimer !== null) {
       window.clearTimeout(advanceTimer);
@@ -2409,12 +2409,12 @@
     advanceScheduled = false;
   }
 
-  /* تحميل بيانات المقطع للصفحة المعروضة بلا تشغيل، فيظهر الزمن الكلي قبل الضغط. */
+
   function primeNarration(n, tries) {
     tries = tries || 0;
     if (!NARRATION_MODE) { return; }
     if (!hasNarration(n, narration.lang)) {
-      /* فهرس المقاطع يُجلب لا حقًا: نعيد المحاولة بدل الاستسلام. */
+
       if (tries < 10) { window.setTimeout(function () { primeNarration(n, tries + 1); }, 400); }
       return;
     }
@@ -2425,22 +2425,22 @@
     if (narration.el) {
       try { narration.el.preload = 'metadata'; } catch (err) { reportSoft(err); }
     }
-    /* صفحة جديدة تبدأ من الصفر: لا نرث نسبة الصفحة السابقة. */
+
     sync.done = 0;
     sync.total = 0;
     paintProgress(true);
   }
 
-  /* play=false: تحميل بلا تشغيل، وهو ما يحتاجه تبديل اللغة أثناء الإيقاف. */
+
   function loadNarration(gen, page, lang, play, at) {
     var n = page || state.current;
     var lg = (lang === 'ar' || lang === 'en') ? lang : narration.lang;
     narration.lang = lg;
-    narration.reachedEnd = false;   /* مقطع جديد لم يُسمع بعد */
+    narration.reachedEnd = false;   
     stopNarration();
-    /* مقطع جديد يعني موضعًا جديدًا: نصفّر نسبة الصفحة هنا حتى لا يرث الشريط
-       نسبة الصفحة السابقة حين لا يكون للصوت مدة بعد (إظهار الصفحة كاملة، تبديل
-       اللغة، تغيير الصفحة). الشريط والزمن والمعلَن تقرأ كلها من هذا الموضع. */
+
+
+
     sync.done = 0;
     sync.total = 0;
     paintProgress(true);
@@ -2458,8 +2458,8 @@
     return true;
   }
 
-  /* قفزة داخل المقطع: الموضع يُحفظ هنا ويُطبَّق بعد أن تحمل البيانات، لأن
-     الكتابة على currentTime قبل loadedmetadata تُسقطها إعادة تحميل المصدر. */
+
+
   var pendingSeek = 0;
 
   function applyPendingSeek(a) {
@@ -2479,9 +2479,9 @@
     return w;
   }
 
-  /* تقدير عمل الخطة بوحدات غير مقيسة، بنفس كميات next() الفعلية: تأخير
-     السطر بعد كتابته، وفجوة الرسم بعد كل شكل، وتكميم لقطات الرسم (33ms).
-     قاعدة عامة لكل صفحة، لا ثابت مضبوط يدويًا. */
+
+
+
   function workOfItem(it, sp) {
     if (it.type === 'block') { return BASE_BLOCK_MS; }
     if (it.type === 'line') { return lineWork(it.line); }
@@ -2510,13 +2510,13 @@
     sync.factor = 1;
   }
 
-  /* نبض الواجهة: الشريط والزمن والمعلَن تتقدّم مع المقطع بلا اعتماد على مسار
-     الخطة. نبض syncTick وحده يكفي حين تُبنى الخطة بنوافذ، وينقطع حين تُبنى
-     بلا نوافذ فيتجمد الزمن على حالته الأولى. */
+
+
+
   function armPaint() {
     if (sync.paint) { return; }
     sync.paint = window.setInterval(function () {
-      /* نبض syncTick يتولى الرسم حين تعمل المزامنة؛ هذا النبض لما لا نبض له. */
+
       if (state.paused || sync.on) { return; }
       paintProgress();
     }, 200);
@@ -2532,7 +2532,7 @@
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
 
-  /* النقر على سطر الحالة يقفز داخل المقطع؛ القلم يُساق بساعة الصوت فيلحق. */
+
   function onStatusSeek(evt) {
     var a = narration.el;
     if (!a || !isFinite(a.duration) || a.duration <= 0) { return; }
@@ -2542,8 +2542,8 @@
     try { a.currentTime = ratio * a.duration; } catch (err) { reportSoft(err); }
   }
 
-  /* حلقة التصحيح: الباقي من العمل ÷ الباقي من المقطع. مستقلة عن السرعة
-     لأن القلم والصوت يتقاسمان العامل نفسه، ومقيّدة بالمجال 0.5×–2.5×. */
+
+
   function syncTick() {
     var a = narration.el;
     if (!sync.on || !a || state.paused) { return; }
@@ -2560,8 +2560,8 @@
     return;
   }
 
-  /* العامل الأولي من مدة المقطع وحده، قبل أن تبدأ الحلقة في التصحيح.
-     مرورتان: العامل يغيّر تكميم لقطات الرسم فيتغيّر التقدير معه. */
+
+
   function armSync(a) {
     var set = function () {
       if (!isFinite(a.duration) || a.duration <= 0) { return; }
@@ -2620,9 +2620,9 @@
     if (!NARRATION_MODE || !page) { return; }
     /* نفس الصفحة ومن البداية: تعمل الآن إن كان العرض يعمل، وإلا تُحمَّل فقط. */
     if (playing && state.mounted && activeRoot && activePlan) {
-      /* تبديل اللغة اثناء الجريان: الصفحة تعيد من الصفر مع المقطع الجديد حتى
-         يبدا القلم والصوت الجديد معا. وفي الايقاف او بعد الانتهاء: تحميل فقط.
-         وإعادة البناء تنتظر خط الزمن الجديد، فهو مصدر نوافذ السطور. */
+
+
+
       var gen = state.generation;
       var rebuild = function () {
         if (narration.lang !== lang || state.generation !== gen) { return; }
@@ -2827,27 +2827,27 @@
     scheduleAdvance();
   }
 
-  /* التشغيل المتصل: الصفحة التالية التي لها مقطع تبدأ وحدها، وتقف عند آخر
-     صفحة أو عند أول صفحة بلا مقطع. الإيقاف أو التخطي يلغيها لهذه الصفحة. */
+
+
   function advancePage() {
     if (state.mode !== 'interactive' || !NARRATION_MODE) { return; }
-    /* الانتقال لا ينتظر إغلاق لوحة: اللوحة سطح إعدادات فُتح بفعل المستخدم،
-       والشريط يمضي تحته. ولو انتظر، توقّف العرض عند كل صفحة انتهت ولوحة
-       مفتوحة، وهو عكس ما طُلب. */
+
+
+
     var n = state.current + 1;
     if (n > state.pages.length) { return; }
     if (!hasNarration(n, narration.lang)) { return; }
-    /* التشغيل المتصل: الصفحة التالية تبدأ وحدها، كما في النموذج المرجعي
-       (advancePage هناك يرفع الراية قبل goTo). والراية مشروطة هنا وحدها:
-       ADR-0008 يمنع البدء التلقائي تحت تقليل الحركة، والنموذج يرفعها بلا
-       شرط — تباعد مقصود، والباقي نسخ.
-       ولا تصل الراية إلى ما بعد آخر صفحة أو أول صفحة بلا مقطع: الشرطان
-       فوق هذا السطر يمنعان الوصول أصلًا. */
+
+
+
+
+
+
     startRequested = !state.reduced;
     goTo(n);
   }
 
-  /* buildPlan: used by loadPage to prepare the plan for this page */
+
   function buildPlan(root) {
     var raw = collectDrawings(root);
     return buildProposed(root, raw, true);
@@ -2856,7 +2856,7 @@
   /* ---------- pen & RTL helpers (from viewer original) ---------- */
 
   function ensurePen(root) {
-    /* ولا قلم تحت تقليل الحركة: الرسم التدريجي حركة. */
+
     if (!root || !state.penVisible || state.reduced) { return null; }
     if (state.pen && state.pen.ownerSVGElement === root) { return state.pen; }
     destroyPen();
@@ -2949,8 +2949,8 @@
   }
 
   function showStaticFallback(message) {
-    /* لا تُترك عقدة مركَّزة داخل محتوى صار hidden: يُنقل التركيز إلى لافتة
-       الفشل نفسها، وهي أقرب مكافئ منطقي، لا إلى body ولا إلى بداية الصفحة. */
+
+
     var inside = !!(el.controls && document.activeElement &&
                     el.controls.contains(document.activeElement));
     teardownStage();
@@ -2971,12 +2971,12 @@
     if (el.status) { el.status.textContent = text; }
   }
 
-  /* نمطا العرض. الطيّ البصري للقائمة الساكنة لا يُفعَّل إلا بعد أول تركيب
-     تفاعلي ناجح، ويُرفع فورًا عند أي فشل أو عند طلب الدرس الكامل. */
+
+
   function applyViewMode() {
-    /* العرض يبقى عرضًا ما دامت الحالة تفاعلية: لو اشترطنا التركيب لعادت
-       قائمة الدرس كاملة للظهور بين صفحتين — وميض يرى فيه القارئ أول الدرس
-       بدل الصفحة التي ينتقل إليها. */
+
+
+
     var interactive = (state.mode === 'interactive');
     if (el.list) {
       if (interactive) { el.list.setAttribute('data-viewer-active', 'true'); }
@@ -2984,8 +2984,8 @@
     }
     if (el.stage) { el.stage.hidden = !interactive; }
     if (el.zoomWrap) { el.zoomWrap.hidden = !interactive; }
-    /* سمة واحدة على body تحكم كروم وضع العرض: الترويسة تُخفى، والمالك الوحيد
-       لموضع التمرير يعرف أن الأعلى صار للصفحة نفسها. */
+
+
     if (document.body) {
       if (interactive) { document.body.setAttribute('data-viewer-stage', 'on'); }
       else { document.body.removeAttribute('data-viewer-stage'); }
@@ -2994,18 +2994,18 @@
     setStageRunway();
   }
 
-  /* ارتفاع الشريط المقيس هو مصدر الرقم الواحد: حشو الصفحة ولوحة الدروس
-     وسقفها تقرأ المتغيّر نفسه. 132px افتراضيًا والشريط 106px كان يترك
-     134px زيادة في المستند ويسمح للوحة بالرسم فوق الشريط. */
+
+
+
   function setBarHeight() {
     if (!el.controls) { return; }
     var h = Math.round(el.controls.getBoundingClientRect().height);
     if (h > 0) { document.documentElement.style.setProperty('--viewer-bar-h', h + 'px'); }
   }
 
-  /* مساحة التمرير أسفل الصفحة في وضع العرض: تكفي أن يصعد آخر سطر فوق شريط
-     التشغيل، ولا تزيد. 55vh كانت تترك ورقًا ميتًا يقارب ٣٦٠px على صفحة
-     قصيرة؛ القياس اليوم ارتفاع الشريط زائد 24px. */
+
+
+
   function setStageRunway() {
     if (!el.stage || !el.controls) { return; }
     var h = Math.round(el.controls.getBoundingClientRect().height);
@@ -3015,9 +3015,9 @@
 
   var returnObserver = null;
 
-  /* زر الرجوع آخر المستند: لا يُنقر ولا يُرى نصف ظاهر فوق الشريط. المراقب
-     يقيس ما فوق الشريط وحده (rootMargin سالب بارتفاعه) ويمنح is-clear حين
-     يصير الزر كاملًا فوقه. لا مستمع تمرير ولا قراءة تخطيط في كل إطار. */
+
+
+
   function watchReturnReveal(barHeight) {
     if (!el.returnBlock) { return; }
     if (typeof IntersectionObserver !== 'function') {
@@ -3062,17 +3062,17 @@
     return null;
   }
 
-  /* المصدر الوحيد لحالة الإظهار: مفتاح واحد بثلاث قيم — null ≡ NONE
-     و'nav' ≡ PAGES و'motion' ≡ WRITING بمصطلحات ADR-0012 §12 — فقاعدة
-     اللوحة الواحدة مفروضة بنيويًا لا بالاتفاق. لا نقل تلقائي للتركيز عند
-     الفتح، ولا مصيدة تركيز. والنموذج عائم على كل المقاسات بنص §4، فلا فرع
-     تدفق ولا عتبة عرض تبدّل معنى أداة ولا مستمعها ولا مصدر حقيقتها. */
 
-  /* ADR-0012 §8: مؤقت خمول واحد في كل الصفحة. مرجع وحيد على مستوى الوحدة،
-     خارج state.timers كي لا تمسّه مؤقتات الحركة ولا يمسّها. */
+
+
+
+
+
+
+
   var panelTimer = null;
-  /* آخر حركة مؤشر داخل لوحة مفتوحة. النشاط الحديث لا يمنع الطيّ أبدًا،
-     بل يؤجّله دورة كاملة: القارئ الذي يحرّك مؤشره داخل اللوحة لا تُغلق تحته. */
+
+
   var panelActivityAt = 0;
 
   function clearPanelTimer() {
@@ -3082,38 +3082,38 @@
     }
   }
 
-  /* كل استدعاء يلغي القائم قبل جدولة بديله، ولا يجدول شيئًا إن لم تكن لوحة
-     مفتوحة. فلا مؤقت ثانٍ ولا مؤقت لكل لوحة.
-     وADR-0013 §6: أثناء INTERACTIVE_RUNNING عدّ الخمول معلّق — لا يُجدول
-     مؤقت جديد، وأي callback بائت سبق التشغيل لا يطوي اللوحة ما دامت الحالة
-     INTERACTIVE_RUNNING. والإغلاق اليدوي والنقر الخارجي وEscape تبقى عاملة. */
+
+
+
+
+
   function armPanelTimer() {
     clearPanelTimer();
     if (!state.openPanel) { return; }
-    /* شبكة الصفحات مفتوحة: لا خمول يطوي اللوحة. الطيّ بالنقر خارجها أو
-       Escape أو X أو اختيار صفحة، لا بالوقت. */
+
+
     if (jumpOpen()) { return; }
     if (state.phase === 'INTERACTIVE_RUNNING') { return; }
     panelTimer = window.setTimeout(function () {
       panelTimer = null;
       if (!state.openPanel) { return; }
       if (state.phase === 'INTERACTIVE_RUNNING') { return; }
-      /* نشاط خلال الثانيتين الأخيرتين يعني قراءة أو ضبطًا، فيُعاد العدّ
-         من جديد بدل الطيّ. */
+
+
       if (Date.now() - panelActivityAt < 2000) {
         armPanelTimer();
         return;
       }
-      /* الطيّ وحده: لا يوقف محاكاة، ولا يغيّر صفحة، ولا يغيّر وضعًا، ولا
-         يمسّ السرعة ولا شكل القلم. */
+
+
       setOpenPanel(null);
     }, PANEL_IDLE_MS);
   }
 
-  /* ADR-0012 §5: في FULL يظهر زر «صفحات» وحده. وزر «كتابة» hidden بمعناه
-     الدلالي الكامل: لا يبلغه Tab ولا يقع فيه تركيز برمجي. و§9: إن كان
-     التركيز عليه أو داخل لوحته عند الانتقال، يُنقل إلى زر «صفحات» قبل
-     الإخفاء، فلا يضيع إلى body. */
+
+
+
+
   function applyButtonVisibility() {
     var full = (state.phase === 'FULL');
     if (full && el.fabMotion) {
@@ -3124,7 +3124,7 @@
         try { el.fabNav.focus(); } catch (err) { reportSoft(err); }
       }
     }
-    /* «المزيد» متاح دائمًا: السرعة والصور والتخطي والبورد ليست حكرًا على التشغيل. */
+
     if (el.fabMotion) { el.fabMotion.hidden = false; }
   }
 
@@ -3137,7 +3137,7 @@
       if (panel) { panel.hidden = !open; }
       if (btn) { btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
     }
-    /* خطاف تنسيقي مشتق من مصدر الحالة نفسه، لا حالة ثانية ولا مزامنة. */
+
     if (el.controls) {
       if (state.openPanel) {
         el.controls.setAttribute('data-panel-open', state.openPanel);
@@ -3147,9 +3147,9 @@
     }
   }
 
-  /* إغلاق حقيقي لكل لوحة مفتوحة. سمة hidden وحدها لا تكفي: اللوحة modal،
-     فبقاؤها مفتوحة في الطبقة العليا يُعطّل المستند كله وهي مخفية — صفحة
-     تبدو سليمة وكل ضغطة فيها لا تصل، ولا مخرج إلا إعادة التحميل. */
+
+
+
   function closeAllPanels() {
     var keys = ['nav', 'motion'];
     for (var i = 0; i < keys.length; i += 1) {
@@ -3162,11 +3162,11 @@
     applyDisclosure();
   }
 
-  /* المسار الوحيد لفتح لوحة وإغلاقها بنص §7. وإغلاق لوحة يعيد التركيز إلى
-     زر disclosure الذي فتحها إذا كان التركيز داخل اللوحة التي ستُخفى. */
+
+
   function setOpenPanel(key) {
     if (key !== 'nav' && key !== 'motion') { key = null; }
-    /* §12: FULL يسمح بحالة لوحة NONE أو PAGES فقط. */
+
     if (state.openPanel === key) { armPanelTimer(); return; }
     var leaving = state.openPanel;
     if (leaving === 'nav') { closeJump(); }
@@ -3186,8 +3186,8 @@
       if (focusFirst) { try { focusFirst.focus(); } catch (err2) { reportSoft(err2); } }
     }
     applyDisclosure();
-    /* بورد مفتوح: التركيز ملكه، ولا يُسحب منه إلى زر «⋯» عند إغلاق
-       اللوحة التي فُتح منها. */
+
+
     var boardOpen = !!document.querySelector('.pg-lesson-board-dialog[open]');
     if (rescue && !rescue.hidden && !boardOpen) {
       try { rescue.focus(); } catch (err) { reportSoft(err); }
@@ -3199,16 +3199,16 @@
     setOpenPanel(state.openPanel === key ? null : key);
   }
 
-  /* ADR-0013 §3: النقر خارج الطبقة العائمة يطوي اللوحة المفتوحة، فلا يبقى
-     الطيّ رهنًا بالضغط على الزر نفسه ثانيةً ولا بانتظار مهلة الخمول. الطيّ
-     وحده: لا يفتح لوحة، ولا يوقف محاكاة، ولا يغيّر صفحة ولا وضعًا ولا سرعة.
-     والنقر داخل الأدوات يُهمَل هنا فلا يزاحم مبدّلات disclosure ولا يلغي
-     أثرها. وإن كان التركيز داخل اللوحة المنطوية أعاده setOpenPanel إلى
-     زرها فلا يضيع إلى body. */
-  /* اللوحة modal، فنقر الخلفية يصل إلى document وهدفه عنصر <dialog> نفسه —
-     وهو نفس هدف النقر على الحشو الفارغ داخل اللوحة. الفصل بالهندسة: النقطة
-     خارج مستطيل اللوحة خلفية، وداخله ليست خلفية. والضغطة التي تبدأ داخل
-     اللوحة وتنتهي خارجها سحب لا نقر خارجي، فتُتجاهل. */
+
+
+
+
+
+
+
+
+
+
   var pressInsideSheet = false;
 
   function openSheetEl() {
@@ -3243,26 +3243,26 @@
     pressInsideSheet = false;
     if (!open) { return; }
     var target = evt.target;
-    /* عنصر داخل اللوحة نفسها: زر أو شريط تمرير أو قائمة اختيار منسدلة. */
+
     if (target && target !== open && open.contains(target)) { return; }
-    /* أي حوار آخر مفتوح (منتقي الصفحات، بورد الدرس): لا يطوي هذه اللوحة،
-       ولا يطويها النقر على خلفية ذلك الحوار. */
+
+
     var otherDlg = (target && target.closest) ? target.closest('dialog[open]') : null;
     if (otherDlg && otherDlg !== open) { return; }
-    /* الشريط: النقر الذي فتح اللوحة يواصل مساره إلى document بعد showModal،
-       فلا يجوز أن يطويها في اللحظة نفسها. */
+
+
     if (target && target !== open && el.controls && el.controls.contains(target)) { return; }
     var hasPoint = (typeof evt.clientX === 'number' && typeof evt.clientY === 'number' &&
       (evt.clientX !== 0 || evt.clientY !== 0));
-    /* ضغطة بدأت داخل اللوحة: سحب، لا نقر خارجي. */
+
     if (startedInside) { return; }
-    /* النقطة داخل مساحة اللوحة: مساحة فارغة داخلية، لا خلفية. */
+
     if (hasPoint && (pointInSheet(open, evt.clientX, evt.clientY) ||
         pointInSheet(other, evt.clientX, evt.clientY))) { return; }
     setOpenPanel(null);
   }
 
-  /* §9: Escape يغلق اللوحة المفتوحة ويعيد التركيز إلى زرها. */
+
   function onControlsKeydown(evt) {
     if (evt.key !== 'Escape' && evt.key !== 'Esc') { return; }
     if (!state.openPanel) {
@@ -3277,10 +3277,10 @@
     }
   }
 
-  /* المالك الوحيد لموضع التمرير في وضع العرض.
-     عند كل صفحة — تلقائية أو يدوية — يصعد أعلى الصفحة إلى أعلى الشاشة، فلا
-     ترويسة ولا صف نص فوقها. وأثناء الكتابة يتبع القلم: إذا نزل تحت آخر ما
-     يُرى (فوق الشريط) تحرّك الموضع بمقداره. لا كاتب آخر لموضع التمرير. */
+
+
+
+
   function stageTopY() {
     if (!el.stage || el.stage.hidden) { return null; }
     var r = el.stage.getBoundingClientRect();
@@ -3306,7 +3306,7 @@
     var point = (typeof originX === 'number') ? originX - wrapRect.left : null;
     if (on) { el.zoomWrap.setAttribute('data-zoomed', 'true'); }
     else { el.zoomWrap.removeAttribute('data-zoomed'); }
-    /* النقطة التي نُقر عليها تبقى تحت الإصبع: ما كان على بُعد d صار على 2d. */
+
     if (on && point !== null) {
       try { el.zoomWrap.scrollLeft = Math.max(0, point); } catch (err) { reportSoft(err); }
     } else if (!on) {
@@ -3328,7 +3328,7 @@
     var now = Date.now();
     var x = evt.clientX;
     var y = evt.clientY;
-    /* سحب للتمرير الأفقي ليس نقرة. */
+
     if (tapStart && (Math.abs(x - tapStart.x) > 10 || Math.abs(y - tapStart.y) > 10)) {
       lastTapAt = 0;
       tapStart = null;
@@ -3363,8 +3363,8 @@
     if (!b || !b.height) { return; }
     var barH = el.controls ? el.controls.getBoundingClientRect().height : 0;
     var limit = window.innerHeight - barH - 24;
-    /* الهدف أعلى من الحد: خط القلم يبقى في الثلث الأوسط من المساحة المرئية،
-       فيتّسع هامش بين نبضتين ولا يسبق القلم التمرير في الصفحات المزدحمة. */
+
+
     var target = Math.round(limit * 0.62);
     var over = b.bottom - target;
     if (over > 8) {
@@ -3372,7 +3372,7 @@
     }
   }
 
-  /* كل نص مسموع يتبع لغة الشرح المختارة: عربي في العربي وإنجليزي في الإنجليزي. */
+
   var STRINGS = {
     play: { ar: 'تشغيل العرض', en: 'Play' },
     pause: { ar: 'إيقاف مؤقت', en: 'Pause' },
@@ -3416,7 +3416,7 @@
     return out;
   }
 
-  /* أسماء الأزرار المسموعة تتبع اللغة، والنص المرئي لا يتغير. */
+
   function applyAriaLang() {
     var set = function (sel, txt) {
       var n = document.querySelector(sel);
@@ -3430,15 +3430,15 @@
     set('[data-viewer-lang="ar"]', t('langAr'));
     set('[data-viewer-lang="en"]', t('langEn'));
     set('[data-viewer-range]', t('slider'));
-    /* أسماء الألواح المنبثقة وأزرار إغلاقها تبقى عربية دائمًا: محتواها نص عربي
-       مرئي، فالواجهة الإنجليزية تنتهي عند حد اللوح. */
+
+
     var marks = ['toolbar', 'groupLangNav', 'groupLangAudio', 'groupNav'];
     for (var i = 0; i < marks.length; i += 1) { set('[data-a11y="' + marks[i] + '"]', t(marks[i])); }
     var note = document.querySelector('[data-viewer-audio-note]');
     if (note && note.dataset.error === '1') { note.textContent = t('noteError'); }
-    /* لغة الواجهة المُعلنة: الصفحة نفسها عربية (documentElement.lang لا يتغير)،
-       بينما واجهة المشغّل والنصوص المسموعة تعلن اللغة المختارة. محتوى الألواح
-       المنبثقة نص عربي مرئي، فيعلن ar دائمًا كي لا يُقرأ بصوت إنجليزي. */
+
+
+
     var uiLang = (narration.lang === 'en') ? 'en' : 'ar';
     var declare = function (sel, value) {
       var n = document.querySelector(sel);
@@ -3457,14 +3457,14 @@
     var base = t('pageOf', state.current, state.pages.length);
     if (state.reduced) { base += ' — ' + t('reduced'); }
     if (state.mode === 'static') { base += ' — ' + t('fullLesson'); }
-    /* درس بلا شرح مسجل يُعلن ذلك في سطر الحالة دائمًا، لا مرة واحدة عند
-       التهيئة: كل استدعاء لاحق يمر من هنا فلا يُمحى الإعلان. */
+
+
     if (!AUDIO_AVAILABLE && !extra) { extra = t('noNarration'); }
     return extra ? base + ' — ' + extra : base;
   }
 
-  /* الاسم يحمل الرقم الظاهر: قارئ الشاشة وأمر الصوت يجدان «1» في الاسم،
-     لا وصفًا مجرّدًا بلا رقم. مصدر واحد للاسم مع تغيّر الصفحة واللغة. */
+
+
   function markCountLabel() {
     var tile = el.count ? el.count.closest('[data-viewer-disclosure="nav"]') : null;
     if (tile) { tile.setAttribute('aria-label', t('pick') + ' ' + state.current); }
@@ -3477,7 +3477,7 @@
     if (el.next) { el.next.disabled = state.current >= state.pages.length; }
     markJumpCurrent();
     var canAnimate = interactive && state.mounted && !!activePlan && !loading;
-    /* ADR-0012 §10: التعطيل عند طرفي القائمة المغلقة بحالة معلنة. */
+
     if (el.rates && el.rates.length) {
       var shownRate = (state.mode === 'interactive' && NARRATION_MODE && hasNarration(state.current, narration.lang))
         ? effRate() : state.speed;
@@ -3491,11 +3491,11 @@
     }
     markCountLabel();
     if (el.play) {
-      /* اسم الفعل التالي لا وصف الحالة الحالية، والأيقونة تتبعه. وأثناء
-         تحميل صفحة جديدة يبقى الزر على حالته السابقة: لا يقفز إلى «متوقف». */
-      /* الزر لا يُعطَّل بـdisabled: التعطيل يطرد التركيز إلى body ويمحو سبب
-         الانتظار عن العين والأذن. aria-disabled يمنع الفعل ويُبقي التركيز،
-         وaria-busy يُعلن الانتظار ويُظهره في الأيقونة نفسها. */
+
+
+
+
+
       if (loading) {
         el.play.setAttribute('aria-label', t('loadingPage'));
         el.play.setAttribute('title', t('loadingPage'));
@@ -3512,8 +3512,8 @@
         el.play.setAttribute('aria-disabled', (!canAnimate && state.mode === 'interactive') ? 'true' : 'false');
       }
     }
-    /* أزرار لوحة «⋯»: لا تُعطَّل لأن الطالب في وضع القراءة — تُعطَّل فقط حين
-       لا يمكنها الفعل أصلًا. زر يحتاج العرض التفاعلي يدخله ثم يفعل فعله. */
+
+
     if (el.replay) { el.replay.disabled = loading; }
     if (el.skip) { el.skip.disabled = loading; }
     if (el.replayLine) {
@@ -3521,7 +3521,7 @@
         ? (state.running && narration.el && isFinite(narration.el.duration))
         : AUDIO_AVAILABLE);
     }
-    /* درس بلا شرح مسجل: لا شريط نقل يعمل بلا شيء يشغّله. */
+
     if (!AUDIO_AVAILABLE) {
       if (el.play) { el.play.setAttribute('aria-disabled', 'true'); }
       if (el.range) {
@@ -3529,11 +3529,11 @@
         el.range.disabled = true;
       }
     }
-    /* زر القلم: مصدر الحقيقة state.penVisible، والاسم مشتق منه — اسم الفعل
-       التالي لا وصف الحالة القائمة، كزر التشغيل في اللوحة نفسها. ولا
-       aria-pressed مع اسم متغيّر: الحالة تُعلن مرة واحدة لا مرتين. */
+
+
+
     if (el.penToggle) {
-      /* ADR-0013 §2: الاسم يحمل الفعل التالي، والحالة لا تُعلن مرتين. */
+
       el.penToggle.textContent = state.penVisible ? 'إخفاء القلم' : 'إظهار القلم';
       el.penToggle.disabled = loading;
     }
@@ -3541,12 +3541,12 @@
       var bd = document.querySelector('.pg-lesson-board-dialog');
       el.board.setAttribute('aria-pressed', bd && bd.open ? 'true' : 'false');
     }
-    /* ADR-0013 §4 و§5: الاسم في FULL يصدق في وعده — إيماءة واحدة تطلب الدخول
-       والتشغيل معًا. وفي الحالات التفاعلية يحمل معنى العودة إلى العرض الكامل
-       وحده، فلا يعيد الحركة من البداية. */
+
+
+
     if (el.mode) {
-      /* الاسم يصف الفعل: في وضع العرض يعود الزر إلى القراءة، فاسمه «الرجوع
-         للقراءة» بدل «عرض الدرس كاملًا» الذي لم يكن يقول ما يفعله. */
+
+
       el.mode.textContent = interactive
         ? 'الرجوع للقراءة'
         : 'تشغيل العرض التفاعلي لهذه الصفحة';
@@ -3562,10 +3562,10 @@
     }
   }
 
-  /* الصفحة التي يقرأها الطالب الآن تُشتق من الشاشة لا من آخر زر ضُغط: مراقب
-     على كتل الصفحات في شريط منتصف الشاشة، ثم حساب الصفحة التي يقع مركز
-     الشاشة داخلها. فتتبعها كلها: العدّاد والحالة المعلنة والـfragment
-     والموضع المحفوظ واختيار الصفحة في اللوحة. */
+
+
+
+
   var readingObserver = null;
   var primeTimer = null;
   var followLock = false;
@@ -3618,10 +3618,10 @@
     return null;
   }
 
-  /* ADR-0012 §3: يُحمَّل عرض الصفحة الحالية وحدها. لا معامل autoplay في
-     التوقيع، ولا مسار يبدأ حركة إلا بطلب صريح سابق من إيماءة المستخدم.
-     وADR-0013 §4: الطلب العابر يُقرأ هنا مرة واحدة ويُربط بجيل هذا التحميل
-     وحده، فتغيير الصفحة والقفز وHistory وإعادة التحميل تبقى بلا autoplay. */
+
+
+
+
   function loadPage(n) {
     var wanted = startRequested;
     startRequested = false;
@@ -3631,9 +3631,9 @@
 
     var gen = cancelEverything();
     pendingStart = wanted ? gen : null;
-    /* الهدم يقع عند وصول الصفحة الجديدة لا قبل الطلب: الصفحة السابقة تبقى
-       مركّبة ومرئية حتى تُركَّب التالية، فلا يفرغ موضع الصفحة ولا يعود
-       الدرس إلى أوله في أثناء التحميل. */
+
+
+
 
     state.current = n;
     state.mounted = false;
@@ -3673,7 +3673,7 @@
         plan = buildPlan(root);
       } catch (err) {
         reportSoft(err);
-        /* فشل التركيب لا يترك فعلًا مسلَّحًا ينفجر في التركيب التالي. */
+
         pendingAction = null;
         setStatus(statusLine(t('staticView')));
         updateButtons();
@@ -3682,11 +3682,11 @@
 
       activePlan = plan;
       if (!wantStart) { primeNarration(n); }
-      /* ADR-0013 §4: نجاح التحميل مع طلب صالح يُكمل الإيماءة نفسها في دورة
-         واحدة: تُفتح لوحة «كتابة» بمسار اللوحة الواحد، ثم تبدأ الحركة على
-         النسخة inline المركّبة، ثم ينتقل التركيز إلى زر «إيقاف مؤقت» — واسمه
-         صار كذلك لأن startAnimation ضبطت الجريان وحدّثت الأزرار تزامنيًا.
-         ولا طلب ولا فشل ولا جيل بائت يبدأ حركة، فيبقى العرض الثابت وحده. */
+
+
+
+
+
       if (wantStart) {
         startAnimation();
         if (el.play && el.play.getAttribute('aria-disabled') !== 'true') {
@@ -3695,7 +3695,7 @@
         runPending();
       } else {
         setStatus(statusLine(t('ready')));
-        /* المدة تظهر قبل التشغيل: تحميل بيانات المقطع فقط، بلا تشغيل. */
+
         if (NARRATION_MODE && hasNarration(state.current, narration.lang)) {
           loadNarration(state.generation, state.current, narration.lang, false);
         }
@@ -3708,15 +3708,15 @@
       if (isStale(gen)) { return; }
       reportSoft(err);
       pendingAction = null;
-      /* §12: أي فشل نهائي يعود بالوضع إلى FULL مع تنظيف كامل. */
+
       returnToFull('تعذّر تحميل العرض التفاعلي لهذه الصفحة. المحتوى الكامل معروض أدناه.');
     });
   }
 
   /* ---------- المعالجات ---------- */
 
-  /* fragment حقيقي فقط: #page-N. لا Router، ولا Query Parameters، ولا مسار
-     وهمي. pushState وreplaceState لا يسببان تمريرًا أصليًا إلى القائمة. */
+
+
   function setFragment(n, replace) {
     var target = '#page-' + n;
     var canHistory = !!(window.history && window.history.pushState &&
@@ -3732,9 +3732,9 @@
     window.setTimeout(function () { state.hashLock = false; }, 0);
   }
 
-  /* ADR-0012 §2: في FULL يحدّث اختيار الصفحة الـfragment ويحرّك القراءة إلى
-     الصفحة المقصودة، ويبقى الوضع FULL بلا انتقال وبلا أي fetch. وفي الوضع
-     التفاعلي يحمّل الصفحة وينتهي إلى INTERACTIVE_IDLE بلا autoplay. */
+
+
+
   function goTo(n, fromHistory) {
     if (n < 1 || n > state.pages.length) { return; }
     cancelAdvance();
@@ -3755,12 +3755,12 @@
     loadPage(n);
   }
 
-  /* ADR-0012 §12: انتقالات الوضع كلها من هذا المسار الواحد، وmode مشتق من
-     phase هنا وحده فلا يُكتب في أي موضع آخر.
-     وADR-0013 §6 و§7: اقتران الحالة بمهلة اللوحة يقع هنا وحده، لا في كل
-     مسار خروج على حِدة. الدخول إلى INTERACTIVE_RUNNING يلغي أي timeout
-     قائم، والخروج منه إلى PAUSED أو IDLE يبدأ عدًّا كاملًا جديدًا إن بقيت
-     لوحة مفتوحة. */
+
+
+
+
+
+
   function setPhase(next) {
     var prev = state.phase;
     state.phase = next;
@@ -3789,7 +3789,7 @@
   function resumeAnimation() {
     if (!state.paused) { return; }
     state.paused = false;
-    /* الإيقاف المؤقت لا يلغي التقدّم التلقائي: الطالب يكمل من حيث توقف. */
+
     autoAdvance = true;
     var r = state.resume;
     if (r && !isStale(r.gen)) {
@@ -3810,10 +3810,10 @@
     updateButtons();
   }
 
-  /* تشغيل العرض يبدأ الحركة من الحالة الجاهزة على النسخة inline المركّبة
-     نفسها: لا جلب جديد، ولا نسخة ثانية، ولا مسار autoplay إضافي. وهو
-     الموضع الوحيد الذي يُنشأ فيه القلم بنص §11. */
-  /* runPlan: the only entry to the animation engine (called from startAnimation). */
+
+
+
+
   function runPlan(gen, root, plan, saved, onDone) {
     autoAdvance = true;
     state.prop = plan;
@@ -3823,19 +3823,19 @@
     state.startAt = 0;
     state.startTime = 0;
     state.at = 0;
-    /* صفحة بلا مقطع: stopSync يعيد العامل إلى 1 ويُبقي السلوك كما هو اليوم. */
+
     stopSync();
     sync.total = planWork(effRate());
     sync.done = 0;
     applyLineWindows();
-    /* نوافذ السطور تُحسب هنا، فمؤشر القفزة يُقرأ بعدها لا قبلها: قراءته
-       قبل applyLineWindows تجد النوافذ القديمة فتعيد الصفحة إلى أول سطر. */
+
+
     if (fromTime > 0) { fromIdx = queueIndexAt(fromTime); }
     prepare();
     if (state.penVisible) { ensurePen(activeRoot); }
     if (NARRATION_MODE) {
-      /* الشرح المسجل يبدأ مع أول حرف، من إيماءة Play نفسها. ويبدأ من
-         موضع القفزة نفسه: بلا تمريره هنا يعود الصوت إلى الصفر. */
+
+
       startNarration(gen, fromTime);
     } else {
       try { Sound.unlock(); } catch (err) { reportSoft(err); }
@@ -3849,7 +3849,7 @@
     setStatus(statusLine(t('playing')));
     updateButtons();
     if (fromIdx > 0) {
-      /* إعادة جملة: ما قبل المقطع يُعرض مكتملًا، والقلم يبدأ من أول عنصر فيه. */
+
       for (var pi = 0; pi < fromIdx && pi < state.queue.length; pi += 1) {
         try { completeItem(state.queue[pi]); sync.done += (state.queue[pi].__work || 0); } catch (err) { reportSoft(err); }
       }
@@ -3877,8 +3877,8 @@
 
   function onPlayPause() {
     if (!AUDIO_AVAILABLE && state.phase === 'FULL') { return; }
-    /* النقر المتكرر أثناء التحميل أو في حالة لا تسمح بالحركة لا يفعل شيئًا:
-       الزر لم يعد disabled، فالمنع هنا. */
+
+
     if (el.play && el.play.getAttribute('aria-disabled') === 'true') { return; }
     if (!NARRATION_MODE) { try { Sound.unlock(); } catch (err) { reportSoft(err); } }
     if (state.mode !== 'interactive') { enterInteractive(); return; }
@@ -3887,15 +3887,15 @@
     startAnimation();
   }
 
-  /* ADR-0012 §3: الدخول التفاعلي بفعل مستخدم صريح ومقصود من زر مخصص داخل
-     لوحة «صفحات». ولا يستدعيه تحميل صفحة ولا fragment ولا تنقل بالتاريخ
-     ولا اختيار صفحة.
-     وADR-0013 §4: الإيماءة نفسها تطلب الدخول والتشغيل معًا، فتُطوى لوحة
-     «صفحات» بمسار اللوحة الواحد، ويُسجَّل طلب بدء واحد، ثم يبدأ التحميل.
-     و§12 المعدَّل: لا تبدأ الحركة قبل نجاح التحميل وبناء الخطة، فطور
-     INTERACTIVE_LOADING باقٍ ولا يُتجاوز فشل الشبكة أو التحليل. */
-  /* لوحة «⋯» في وضع القراءة: كل زر يحتاج العرض التفاعلي يدخله ثم يؤدي فعله،
-     كما يفعل زر التشغيل. لا زر يجيب نقرةً بصمت. */
+
+
+
+
+
+
+
+
+
   function runOrEnter(action, quiet) {
     if (state.mode === 'interactive') { action(); return; }
     pendingAction = action;
@@ -3911,42 +3911,42 @@
   function enterInteractive(quiet) {
     if (state.phase !== 'FULL') { return; }
     setOpenPanel(null);
-    /* ADR-0008: تقليل الحركة يمنع البدء التلقائي عند دخول وضع العرض. الصفحة
-       تُعرض كاملة، والتشغيل فعل الطالب وحده من زر التشغيل.
-       وquiet: فعل لا يحتاج الحركة (القلم) يدخل الوضع بلا رفع راية البدء،
-       فلا يبدأ الشرح من زر لا يقول إنه يشغّل. */
+
+
+
+
     startRequested = quiet ? false : !state.reduced;
     loadPage(state.current);
   }
 
-  /* ADR-0012 §13: العودة إلى FULL — بطلب المستخدم أو بفشل — تنفّذ التنظيف
-     الكامل الإلزامي بترتيبه. وهي idempotent: تُستدعى أكثر من مرة بلا خطأ
-     وبلا أثر جانبي مختلف، وبلا اعتماد على وجود عقدة أو مؤقت أو طلب. */
+
+
+
   function returnToFull(message) {
-    /* من كان يحمل التركيز قبل الخروج: زر الرجوع أسفل الصفحة يختفي
-       بخروج الوضع، فلا يُترك التركيز على body. */
+
+
     var focusOrigin = document.activeElement;
     bumpGeneration();                          /* 1  إبطال الجيل */
-    abortFetch();                              /* 2  AbortController.abort */
-    clearAllTimers();                          /* 3  مؤقتات الحركة كلها */
-    stopNarration();                           /* 3أ الشرح المسجل */
-    clearPanelTimer();                         /* 4  مؤقت اللوحة */
-    startRequested = false;                    /* ADR-0013 §8: إلغاء الطلب */
+    abortFetch();                              
+    clearAllTimers();                          
+    stopNarration();                           
+    clearPanelTimer();                         
+    startRequested = false;                    
     pendingStart = null;
     state.running = false;
     state.paused = false;
-    state.resume = null;                       /* 5  حذف نقطة الاستئناف */
+    state.resume = null;                       
     if (activeSaved) {
       restoreAll(activeSaved);
       activeSaved = null;
     }
-    destroyPen();                              /* 6  إزالة القلم */
-    teardownStage();                           /* 7  إزالة SVG المضمَّن inline */
-    if (el.stage) { el.stage.hidden = true; }  /* 8  تفريغ المسرح وإخفاؤه */
-    state.mounted = false;                     /* 9  إزالة حالة viewer النشطة */
+    destroyPen();                              
+    teardownStage();                           
+    if (el.stage) { el.stage.hidden = true; }  
+    state.mounted = false;                     
     setPhase('FULL');
-    if (el.list) { el.list.removeAttribute('data-viewer-active'); } /* 10 إظهار الـ22 */
-    closeAllPanels();                          /* 11 إغلاق اللوحات إغلاقًا حقيقيًا */
+    if (el.list) { el.list.removeAttribute('data-viewer-active'); } 
+    closeAllPanels();                          
     /* 12 منع callbacks القديمة من أي أثر: عدّاد الأجيال في الخطوة 1 يُبطلها
        صامتًا، فكل callback يتحقق من جيله قبل أي أثر. */
     if (el.notice) {
@@ -3960,14 +3960,14 @@
     applyViewMode();
     updateButtons();
     setStatus(statusLine(message ? t('staticContent') : ''));
-    /* هدم المسرح يُسقط ارتفاع المستند فيقفز التمرير إلى الأعلى؛ تُعاد الصفحة
-       الحالية إلى موضعها، ويُقفل تتبّع القراءة لحظة الانتقال حتى لا يُسجَّل
-       القفز صفحةً قرأها الطالب. */
+
+
+
     followLock = true;
     restoreTo(state.current);
     window.setTimeout(function () { followLock = false; }, 250);
-    /* تركيز الكيبورد لا يسقط إلى body: من خرج بزره يعود إلى عنوان
-       الصفحة التي كان عليها، فيكمل Tab من موضعه. */
+
+
     if (focusOrigin && el.returnBlock && el.returnBlock.contains(focusOrigin)) {
       var heading = document.querySelector('.lesson-page[data-current] h2') ||
         document.querySelector('.page-lesson h1');
@@ -3985,18 +3985,18 @@
     returnToFull(null);
   }
 
-  /* زر أسفل الصفحة المفردة يقول فعلًا واحدًا: الرجوع إلى القراءة. لا
-     يُمرّ بـonToggleMode الذي يدخل العرض لو اختلفت الحالتان. */
+
+
   function onReturnReading() {
     if (!NARRATION_MODE) { try { Sound.unlock(); } catch (err) { reportSoft(err); } }
     if (state.phase === 'FULL') { return; }
     returnToFull(null);
   }
 
-  /* قائمة الصفحات داخل لوحة «الصفحات»: زرّ واحد يعرض الموضع الحالي مثل شريط
-     التشغيل، ويفتح قائمة قابلة للتمرير بدل <select> الأصلي الذي يرسم سهمه
-     بعيدًا عن الرقم. التركيز يبقى على الزر (نمط combobox)، والصفحة المتحركة
-     تُعلن لقارئ الشاشة عبر aria-activedescendant على الزر نفسه. */
+
+
+
+
   var jumpIndex = 0;
 
   function jumpOptions() {
@@ -4007,8 +4007,8 @@
     return !!(el.jumpList && !el.jumpList.hidden);
   }
 
-  /* عدد خلايا الصف الأول كما رُسم: الصف الواحد هو كل خلية تشاركه أعلى
-     حدوده. لا ثابت 6 هنا، فالعمود يتغيّر مع العرض. */
+
+
   function jumpColumns() {
     var opts = jumpOptions();
     if (!opts.length) { return 1; }
@@ -4021,8 +4021,8 @@
     return n || 1;
   }
 
-  /* صفحة واحدة من الشبكة: أعمدة الصف في عدد الصفوف الظاهرة، لا رقم ثابت
-     صار بعيدًا عن الشبكة منذ صارت ستة أعمدة. */
+
+
   function jumpPageStep() {
     var opts = jumpOptions();
     var cols = jumpColumns();
@@ -4039,9 +4039,9 @@
   }
 
   function markJumpCurrent() {
-    /* حبّة شيت الصفحات تعرض الرقم والإجمالي كما في النموذج المرجعي. حبّة
-       الشريط السفلي وحدها تعرض الرقم بلا إجمالي: قرار المالك هناك لاختصار
-       المساحة، ولا ينسحب على الشيت. */
+
+
+
     var total = (state.pages && state.pages.length) ? state.pages.length : 0;
     if (el.jumpValue) {
       el.jumpValue.textContent = t('pageOf', state.current, total);
@@ -4072,9 +4072,9 @@
     }
   }
 
-  /* الشبكة طبقة معلّقة داخل اللوحة: تبدأ أسفل صفّ العنوان وتمتد إلى حشو
-     اللوحة السفلي، فتبقى «الصفحات» وزر الإغلاق ظاهرين فوقها دائمًا، ويُمرَّر
-     ما لا يتّسع داخلها. لا تدفع شيئًا ولا تغيّر ارتفاع اللوحة. */
+
+
+
   function placeJumpList() {
     if (!el.jumpList) { return; }
     var sheet = el.jumpList.closest('.viewer-sheet');
@@ -4085,7 +4085,7 @@
     var top = box.top + px('borderTopWidth') + px('paddingTop');
     var head = sheet.querySelector('.viewer-sheet-head');
     if (head) { top = head.getBoundingClientRect().bottom + 6; }
-    /* أسفل الشبكة هو أعلى الحبّة: الحبّة وزر التشغيل يبقيان ظاهرين تحتها. */
+
     var bottom = box.bottom - px('paddingBottom');
     if (el.jump) {
       var pill = el.jump.getBoundingClientRect();
@@ -4098,8 +4098,8 @@
     el.jumpList.style.maxBlockSize = 'none';
   }
 
-  /* اللوحة تنمو إلى أعلى والشبكة مفتوحة، والحبّة وزر التشغيل مثبّتان أسفلها،
-     فيبقى موضع الحبّة كما هو بالبكسل. */
+
+
   function growJumpSheet(on) {
     if (!el.jumpList) { return; }
     var sheet = el.jumpList.closest('.viewer-sheet');
@@ -4108,7 +4108,7 @@
 
   function openJump() {
     if (!el.jumpList || jumpOpen()) { return; }
-    /* الشبكة مفتوحة: لا مؤقّت خمول يطوي اللوحة تحت يد القارئ. */
+
     clearPanelTimer();
     markJumpCurrent();
     el.jumpList.hidden = false;
@@ -4122,14 +4122,14 @@
       if (parseInt(opts[i].getAttribute('data-page'), 10) === state.current) { at = i; }
     }
     setJumpIndex(at, false);
-    /* الصفحة الحالية في وسط الشبكة عند الفتح، فلا يبدأ الطالب من أولها. */
+
     var cur = opts[at];
     if (cur) {
       el.jumpList.scrollTop = Math.max(0, cur.offsetTop - (el.jumpList.clientHeight - cur.offsetHeight) / 2);
     }
   }
 
-  /* الإغلاق لا ينقل التركيز: التركيز لم يغادر الزر أصلًا. */
+
   function closeJump() {
     if (!el.jumpList || !jumpOpen()) { return; }
     el.jumpList.hidden = true;
@@ -4143,7 +4143,7 @@
     armPanelTimer();
   }
 
-  /* تغيير المقاس والشبكة مفتوحة: يُعاد حساب الحدّ حتى لا تعود فوق العنوان. */
+
   window.addEventListener('resize', function () {
     if (jumpOpen()) { placeJumpList(); }
     setStageRunway();
@@ -4159,9 +4159,9 @@
     if (isNaN(num)) { return; }
     if (state.openPanel === 'nav') { setOpenPanel(null); }
     if (num === state.current) { return; }
-    /* اختيار صفحة يعني تشغيلها: يُنقل الموضع إلى الصفحة المختارة أولًا، ثم
-       يبدأ العرض منها. قبل ذلك كان enterInteractive يحمّل state.current
-       فيُهمَل الرقم المختار في وضع القراءة. */
+
+
+
     if (state.phase === 'FULL') { goTo(num, false); enterInteractive(); return; }
     goTo(num, false);
   }
@@ -4172,27 +4172,27 @@
     var gen = cancelEverything();
     try { Sound.stop(); } catch (err) { reportSoft(err); }
     destroyPen();
-    /* محرك V-2 يحفظ النص الأصلي في state.saved، فالاسترجاع بلا شرط، وrestoreAll لا تفعل شيئًا إن لم يُحفظ شيء. */
+
     restoreAll();
     state.generation = gen;
     setPhase('INTERACTIVE_IDLE');
     updateButtons();
     setStatus(statusLine(t('shownFull')));
-    /* الفعل وقع (الوضع الكامل وسطر الحالة) ثم تُطوى اللوحة، فلا تبقى نافذة
-       تغطي الصفحة التي طُلب عرضها كاملة. والتخطي يلغي أي انتقال منتظر:
-       البقاء على هذه الصفحة هو معنى التخطي. */
+
+
+
     cancelAdvance();
     setOpenPanel(null);
-    /* الشريط لا يعرض موضعًا لا يملكه الصوت: يُصفَّر ثم تُقرأ مدة المقطع. */
+
     if (NARRATION_MODE && hasNarration(state.current, narration.lang)) {
       loadNarration(state.generation, state.current, narration.lang, false);
     }
     paintProgress();
   }
 
-  /* إعادة التشغيل فعل صريح من المستخدم، فتعمل في تقليل الحركة أيضًا.
-     ترفع الجيل وتلغي العمل السابق عبر startAnimation، ولا تعيد الجلب إلا
-     إذا لم تكن هناك نسخة مركّبة صالحة — وحينها تنتهي إلى IDLE بلا حركة. */
+
+
+
   function onReplay() {
     if (state.mode !== 'interactive') { runOrEnter(onReplay); return; }
     if (state.mounted && activeRoot && activePlan) { startAnimation(); return; }
@@ -4203,13 +4203,13 @@
     loadPage(state.current);
   }
 
-  /* ADR-0012 §10: خطوة واحدة بين عناصر القائمة المغلقة، ولا تجاوز للطرفين.
-     وتغيير السرعة لا يعيد الحركة من أولها ولا يبدأها إن كانت متوقفة. */
-  /* السرعة من الأزرار المعلنة: المعدّلات الحقيقية وحدها، والضغط يعكس الحالة. */
+
+
+
   function onRateClick(evt) {
     var v = parseFloat(evt.currentTarget.getAttribute('data-viewer-rate'));
     if (!(v > 0)) { return; }
-    /* المعدّل هو ما يسميه الزر بالضبط، ولو لم يكن في سلّم الدرجات القديم. */
+
     var idx = SPEEDS.indexOf(v);
     state.speedIndex = idx >= 0 ? idx : SPEEDS.length - 1;
     state.speed = v;
@@ -4219,7 +4219,7 @@
     updateButtons();
   }
 
-  /* مفاتيح الشريط تتبع الاتجاه المرئي: يمين/فوق يتقدّم، يسار/تحت يرجع. */
+
   function onRangeKey(evt) {
     var k = evt.key;
     var big = evt.shiftKey ? 10 : 2;
@@ -4239,7 +4239,7 @@
     onRangeInput({ type: 'change', target: el.range });
   }
 
-  /* شريط التقدّم: سحب أو نقر أو أسهم/Home/End — والقلم يلحق بساعة الصوت. */
+
   function onRangeInput(evt) {
     var v = parseFloat(evt.target.value);
     if (!isFinite(v)) { return; }
@@ -4248,21 +4248,21 @@
     var t = (a && isFinite(a.duration)) ? f * a.duration : 0;
     if (evt.type === 'change') {
       rangeBusy = false;
-      /* عند الإفلات تُطابق الصفحة الموضع: يُعاد بناؤها من النقطة المطلوبة. */
+
       if (resyncToTime(t, state.paused, f >= 0.995)) { paintProgress(true); return; }
       seekToFraction(f);
       paintProgress(true);
       return;
     }
-    /* أثناء السحب: الصوت والشريط يتحركان مع الإصبع، والصفحة تلحق عند الإفلات.
-       الشريط ملك الإصبع حتى الإفلات: بلا هذا القفل يكتب paintProgress قيمة
-       التقدّم الحالية فوق قيمة السحب، فيصل حدث change بـ0 ويقفز إلى الصفر. */
+
+
+
     rangeBusy = true;
     seekToFraction(f);
   }
 
-  /* أعد الجملة: يعود إلى بداية المقطع المنطوق الذي يحتوي الزمن الحالي. */
-  /* أعد الجملة: يُعاد تشغيل الكتابة والصوت معًا من أول عنصر في المقطع الحالي. */
+
+
   function onReplayLine() {
     if (state.mode !== 'interactive') { runOrEnter(onReplayLine); return; }
     var a = narration.el;
@@ -4301,13 +4301,13 @@
     }
     if (b) { b.click(); }
     updateButtons();
-    /* البورد يُفتح على الصفحة نفسها: لا شيت خلفه يحجب النص عن الكتابة. */
+
     if (state.openPanel) { setOpenPanel(null); }
   }
 
-  /* شريط التقدّم: القيمة والزمن والنص المعلن، مرتين في الثانية. */
-  /* الشريط يقيس ما يُعرض لا ما يُسمع: نسبة عمل الخطة المنجز، فتصل إلى النهاية
-     مع آخر شيء مرئي على الصفحة. والزمنان يبقيان زمن المقطع. */
+
+
+
   var rangeBusy = false;
 
   function progressFraction() {
@@ -4324,7 +4324,7 @@
     var at = (a && isFinite(a.currentTime)) ? a.currentTime : 0;
     var frac = progressFraction();
     if (!isFinite(frac)) { frac = 0; }
-    /* أثناء التحميل لا نمسح الزمن الكلي المعروف: 0:00 ليس خبرًا صادقًا. */
+
     if (el.total && dur > 0) { el.total.textContent = fmtTime(dur); }
     if (el.cur && dur > 0) { el.cur.textContent = fmtTime(at); }
     if (el.range) {
@@ -4343,14 +4343,14 @@
         state.lastDur = dur;
         el.range.setAttribute('aria-valuetext', speak(dur));
       } else if (state.lastDur > 0) {
-        /* بيانات الصفحة الجديدة لم تصل بعد: لا ندّعي مدة 0:00. */
+
         el.range.setAttribute('aria-valuetext', speak(state.lastDur));
       }
     }
   }
 
-  /* موضع الشريط -> زمن المقطع، فيقفز الصوت إلى النسبة نفسها من المقطع
-     ويُضبط عمل الخطة على النسبة، ثم يُعاد رسم الشريط من الحالة الجديدة. */
+
+
   function seekToFraction(frac) {
     var a = narration.el;
     if (!a || !isFinite(a.duration) || a.duration <= 0) { return; }
@@ -4358,23 +4358,23 @@
     var target = clampNum(f * a.duration, 0, a.duration);
     try { a.currentTime = target; } catch (err) { reportSoft(err); }
     if (sync.total > 0) { sync.done = f * sync.total; }
-    /* بلا force: الشريط الذي تحت الإصبع لا يُكتب من التقدّم. */
+
     paintProgress();
   }
 
-  /* فهرس أول عنصر لم يكتمل عند زمن معيّن: ما قبله مكتوب، وما بعده لم يُكتب. */
+
   function queueIndexAt(t) {
     var last = 0, i;
     for (i = 0; i < state.queue.length; i += 1) {
       var it = state.queue[i];
-      if (!it.__win) { continue; }                 /* شكل/رسم: يبقى في مكانه */
+      if (!it.__win) { continue; }                 
       if (it.__win.end <= t + 0.02) { last = i + 1; } else { return i; }
     }
-    return clampNum(last, 0, state.queue.length);   /* كل السطور انتهت: الرسوم تكمل */
+    return clampNum(last, 0, state.queue.length);   
   }
 
-  /* سحب الشريط: يُعاد بناء الصفحة عند الزمن المطلوب — المكتوب قبل النقطة
-     يظهر كاملًا، وما بعدها يعود فارغًا ثم يُكتب من جديد. */
+
+
   function resyncToTime(t, keepPaused, noAdvance) {
     if (state.mode !== 'interactive' || !state.mounted || !activeRoot || !activePlan) { return false; }
     var a = narration.el;
@@ -4384,16 +4384,16 @@
     state.suppressAdvance = !!noAdvance;
     state.startAt = idx;
     state.startTime = clampNum(t, 0, a.duration);
-    /* لا نبدأ تشغيلًا لم يبدأه زر التشغيل أو الانتقال التلقائي. */
+
     var wasPlaying = (state.running && !state.paused);
     state.suppressPlay = !wasPlaying;
     startAnimation();
     state.suppressPlay = false;
     if (!wasPlaying && state.running && !state.paused) {
       pauseAnimation();
-      autoAdvance = true;      /* الإيقاف برمجي لا من المستخدم */
+      autoAdvance = true;      
     }
-    /* مصدر واحد للحقيقة بعد أي قفزة: الشريط والنسبة والزمن كلهم من الموضع. */
+
     if (sync.total > 0 && isFinite(a.duration) && a.duration > 0) {
       sync.done = clampNum(t / a.duration, 0, 1) * sync.total;
     } else {
@@ -4409,17 +4409,17 @@
     if (next < 0 || next >= SPEEDS.length) { return; }
     state.speedIndex = next;
     state.speed = SPEEDS[next];
-    /* السرعة تحرك الاثنين معًا: تأخيرات القلم وplaybackRate للصوت. */
+
     if (narration.el) {
       try { narration.el.playbackRate = effRate(); } catch (err) { /* تجاهل */ }
     }
     updateButtons();
   }
 
-  /* ADR-0012 §11: الاختيار للجلسة الحالية فقط في ذاكرة الصفحة. لا Storage
-     ولا Cookie ولا persistence في الـURL، فإعادة التحميل تعيد الافتراضي.
-     الإخفاء يزيل القلم من DOM ولا يوقف عرضًا ولا يغيّر صفحة ولا وضعًا ولا
-     سرعة، والإظهار أثناء الجريان يعيد إنشاءه فيلحق بالحرف التالي وحده. */
+
+
+
+
   function setPenVisibility(on) {
     var next = !!on;
     if (state.penVisible === next) { return; }
@@ -4510,8 +4510,8 @@
       el.langBtns = controls.querySelectorAll('[data-viewer-lang]');
       el.panelNav = controls.querySelector('[data-viewer-panel="nav"]');
       el.panelMotion = controls.querySelector('[data-viewer-panel="motion"]');
-      /* Escape قد يُغلق الحوار بـcancel قبل أن يصل المفتاح إلى معالج
-         الشريط، فيبقى state.openPanel وaria-expanded على «مفتوح». */
+
+
       var panelList = [el.panelNav, el.panelMotion];
       for (var pn = 0; pn < panelList.length; pn += 1) {
         if (!panelList[pn]) { continue; }
@@ -4533,8 +4533,8 @@
       var stage = document.createElement('div');
       stage.className = 'lesson-stage';
       stage.hidden = true;
-      /* غلاف تمرير أفقي للصفحة: التكبير يوسّع الصفحة داخله، فلا يخرج تمرير
-         أفقي إلى المستند. */
+
+
       var zoomWrap = document.createElement('div');
       zoomWrap.className = 'lesson-stage-zoom';
       zoomWrap.hidden = true;
@@ -4556,8 +4556,8 @@
         state.reduced = !!mq.matches;
       }
 
-      /* صفوف القائمة تُبنى من القائمة الساكنة نفسها، فمصدر الحقيقة واحد،
-         ولا يُقرأ manifest وقت التشغيل. */
+
+
       var frag = document.createDocumentFragment();
       for (var oi = 0; oi < pages.length; oi += 1) {
         var row = document.createElement('li');
@@ -4566,7 +4566,7 @@
         row.setAttribute('role', 'option');
         row.setAttribute('data-page', String(pages[oi].index));
         row.setAttribute('aria-selected', 'false');
-        /* الشبكة تعرض الرقم وحده، والعدد الكلي مكتوب مرة واحدة في الزر. */
+
         row.textContent = String(pages[oi].index);
         frag.appendChild(row);
       }
@@ -4575,7 +4575,7 @@
       el.prev.addEventListener('click', function () { goTo(state.current - 1, false); });
       el.next.addEventListener('click', function () { goTo(state.current + 1, false); });
       el.jump.addEventListener('click', function () {
-        /* نقرة ثانية على الزر والشبكة مفتوحة لا تفعل شيئًا: لا طيّ ولا قفز. */
+
         if (jumpOpen()) { return; }
         openJump();
       });
@@ -4589,9 +4589,9 @@
             k === 'Home' || k === 'End' || k === 'PageDown' || k === 'PageUp') {
           el.jumpList.setAttribute('data-kbd', 'true');
         }
-        /* الشبكة مصفوفة: السهم الرأسي ينتقل صفًّا كاملًا، والأفقي خلية
-           واحدة في اتجاه RTL. عدد الأعمدة يُقاس من الصف المرسوم لا من
-           رقم ثابت، فيبقى صحيحًا عند 5 أعمدة تحت 364px. */
+
+
+
         var cols = jumpColumns();
         if (k === 'ArrowDown') { ev.preventDefault(); setJumpIndex(jumpIndex + cols, true); }
         else if (k === 'ArrowUp') { ev.preventDefault(); setJumpIndex(jumpIndex - cols, true); }
@@ -4606,7 +4606,7 @@
           var pick = jumpOptions()[jumpIndex];
           if (pick) { pickJump(parseInt(pick.getAttribute('data-page'), 10)); }
         } else if (k === 'Escape') {
-          /* Escape يطوي القائمة وحدها، ولا يطوي اللوحة معها. */
+
           ev.preventDefault();
           ev.stopPropagation();
           closeJump();
@@ -4615,8 +4615,8 @@
         }
         armPanelTimer();
       });
-      /* الشبكة طبقة فوق الحبّة، فنقرة داخلها لا تسحب التركيز من الزر: يبقى
-         التركيز وaria-activedescendant على الزر، ويعمل Escape كما هو. */
+
+
       el.jumpList.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
       el.jumpList.addEventListener('keydown', function (ev) {
         if (ev.key !== 'Escape' || !jumpOpen()) { return; }
@@ -4630,7 +4630,7 @@
         if (!row) { return; }
         pickJump(parseInt(row.getAttribute('data-page'), 10));
       });
-      /* نقرة داخل اللوحة وخارج القائمة تطوي القائمة وحدها. */
+
       el.panelNav.addEventListener('click', function (ev) {
         if (!jumpOpen()) { return; }
         if (ev.target && ev.target.closest && ev.target.closest('.viewer-picker')) { return; }
@@ -4662,13 +4662,13 @@
         el.zoomWrap.addEventListener('pointerdown', onStageTapDown);
         el.zoomWrap.addEventListener('pointerup', onStageTap);
       }
-      /* حركة المؤشر داخل اللوحة نشاط يُسجَّل وقته فقط. */
+
       var lastArmAt = 0;
       for (var sm = 0; sm < el.sheets.length; sm += 1) {
         el.sheets[sm].addEventListener('pointermove', function () {
           panelActivityAt = Date.now();
-          /* النشاط يعيد عدّ الخمس ثوانٍ من جديد، فلا تُغلق اللوحة تحت يد
-             تقرأ أو تضبط. والتقييد بنصف ثانية يمنع إعادة جدولة عند كل بكسل. */
+
+
           if (state.openPanel && Date.now() - lastArmAt > 500) {
             lastArmAt = Date.now();
             armPanelTimer();
@@ -4679,33 +4679,33 @@
       for (var lb = 0; lb < el.langBtns.length; lb += 1) {
         el.langBtns[lb].addEventListener('click', onLangClick);
       }
-      /* سطر الحالة منطقة إعلان صامتة فقط: لا عنوان ولا نقر، والشريط هو الموضع. */
+
       el.fabNav.addEventListener('click', function () { onDisclosureClick('nav'); });
       el.fabMotion.addEventListener('click', function () { onDisclosureClick('motion'); });
       controls.addEventListener('keydown', onControlsKeydown);
       controls.addEventListener('focusin', function (evt) { state.lastFocus = evt.target; });
-      /* ADR-0012 §8: مصادر إعادة الضبط محصورة في click وتنشيط زر وkeydown
-         وchange وfocusin داخل أدوات التحكم. ولا mousemove ولا scroll ولا
-         callbacks الحركة. مستمع واحد لكل نوع على الحاملة الواحدة. */
+
+
+
       controls.addEventListener('click', armPanelTimer);
       controls.addEventListener('keydown', armPanelTimer);
       controls.addEventListener('change', armPanelTimer);
       controls.addEventListener('focusin', armPanelTimer);
       document.addEventListener('click', onDocumentClick);
-      /* Escape يعيد الصفحة إلى 1x ولو كان التركيز خارج الشريط (بعد نقرة على
-         الصفحة). اللوحة المفتوحة تبقى لمعالج الشريط وحده. */
+
+
       document.addEventListener('keydown', function (evt) {
         if (evt.key !== 'Escape' && evt.key !== 'Esc') { return; }
         if (state.openPanel || !isZoomed()) { return; }
         setZoom(false);
       });
-      /* بداية الضغطة تُقرأ في مرحلة الالتقاط قبل أي معالجة أخرى، فالطيّ لا
-         يخلط سحبًا بنقر خارجي. */
+
+
       document.addEventListener('pointerdown', onDocumentPointerDown, true);
       window.addEventListener('popstate', onHistoryNav);
       window.addEventListener('hashchange', onHistoryNav);
 
-      /* الشريط يتغيّر ارتفاعه مع الخط والالتفاف: المتغيّر يُعاد ضبطه معه. */
+
       if (window.ResizeObserver && el.controls) {
         new window.ResizeObserver(setBarHeight).observe(el.controls);
       }
@@ -4716,14 +4716,14 @@
         else if (typeof mq.addListener === 'function') { mq.addListener(onMq); }
       }
 
-      /* ADR-0012 §4: نموذج تفاعل واحد على كل المقاسات، فلا استعلام لعرض
-         الشاشة هنا، ولا اكتشاف لنظام تشغيل ولا user-agent ولا نوع جهاز ولا
-         خصائص لمس. وresponsive محصور في CSS بالحجم والموضع وحدهما. */
 
-      /* ADR-0012 §2: البداية دائمًا في العرض الكامل، بلا استثناء ولا شرط
-         ولا تفضيل محفوظ. والـfragment يحدد الصفحة الحالية للأدوات ولا يدخل
-         الوضع التفاعلي ولا يسبب أي جلب. و§14: fragment غير صالح يُهمَل
-         ويبقى العرض الكامل سليمًا. */
+
+
+
+
+
+
+
       var start = 1;
       var m = /^#page-(\d+)$/.exec(window.location.hash || '');
       if (m) {
@@ -4745,7 +4745,7 @@
       updateButtons();
       markActive();
       watchReading();
-      /* بيانات مقطع الصفحة الحالية تُحمَّل الآن، فيظهر الزمن الكلي قبل التشغيل. */
+
       window.setTimeout(function () { primeNarration(state.current); }, 0);
       setStatus(statusLine(''));
     } catch (err) {

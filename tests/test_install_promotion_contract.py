@@ -69,7 +69,8 @@ PRINT_BLOCK_SHA1 = "a5ac1bfa37c4fe371d01e041b26d48b43d9f5d2b"
 # كانت 880510aca9a1cb12c7d468a5cf23462627e7ea822d796e79d851ba819e026278، وصارت 5f3a88fe6b567e6fbcc8c9422bee2a7da8eb198ae7ad4ef968b62b4f6abd5230. البصمة موجودة لتُحدَّث بوعي لا لتمنع التغيير.
 
 # مرساة العارض تغيّرت مع بوابة التسليم (‏2026-12-23): صفحة لا تُسلّم إلا بعد نهاية مقطعها.
-VIEWER_SHA256 = '9c5c4a65add47d4ba0209d7598c99b1ef0a4758bc1066bb0edcb05b964c216a4'
+# ثم صارت 4181623fa5d6c33def73ae8a40da4d240aabac933d3d35d85978548f967a6ebb مع نقل تعليقات السكربت إلى سجلات القرارات (ADR-0036).
+VIEWER_SHA256 = 'b0a6067b42aa0936b12d9e4f6e8b2e3334e8c14cf5fcba136e58827e4bd7240f'
 MANIFEST_SHA256 = 'bc2cb4f45f39e848fc215ef6e7f0d450aede55f9e9b4454c94e96e41d35e915c'
 
 SECTION_BEGIN = 'BEGIN pwa-install'
