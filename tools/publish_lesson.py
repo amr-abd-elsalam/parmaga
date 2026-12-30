@@ -371,6 +371,11 @@ def service_worker_build():
     if sw.is_file():
         body = re.sub(r"var BUILD = '[^']*';", "var BUILD = '<BUILD>';", read_text(SW_PATH), count=1)
         body = re.sub(r"var PRECACHE = \[.*?\];", "var PRECACHE = <PRECACHE>;", body, count=1, flags=re.S)
+        # بصمة CSS داخل CRITICAL تُحلّ إلى رمز ثابت مثل PRECACHE: القيمة تُولَّد
+        # من الورقة نفسها، فحسابها داخل البصمة يجعل البصمة تعتمد على ناتجها
+        # السابق. أما بقية CRITICAL فتبقى داخلة، فتغيّر عضويتها يغيّر البصمة.
+        body = re.sub(r"/assets/css/parmaga\.css\?v=[0-9a-f]+",
+                      "/assets/css/parmaga.css?v=<CSS>", body)
         digest.update(hashlib.sha256(body.encode("utf-8")).hexdigest().encode("ascii"))
     return digest.hexdigest()[:8]
 
@@ -388,6 +393,25 @@ def stamp_sw_build(html):
                   'data-sw-build="%s"' % service_worker_build(), html)
 
 
+def stamp_critical(body, precache):
+    """CRITICAL يحمل مدخل CSS نفسه الذي يحمله PRECACHE.
+
+    قبل ذلك كان الختم يكتب BUILD وPRECACHE وحدهما، فبقي مدخل CSS في CRITICAL
+    على بصمة قديمة أبدًا: التركيب يطلب الورقة مرتين بمفتاحين مختلفين، ويبقى
+    مفتاح ميت في الكاش، ولا يفشل التركيب لأن المضيف يجيب 200 لأي استعلام.
+    """
+    css_entry = next((url for url in precache
+                      if url.startswith("/assets/css/parmaga.css?v=")), None)
+    if not css_entry:
+        return body
+
+    def replace(match):
+        inner = re.sub(r"/assets/css/parmaga\.css\?v=[0-9a-f]+", css_entry, match.group(1))
+        return "var CRITICAL = [" + inner + "];"
+
+    return re.sub(r"var CRITICAL = \[([^\]]*)\];", replace, body, count=1, flags=re.S)
+
+
 def stamp_service_worker():
     """BUILD وقائمة القشرة في sw.js من الملفات نفسها، لا من رقم مكتوب بيد."""
     if not os.path.isfile(SW_PATH):
@@ -401,6 +425,7 @@ def stamp_service_worker():
                    after, count=1, flags=re.S)
     if "var PRECACHE = __PRECACHE__;" in after:
         after = after.replace("var PRECACHE = __PRECACHE__;", "var PRECACHE = " + payload + ";", 1)
+    after = stamp_critical(after, precache)
     if after != before:
         safe_write(SW_PATH, after, "lf", force=True)
         return build
