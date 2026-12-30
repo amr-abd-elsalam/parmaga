@@ -3,13 +3,8 @@
    ========================================================================== */
 
 :root {
-  /* Neutral shadow token — not tied to any theme.
-     Kept deliberately soft: shadows only separate one surface from the one
-     below it. The raw value stays inside :root. */
   --pg-shadow: rgb(60 40 20 / 18%);
 
-  /* Parmaga Memo Palette — the applied theme as of Patch B.
-     This palette is the single source of truth for colour. */
   --pg-wood-700: #7A4E28;
   --pg-wood-500: #96633A;
   --pg-paper: #FDFBF2;
@@ -20,8 +15,6 @@
   --pg-blue-500: #2E6DA4;
   --pg-slate-600: #3A5A63;
   --pg-red-600: #C8372C;
-  /* لون التمييز النصّي: كان قيمة خامًا في عنوان المقدمة وحده، فصار رمزًا
-     يستعمله العنوان واسم المعلّم معًا، فلا ينفصلان عند أول تعديل. */
   --pg-emphasis: #C0501F;
   /* ⚠ 2.3:1 on paper — use only over navy surfaces. */
   --pg-gold-500: #C9A227;
@@ -33,7 +26,6 @@
   --pg-callout-bg: #FCF3D6;
   --pg-callout-border: #E3BF63;
 
-  /* Spacing scale — extracted from the current styles. */
   --pg-space-0: 0;
   --pg-space-1: 8px;
   --pg-space-2: 10px;
@@ -46,14 +38,10 @@
   --pg-space-9: 32px;
   --pg-space-10: 48px;
 
-  /* Radii.
-     Patch B: cards, panels and paper surfaces sit square, like ruled paper.
-     Only interactive controls keep a small radius. */
   --pg-radius-control: 10px;
   --pg-radius-panel: 0;
   --pg-radius-media: 0;
 
-  /* Typography. */
   --pg-font-family-base: "Cairo", Tahoma, Arial, "Segoe UI", sans-serif;
   --pg-font-size-heading-1: clamp(2rem, 8vw, 4rem);
   --pg-font-size-heading-1-error: clamp(2rem, 8vw, 3rem);
@@ -67,7 +55,6 @@
   --pg-line-height-heading-2: 1.3;
   --pg-line-height-heading-3: 1.4;
 
-  /* Borders, focus, sizing, and layout. */
   --pg-border-width: 1px;
   --pg-border-width-strong: 2px;
   --pg-focus-width: 3px;
@@ -85,7 +72,6 @@
   --pg-grid-centers-medium: repeat(2, minmax(0, 1fr));
   --pg-grid-centers-wide: repeat(3, minmax(0, 1fr));
 
-  /* Shadows — restrained, only to lift a surface off the one below it. */
   --pg-shadow-paper: 0 6px 18px var(--pg-shadow);
   --pg-shadow-panel: 0 2px 6px var(--pg-shadow);
 
@@ -192,8 +178,6 @@ a {
   color: var(--pg-paper);
 }
 
-/* Active: a clearly visible difference that does not rely on colour alone
-   (inset rule + underline). No motion, no transform, no scale. */
 .button:active,
 .action-link:active,
 .phone-link:active,
@@ -210,9 +194,6 @@ a {
   color: var(--pg-paper);
 }
 
-/* Two-tone focus indicator: navy outline plus a paper ring in the offset gap,
-   so it stays visible on paper, on wood and on navy surfaces.
-   The UA outline is replaced, never removed. Hover is not a focus substitute. */
 a:focus-visible,
 button:focus-visible,
 summary:focus-visible {
@@ -225,7 +206,6 @@ summary:focus-visible {
    Layer 4 — Page Scopes
    ========================================================================== */
 
-/* Home page — index.html */
 
 .page-home main,
 .page-terms main {
@@ -355,15 +335,12 @@ summary:focus-visible {
   box-shadow: var(--pg-shadow-panel);
 }
 
-/* Homepage contact buttons: depth without layout borders. */
 @media screen {
   .page-home .contact-links {
     gap: var(--pg-rule-cycle);
     padding-inline-start: 12px;
   }
 
-  /* كتلة واحدة لأزرار التواصل أسفل الصفحة ولزرّي المقدمة: نفس العمق ونفس
-     الارتفاع ونفس نصف القطر ونفس الرمز، فلا ينفصل الشكلان عند أول تعديل. */
   .page-home .contact-links .action-link,
   .page-home .hero .button,
   .page-home .hero .action-link {
@@ -407,8 +384,6 @@ summary:focus-visible {
 }
 
 @media screen {
-  /* مساحة أعلى الزوجين من السلّم نفسه، وزر التثبيت ورقي بإطار: الفرق في
-     التعبئة وحدها، والعمق والارتفاع والرمز مشتركة. */
   .page-home .hero .button {
     margin-block-start: var(--pg-space-6);
   }
@@ -485,16 +460,10 @@ summary:focus-visible {
   src: url("../fonts/Cairo-700.woff2") format("woff2");
 }
 
-/* The homepage's unit heading carries a top margin to separate units from each other.
-   At the top of a hub page there is nothing to separate it from, and the band reads as
-   a broken element. */
 .page-hub main > .page-section:first-of-type > .home-unit-title:first-child {
   margin-block-start: 0;
 }
 
-/* The course index: four of the same thing, so they sit close enough to read as a list.
-   The unit heading keeps its size and weight and gives up its underline; the size is the
-   affordance, and hover and focus bring the underline back. */
 .hub-index-item {
   margin-block-start: var(--pg-space-7);
 }
@@ -519,8 +488,6 @@ summary:focus-visible {
   margin-block: 0;
 }
 
-/* عنوان الوحدة أو الترم رابطًا إلى صفحته: المقياس والوزن واللون كما هما بلا
-   خط، والخط يُرسم عند التحويم أو التركيز وحده، كما في فهرس المنهج. */
 .page-hub .home-unit-title > a {
   color: inherit;
   font: inherit;
@@ -532,16 +499,12 @@ summary:focus-visible {
   text-decoration: underline;
 }
 
-/* The terms page proves the measure the site can hold; hub prose takes the same one. */
 .page-hub main > p,
 .page-hub main .page-section > p,
 .page-hub main .page-section > .hub-measure {
   max-inline-size: 608px;
 }
 
-/* Cairo is the site's typeface, set once at the root. The lesson page keeps Arial by its
-   written decision ("lesson pages and cover SVGs keep their existing fonts"), which is
-   also the old root default, so the lesson page is unchanged. */
 .page-lesson {
   --pg-font-family-base: Arial, Tahoma, sans-serif;
 }
@@ -551,14 +514,11 @@ summary:focus-visible {
 }
 
 .page-home .hero .mk-name {
-  /* اللون وحده تغيّر. الوزن 700 كما كان (والعنصر strong يرفعه أصلًا)، لأن
-     إنزاله إلى وزن السطر يغيّر التفاف الفقرة على 390 من ثلاثة أسطر إلى سطرين. */
   color: var(--pg-emphasis);
   font-weight: 700;
   white-space: nowrap;
 }
 
-/* Stage picker: screen-only styles for the homepage. */
 @media screen {
   #stages {
     padding-block: 0 var(--pg-rule-cycle);
@@ -678,9 +638,6 @@ summary:focus-visible {
   color: var(--pg-slate-600);
 }
 
-/* Home lesson cards — experimental layout.
-   Keep publisher-owned action-link opening tags unchanged.
-   One real link per card; its pseudo-element expands the pointer target. */
 
 .page-home .home-lesson-grid ,
 .page-hub .home-lesson-grid {
@@ -818,13 +775,7 @@ summary:focus-visible {
   }
 }
 
-/* Home cards retain the existing frozen print contract. */
 
-/* Term dividers: stronger than unit headings, without ruled backgrounds. */
-/* شريطا الترم صارا نسخة من عنصر التذييل «حقوق النشر وشروط الاستخدام»: نفس
-   الورق-2 والحبر الكحلي والإطار 2px ونصف القطر نفسه، وعند التحويم يمتلئ كحليًّا
-   وينقلب النص ورقًا. الشريط الذهبي على الحافة خرج: العنصر الذي قصده المالك لا
-   ذهب فيه. والحشو الرأسي ناقص عرض الإطار فبقي الارتفاع 58 كما هو. */
 .page-home #lessons > h3 {
   margin-block: var(--pg-space-9) var(--pg-space-7);
   padding: calc(var(--pg-space-3) - var(--pg-border-width-strong)) var(--pg-space-4);
@@ -841,9 +792,6 @@ summary:focus-visible {
   color: var(--pg-paper);
 }
 
-/* «الترم الأول» صار رابطًا: الرابط يملأ الشريط كله ولا يغيّر صندوقه، فيبقى
-   1150x58 كما هو. الحبر والحجم والوزن موروثة، والخطّ لا يظهر إلا عند التحويم
-   والتركيز، فلا يقرأ زائرًا مختلفًا عن الشريطين المجرّدين حتى يقترب منه. */
 .page-home #lessons > h3 > a {
   display: block;
   margin: calc(-1 * (var(--pg-space-3) - var(--pg-border-width-strong))) calc(-1 * var(--pg-space-4));
@@ -854,10 +802,6 @@ summary:focus-visible {
   text-decoration: none;
 }
 
-/* «المنهج كامل — الوحدات والدروس» wears the term bar's shape, homepage only: same
-   fill, same text colour, same size and weight, same padding, same gold start-edge
-   accent, same rhythm, full content width, no radius. The accent is not a frame: it is
-   the bar's own inline-start rule, and matching the reference means carrying it. */
 .page-home .home-course-link {
   margin-block: var(--pg-space-9) var(--pg-space-7);
 }
@@ -894,16 +838,11 @@ summary:focus-visible {
   box-shadow: 0 0 0 var(--pg-focus-offset) var(--pg-paper);
 }
 
-/* اسم المالك في سطر الحقوق بلون بنّي من عائلة النص البرتقالي: تمييز باللون وحده،
-   بلا وزن ولا مقاس ولا خطّ. النسبة على الورق 5.14:1، فوق حدّ 4.5:1 لنص 13.6px. */
 .site-footer .footer-name {
   color: var(--pg-orange-text);
 }
 
-/* Keep the continuous notebook ruling on main.
-   Local measured ruling is intentionally disabled. */
 
-/* Error page — 404.html */
 
 .page-not-found {
   display: grid;
@@ -945,11 +884,6 @@ summary:focus-visible {
   justify-content: center;
 }
 
-/* --------------------------------------------------------------------------
-   Page scope — Lesson
-   الأساس الساكن يعمل دون JavaScript. أدوات العارض مخفية حتى نجاح التهيئة،
-   ولا تُخفى أي صفحة ساكنة إلا عندما يعلّم السكربت القائمة بـdata-viewer-active.
-   -------------------------------------------------------------------------- */
 
 .page-lesson main {
   width: var(--pg-size-full);
@@ -964,11 +898,6 @@ summary:focus-visible {
 }
 
 .page-lesson main h1 {
-  /* العنوان في وسط الصفحة: سطر الترويسة أُزيل، فالعنوان هو أول ما يُقرأ،
-     ووسط الصفحة يجعله محورًا لا سطرًا ملتصقًا بالحافة. الالتفاف يبقى
-     متوسطًا على السطرين. */
-  /* المسافة أعلاه من الشريط لا من الترويسة: الترويسة أُزيلت، فالعنوان يحتاج
-     فاصلًا يحمي حدّه العلوي من الشريط اللاصق، وتحته مسافة قبل سطر التعريف. */
   margin: var(--pg-space-7) var(--pg-space-0) var(--pg-space-4);
   font-size: var(--pg-font-size-heading-2);
   line-height: var(--pg-line-height-heading-2);
@@ -996,10 +925,6 @@ summary:focus-visible {
   inset-inline-start: var(--pg-space-2);
 }
 
-/* كل صفحة غير صفحة الدرس عمود بارتفاع الشاشة على الأقل، وmain يتمدد ليملأه:
-   الورق يصل إلى الطيّة والتذييل يقعد على حافتها السفلى، بدل أن يظهر الخشب
-   تحت التذييل في أي صفحة أقصر من الشاشة. صفحة الدرس مستثناة عن قصد: هي
-   73288px وفيها عارض يثبّت عناصر داخلها، وورقها يملأ الشاشة أصلًا. */
 body:not(.page-lesson) {
   min-height: 100vh;
   display: flex;
@@ -1022,8 +947,6 @@ body:not(.page-lesson) .site-footer {
   background-color: var(--pg-paper);
 }
 
-/* صفحة المنهج لافتة لا صفحة عنوان: العنوان أصغر من عنوان غلاف الدرس (48px)،
-   وقائمة الدروس هي ما يملأ الصفحة. */
 .page-hub main h1 {
   margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-4);
   font-size: clamp(1.5rem, 3.2vw, 2rem);
@@ -1038,12 +961,6 @@ body:not(.page-lesson) .site-footer {
   color: var(--pg-navy-700);
 }
 
-/* مسار التصفح: شريط الدرس نفسه، لا نسخة منه — نفس الزجاج (blur 22px،
-   saturate 1.4)، نفس الحدّ 1.5px، نفس نصف القطر 16px من أسفل، نفس الارتفاع
-   45px، ونفس المكان: داخل الورقة على y=36. العرض أيضًا هو عرضه: 560px،
-   والمحتوى في وسطه كما اسم الدرس في وسط شريطه بين سهميه.
-   فالشريط يقرأ أثاثة على كل صفحة لا شريحة: أربع خطوات تملؤه، وخطوتان تقفان
-   في وسطه كما يقف اسم الدرس في وسط شريطه. */
 .hub-crumb {
   display: flex;
   justify-content: center;
@@ -1058,8 +975,6 @@ body:not(.page-lesson) .site-footer {
   box-shadow: 0 6px 24px rgba(122, 78, 40, .14);
 }
 
-/* متصفح بلا backdrop-filter يأخذ لوحًا شبه معتم بدل النص على الخشب: النمط
-   نفسه الذي يستخدمه شريط الدرس. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .hub-crumb {
     background: rgba(253, 251, 242, .95);
@@ -1096,8 +1011,6 @@ body:not(.page-lesson) .site-footer {
   padding-inline: var(--pg-space-1);
 }
 
-/* الرابط يبقى مسطّرًا: هو عُرف الموقع للرابط الهادئ (صفحة الشروط، التذييل)،
-   وبلا سطر لا يبقى داخل الشريط ما يقول أي خطوة تُضغط وأيها الصفحة الحالية. */
 .hub-crumb a {
   color: var(--pg-navy-700);
   font-weight: 600;
@@ -1121,9 +1034,6 @@ body:not(.page-lesson) .site-footer {
   opacity: .7;
 }
 
-/* على 390 يبقى المسار سطرًا واحدًا داخل 326px: الخطوات الأربع مع حشو 8px
-   لكل خطوة تجتاز 302px المتاحة، فالحشو يقصر قبل أن يقصر الخط. وعلى 320 يقصر
-   الحرف نفسه درجة. السطر الواحد أصدق من فاصل يبدأ سطرًا ثانيًا. */
 @media (max-width: 640px) {
   .hub-crumb ol {
     padding-inline: var(--pg-space-1);
@@ -1192,10 +1102,6 @@ body:not(.page-lesson) .site-footer {
   margin-bottom: var(--pg-space-6);
 }
 
-/* ADR-0010 §7: عقدة DOM واحدة لكل أداة داخل لوحتها، بلا نسخة للهاتف
-   وأخرى للشاشات الواسعة. responsive يغيّر الحاملة والتوزيع والكثافة.
-   إظهار اللوحة محكوم بسمة hidden الأصلية، فيُشرَط :not([hidden]) على كل
-   إعلان display حتى لا يتغلب التنسيق على السمة أو على كتلة الطباعة. */
 .viewer-panel {
   flex-wrap: wrap;
   align-items: center;
@@ -1211,7 +1117,6 @@ body:not(.page-lesson) .site-footer {
   gap: var(--pg-float-gap);
 }
 
-/* الأساس هو التدفق: لو تعذّرت نقطة الكسر يبقى التحكم كاملًا قابلًا للاستخدام. */
 .viewer-fab {
   display: none;
 }
@@ -1271,18 +1176,7 @@ body:not(.page-lesson) .site-footer {
   color: var(--pg-slate-600);
 }
 
-/* ADR-0012 §1: يستبدل هذا القرار جزئيًا نموذج العرض داخل التدفق على
-   الشاشات الواسعة المقرر في ADR-0010 §8، والتنفيذ المشتق منه الذي كان
-   يفتح لوحتين في وقت واحد ويخفي زري الكشف عند 800px. فحُذفت الكتلة، وضبط
-   المقاسات الواسعة صار كتلة حجم وموضع وحدها بعد الطبقة العائمة أدناه. */
 
-/* ADR-0012 §4: طبقة التحكم عائمة على جميع أحجام الشاشة، لا على الهاتف
-   وحده — نموذج تفاعل واحد لا نموذجان، ولا عتبة عرض تبدّل معنى أداة ولا
-   حالتها ولا مستمعها ولا مصدر حقيقتها. وهي مرتبة رأسيًا: سطر الحالة أعلى
-   — فلا تحجبه لوحة مفتوحة لأنه خارجهما وفوقهما — ثم اللوحة الواحدة
-   المفتوحة، ثم زرا الكشف. وتوسعة النطاق هذه هي ما وسّع به ADR-0012 نموذج
-   ADR-0009 §2 من الشاشات الصغيرة إلى كل المقاسات.
-   القيد screen يمنع أي تنازع مع كتلة @media print القائمة. */
 @media screen {
   .page-lesson .lesson-viewer-controls:not([hidden]) {
     position: fixed;
@@ -1300,10 +1194,6 @@ body:not(.page-lesson) .site-footer {
     pointer-events: none;
   }
 
-  /* سطر الحالة لا يحجب المسرح: يُخفى بصريًا بـclip وحده ويبقى حاضرًا في
-     شجرة الوصولية دائمًا، فلا يتوقف role="status" عن إعلان تغيّر الصفحة
-     والفشل ووضع تقليل الحركة. hidden أو display:none يُسكت المنطقة الحيّة
-     فهما ممنوعان هنا. ويظهر بصريًا عند فتح لوحة، فوقها لا تحتها. */
   .page-lesson .viewer-status {
     order: 1;
     position: absolute;
@@ -1387,9 +1277,6 @@ body:not(.page-lesson) .site-footer {
     white-space: nowrap;
   }
 
-  /* ADR-0012 §5: زر «كتابة» في FULL hidden بمعناه الدلالي الكامل. وإعلان
-     display على الزر يتغلب على سمة hidden لو تُرك بلا حرس، فيصير الإخفاء
-     بصريًا وحده ويبلغه Tab — فهذا الحرس شرط صحة لا تجميل. */
   .page-lesson .viewer-fab[hidden] {
     display: none;
   }
@@ -1399,9 +1286,6 @@ body:not(.page-lesson) .site-footer {
     padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
   }
 
-  /* في وضع العرض آخر عنصر في المستند هو زر الرجوع إلى القراءة، فلا
-     حاجة إلى الحجز الكامل: 28px فوق الشريط المقيس تغلق الصفحة بدل أن
-     تترك الزر يعوم في أكبر فراغ على الشاشة. حجز وضع القراءة كما هو. */
   .page-lesson[data-viewer-stage="on"] {
     padding-bottom: 0;
   }
@@ -1410,10 +1294,6 @@ body:not(.page-lesson) .site-footer {
   }
 }
 
-/* ADR-0012 §4: responsive يغيّر الحجم والموضع فقط. هذه الكتلة لا تنشئ
-   أداة ولا تحذف واحدة ولا تبدّل معنى ولا مستمعًا ولا مصدر حالة: تحدّ عرض
-   اللوحة على الشاشات الواسعة، وترفع فسحتها الرأسية، وتُرسي الطبقة إلى
-   جانب واحد بدل تمديدها عبر الشاشة، وتزيد الفراغ السفلي بما يناسب. */
 @media screen and (min-width: 800px) {
   .page-lesson .lesson-viewer-controls:not([hidden]) {
     inset-inline: auto;
@@ -1442,7 +1322,6 @@ body:not(.page-lesson) .site-footer {
   color: var(--pg-slate-600);
 }
 
-/* تُحجز نسبة 1080×1350 قبل وصول الصفحة، فلا يتحرك التخطيط عند التركيب. */
 .lesson-stage {
   aspect-ratio: 1080 / 1350;
   max-width: 1080px;
@@ -1459,9 +1338,6 @@ body:not(.page-lesson) .site-footer {
   max-width: 1080px;
 }
 
-/* ADR-0012 §11 + الانحراف D3: قلم واحد واقعي محلي بالكامل — لا dependency
-   ولا CDN ولا أصل مجلوب ولا خط أيقونات ولا صورة. الهندسة في JS معرّفة حول
-   السنّ، وهذه الكتلة تلوّن أجزاءه السبعة فيُقرأ قلمًا لا علامة موضع. */
 .lesson-pen {
   pointer-events: none;
   stroke-linejoin: round;
@@ -1544,8 +1420,6 @@ body:not(.page-lesson) .site-footer {
 .page-lesson .transcript-body h2 {
   margin: var(--pg-space-0) var(--pg-space-0) var(--pg-space-3);
   line-height: var(--pg-line-height-body);
-  /* عنوان الصفحة صار h3 ليدخل مخطط العناوين، ويرث خطّ الفقرة ولونها فلا
-     يتغيّر حجم ولا وزن ولا لون ولا تباعد عمّا كان. */
   font: inherit;
   color: inherit;
 }
@@ -1556,10 +1430,6 @@ body:not(.page-lesson) .site-footer {
 }
 
 
-/* Interactive Mode — يُفعَّل بعد أول تركيب تفاعلي ناجح وحده.
-   تُطوى الصفحات غير النشطة بصريًا، وتُطوى صورة الصفحة النشطة لأن المسرح
-   يعرضها، ويبقى نصها الكامل ظاهرًا لقارئ الشاشة وللقراءة. لا يُحذف شيء
-   من DOM، فرفع السمة وحده يعيد الدرس كاملًا دون إعادة تحميل. */
 .lesson-pages[data-viewer-active] .lesson-page:not([data-current]) {
   display: none;
 }
@@ -1631,20 +1501,12 @@ body:not(.page-lesson) .site-footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* ADR-0009 §4: أدوات الحركة تبقى ظاهرة وعاملة، والمنع يقع على كل ما
-     يبدأ تلقائيًا. لا يُنشأ القلم إلا داخل تشغيل طلبه المستخدم صراحة،
-     فلا حاجة إلى إخفائه بالتنسيق ولا إلى إخفاء أي أداة. */
   .page-lesson * {
     animation: none !important;
     transition: none !important;
   }
 }
 
-/* Mobile viewport reclaim — امتثال لـADR-0008 §11 و§12: مقروئية النص
-   العربي داخل SVG على 320px. لا نقطة كسر للجوال في الملف، فتقتطع حشوتا
-   body و main‏ 64px من أصل 320 فيهبط مقياس ملف 1080 إلى 23.7%. تُقلَّص
-   الحشوة الأفقية لصفحة الدرس وحدها دون 480px. لا يُمسّ التخطيط الرأسي،
-   ولا نقطتا الكسر القائمتان، ولا أي صفحة أخرى. */
 @media (max-width: 479px) {
   .page-lesson {
     padding-inline: var(--pg-space-0);
@@ -1683,9 +1545,6 @@ body:not(.page-lesson) .site-footer {
 }
 
 @media screen {
-  /* الحاضن: صفر أبعاد وخارج التدفق، فلا يصير عنصر شبكة في body الموسَّط في
-     404، ولا يحجز مساحة، ولا يعترض النقر. وz-index هنا وحده يضع المكوّن كله
-     في الطبقة 20 أدنى من 30 (§11.1)، والنافذة في top layer تتجاوزه (§5). */
   .pg-install {
     position: fixed;
     display: block;
@@ -1696,9 +1555,6 @@ body:not(.page-lesson) .site-footer {
     z-index: 20;
   }
 
-  /* قاعدة مضيفة 1 و2 (E4): حجز دائم غير مشروط. يضمّ حشوة body القائمة
-     var(--pg-space-4) ولا يستبدلها، ويستعمل عين الخاصية التي تحدد ارتفاع
-     الشريط فلا توجد قيمة تخمينية مستقلة يمكن أن تنقص. */
   .page-home,
   .page-not-found {
     --pg-install-bar-block-size: calc(var(--pg-touch-target) * 2 + var(--pg-space-7));
@@ -1708,8 +1564,6 @@ body:not(.page-lesson) .site-footer {
     );
   }
 
-  /* الشريط: ارتفاعه معرَّف صراحةً لا مشتقًا من المحتوى، وطوله الكلي يساوي
-     المحجوز بالضبط. صفّان على الضيق وصف واحد عند 800px. */
   .pg-install-banner {
     position: fixed;
     display: grid;
@@ -1767,13 +1621,8 @@ body:not(.page-lesson) .site-footer {
     appearance: none;
   }
 
-  /* CTA في تدفق الحاضن بفئة .action-link، فالشكل كله من المكوّن العام ولا
-     لون محلي ولا موضع مطلق (ADR-0020 ملحق 1). والتطبيع هنا لفروق UA بين a
-     وbutton وحدها، بخصائص مفردة لا شورت-هاند: font: inherit يمسح
-     font-weight: 700 الموروث من المجموعة المشتركة لأن قسمنا لاحق (E10). */
   .pg-install-cta {
     display: inline-flex;
-    /* مسافة بين الزرّين في الوضعين: أفقية على العريض، ورأسية حين يلتف */
     margin-block-start: var(--pg-space-3);
     margin-inline-start: var(--pg-space-3);
     font-family: inherit;
@@ -1911,22 +1760,12 @@ body:not(.page-lesson) .site-footer {
     box-shadow: none;
   }
 
-  /* الحوار غير نمطي الآن (ADR-0021 تعديل 4)، فقاعدة :modal لا تنطبق عليه
-     ويبقى مثبَّتًا على الشاشة مثلها. */
   .pg-lesson-board-dialog[open] {
-    /* على الهاتف كان البورد يظهر تحت الصفحة: ارتفاعه 100% من أبيه، وأبوه
-       حاوية عائمة قد تكون بلا ارتفاع، وأي قاعدة لاحقة تزحزح position. هنا
-       التثبيت بأولوية والارتفاع بوحدة النافذة الديناميكية، فلا يعتمد على
-       الأب ولا على ترتيب الشلال. */
     position: fixed !important;
     inset: 0 !important;
     inline-size: 100vw !important;
     block-size: 100dvh !important;
     max-block-size: 100dvh !important;
-    /* الحوار غير نمطي، فلا هو ولا Canvas في الطبقة العليا، وترتيب الرسم
-       ترتيب DOM. والشريط العلوي وشريط التشغيل يحملان z-index (20 و25 و30)،
-       فعلى هاتف حقيقي ظهر البورد تحت الصفحة. لهذا يأخذ البورد طبقته فوق
-       كل زخرفة الصفحة؛ وهذا يرفع الحظر القديم على z-index في عقد البورد. */
     z-index: 45 !important;
   }
 
@@ -1949,8 +1788,6 @@ body:not(.page-lesson) .site-footer {
   /* hidden لا يكفي وحده: قاعدة اللوح تضع display:flex فتغلبه. */
   .pg-lesson-board-tools[hidden] { display: none !important; }
 
-  /* الشريط على الحافة اليسرى في كل عرض: inset-inline-end هي اليسار في RTL،
-     فلا استثناء للهاتف ولا انقلاب عند 430px. */
   .pg-lesson-board-toolbar {
     position: absolute;
     inset-block-start: max(var(--pg-space-1), env(safe-area-inset-top, 0px));
@@ -1963,8 +1800,6 @@ body:not(.page-lesson) .site-footer {
     max-block-size: calc(100% - (var(--pg-space-1) * 2));
   }
 
-  /* لوح الأدوات: ورقة بإطار خشبي وحلقة كحلية خارجية، فالحافة تُرى فوق أي
-     رسم — الإطار وحده يختفي على بنّي الصفحة (1.02:1). */
   .pg-lesson-board-tools {
     display: flex;
     flex-direction: column;
@@ -1973,9 +1808,6 @@ body:not(.page-lesson) .site-footer {
     overflow-y: auto;
     overflow-x: hidden;
     padding: 4px;
-    /* زجاج كزجاج شريط الدرس: ورق شبه شفاف فوق ضباب. الشفافية 0.82 مثبّتة
-       بالقياس لا بالذوق: أخفض قيمة تحفظ للأيقونة 4.5:1 فوق أسوأ خلفية في
-       الشرائح (حبر داكن تحت الزجاج). */
     background: linear-gradient(180deg, rgba(253, 251, 242, .92), rgba(253, 251, 242, .82));
     -webkit-backdrop-filter: blur(18px) saturate(1.3);
     backdrop-filter: blur(18px) saturate(1.3);
@@ -1984,20 +1816,15 @@ body:not(.page-lesson) .site-footer {
     box-shadow: 0 0 0 1.5px var(--pg-navy-900), var(--pg-shadow-paper);
   }
 
-  /* ثلاث مجموعات: الحبر، الأدوات، السجل. الفاصل 12px = 8 هامش + 4 فراغ. */
   .pg-lesson-board-tools > :nth-child(3),
   .pg-lesson-board-tools > :nth-child(5) {
     margin-block-start: 8px;
   }
 
-  /* شاشة قصيرة: تسعة أهداف 44px لا تسع عمودًا واحدًا داخل 390px، والعمود
-     الواحد كان يمرّر داخليًا فيحبس زر الإغلاق. عمودان بدل تمرير. */
   @media (max-height: 520px) {
     .pg-lesson-board-tools {
       display: grid;
       grid-template-columns: repeat(2, var(--pg-touch-target));
-      /* فراغ 2px وحشو 2px في الشاشة القصيرة: يوفّران 12px حتى يبقى فاصل
-         الإغلاق 32px واللوح كله داخل النافذة بلا تمرير. */
       gap: 2px;
       padding: 2px;
     }
@@ -2028,8 +1855,6 @@ body:not(.page-lesson) .site-footer {
     }
   }
 
-  /* الأيقونة قناع SVG بلون الزر الحالي: لا حرف لاتيني ولا صورة خارجية.
-     المسار في متغيّر واحد لكل أداة، والاسم العربي في aria-label. */
   .pg-lesson-board-button[class*="pg-i-"]::before {
     content: "";
     display: block;
@@ -2053,8 +1878,6 @@ body:not(.page-lesson) .site-footer {
   .pg-i-hide::before { --pg-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E"); }
   .pg-i-clr::before { --pg-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16'/%3E%3Cpath d='M9.6 7V4.6h4.8V7'/%3E%3Cpath d='M6.6 7l.8 12.1a1.5 1.5 0 0 0 1.5 1.4h6.2a1.5 1.5 0 0 0 1.5-1.4L17.4 7'/%3E%3Cpath d='M10.4 11v5.8'/%3E%3Cpath d='M13.6 11v5.8'/%3E%3C/svg%3E"); }
 
-  /* لونا الحبر دائرة بلون الحبر نفسه لا أيقونة: تُقرأ بلا كلمة وبلا ترجمة،
-     وحلقة حولها تمنع اختفاء اللون الفاتح على الورق. */
   .pg-lesson-board-button.pg-i-nv::before,
   .pg-lesson-board-button.pg-i-rd::before {
     inline-size: calc(var(--pg-touch-target) / 2);
@@ -2074,14 +1897,12 @@ body:not(.page-lesson) .site-footer {
     color: var(--pg-paper);
   }
 
-  /* الدائرة المختارة حلقة داخلية لا تعبئة كحلية فوق كحلي. */
   .pg-lesson-board-button.pg-i-nv[aria-pressed="true"],
   .pg-lesson-board-button.pg-i-rd[aria-pressed="true"] {
     background: transparent;
     box-shadow: inset 0 0 0 3px var(--pg-navy-700);
   }
 
-  /* المعطّل يبقى مقروءًا: لون لا شفافية، لأن الأيقونة هي الاسم الوحيد. */
   .pg-lesson-board-button:disabled {
     color: var(--pg-slate-600);
     opacity: 1;
@@ -2093,14 +1914,8 @@ body:not(.page-lesson) .site-footer {
     outline-offset: 2px;
   }
 
-  /* مطويًا يبقى تبويب رفيع على الحافة نفسها، لا قرص فوق الرسم: ما تبقّى من
-     عرض العمود (من 24 إلى 74) يعود قماشًا يُكتب عليه. */
   .pg-lesson-board-tab {
-    /* قلم على الحافة لا تبويب: الشكل نفسه هو ما يُستدعى به البورد، ولونه
-       لون الحبر الذي في اليد (يبدّله syncTabInk مع كل اختيار). */
     --pg-pen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 96'%3E%3Crect x='4' y='1' width='3' height='24' rx='1.5'/%3E%3Crect x='6' y='5' width='12' height='59' rx='2.5'/%3E%3Crect x='7' y='66' width='10' height='5' rx='1'/%3E%3Cpath d='M8 71h8l-4 20z'/%3E%3C/svg%3E");
-    /* الهالة: الهيئة نفسها بحدّ 3 وحدات حولها، تُرسم على عنصر خلف القلم
-       فيبقى الحدّ الورقي ظاهرًا على إطار الخشب (‏2.1:1 بلا حدّ). */
     --pg-pen-halo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 96' fill='%23fff' stroke='%23fff' stroke-width='3' stroke-linejoin='round'%3E%3Crect x='4' y='1' width='3' height='24' rx='1.5'/%3E%3Crect x='6' y='5' width='12' height='59' rx='2.5'/%3E%3Crect x='7' y='66' width='10' height='5' rx='1'/%3E%3Cpath d='M8 71h8l-4 20z'/%3E%3C/svg%3E");
     position: absolute;
     inset-inline-end: 0;
@@ -2117,7 +1932,6 @@ body:not(.page-lesson) .site-footer {
   /* hidden لا يكفي: display:flex أدناه يغلب قاعدة المتصفح للسمة. */
   .pg-lesson-board-tab[hidden] { display: none !important; }
 
-  /* التبويب يقول شيئين: ما في اليد (دائرة الحبر الحالي) وأنه يُفتح (سهم). */
   .pg-lesson-board-tab {
     display: flex;
     flex-direction: column;
@@ -2125,8 +1939,6 @@ body:not(.page-lesson) .site-footer {
     justify-content: center;
     gap: 6px;
   }
-  /* جسم القلم قناع واحد بلون الحبر، والحلقة الورقية حوله تمنع اختفاءه فوق
-     رسم داكن. الحجم 22×76 داخل مقاس التبويب نفسه 24×96، فالهندسة لم تتغيّر. */
   .pg-lesson-board-button.pg-lesson-board-tab::before {
     order: 2;
     inline-size: 22px;
@@ -2141,10 +1953,6 @@ body:not(.page-lesson) .site-footer {
   .pg-lesson-board-button.pg-lesson-board-tab.pg-i-rd::before {
     background-color: var(--pg-red-600);
   }
-  /* سهم الفتح فوق القلم يبقى مقروءًا فوق أي رسم بالحلقة نفسها. */
-  /* الهالة خلف القلم عنصر مستقل: الحدّ الورقي لا يرسمه filter لأن الظل يغطّيه،
-     والقلم يعبر إطار الخشب في حافة الصفحة (‏2.1:1 بلا حدّ). ترتيبها 1 فيُرسم
-     قبل القلم، وهامش القلم السالب يجعلها في صندوقه نفسه. */
   .pg-lesson-board-tab::after {
     content: "";
     order: 1;
@@ -2162,16 +1970,10 @@ body:not(.page-lesson) .site-footer {
     mask-size: 100% 100%;
   }
 
-  /* ✕ آخر عنصر داخل اللوح نفسه: بطاقة واحدة لا بطاقتان، والفاصل 12px
-     نفسه بين المجموعات (4 فراغ + 8 هامش). */
   .pg-lesson-board-hide {
     margin-block-start: 8px;
   }
 
-  /* الإغلاق زر من نوع آخر لا رمز كحلي على الزجاج كبقية الأدوات: شريحة حمراء
-     مصمتة وعلامة ورقية فوقها. والمسافة فوقه 32px (28px هامش + 4px فراغ العمود)
-     لأن 16px قرأها المالك مجموعة واحدة.
-     التباين: الورق على الأحمر 4.96:1، والأحمر على لوح الزجاج 4.96:1 — فوق AA. */
   .pg-lesson-board-close {
     margin-block-start: 28px;
     border-radius: 8px;
@@ -2179,7 +1981,6 @@ body:not(.page-lesson) .site-footer {
     color: var(--pg-paper);
   }
 
-  /* متصفح بلا ضباب: لوح ورقي معتم بدل نص على خلفية لا نعرفها. */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .pg-lesson-board-tools,
     .pg-lesson-board-tab {
@@ -2202,9 +2003,6 @@ body:not(.page-lesson) .site-footer {
     box-shadow: none;
   }
 
-  /* سطح الرسم يُركَّز برمجيًا عند الفتح، وهو بعرض الشاشة: أي حلقة تركيز
-     ترسم إطارًا حول الشاشة كلها وتُقرأ عيبًا. التركيز مُعلَن بالاسم والوصف
-     ورسالة الحالة، ولكل زر في الشريط حلقته. */
   .pg-lesson-board-canvas:focus-visible {
     outline: none;
   }
@@ -2234,20 +2032,11 @@ body:not(.page-lesson) .site-footer {
    Layer 5 — Print
    ========================================================================== */
 
-/* BEGIN scroll-top */
-/* زر الصعود إلى أعلى الصفحة: قرص 52px، حلقة تقدّم تُقاس بموضع التمرير
-   (نصف قطر 23 وسماكة 3)، سهم chevron في الوسط، يظهر بعد 400px، ونقرته
-   تعود إلى الأعلى بسلاسة. visibility مع الشفافية، فلا يبقى زر غير مرئي
-   في ترتيب التركيز. ويختفي في وضع العرض والطباعة، حيث لا تمرير.
-   الحلقة #A97A50 والسهم #8F6238: تباين 3.8:1 و5.3:1 على الورقة، فوق حدّ
-   3:1 المطلوب للرسم، وتبقى خشبية لا رمادية. */
 .page-lesson {
   --pg-top-accent: #a97a50;
   --pg-top-icon: #8f6238;
 }
 
-/* الزر مخفي افتراضيًا ولا يظهر إلا على الشاشة: في الطباعة لا زر عائم،
-   والورقة تُطبع بلا واجهة. */
 .page-lesson .pg-top { display: none; }
 
 @media screen {
@@ -2260,8 +2049,6 @@ body:not(.page-lesson) .site-footer {
   inline-size: 52px;
   block-size: 52px;
   padding: 0;
-  /* قرص ورقي زجاجي: الزر يطفو فوق الورقة البيضاء وفوق الإطار البني معًا،
-     فبلا سطح فاتح تحته يصبح تباين السهم فوق البني 1.4:1. */
   border: 1px solid rgb(122 78 40 / 22%);
   border-radius: 50%;
   background: rgb(253 251 242 / 82%);
@@ -2284,17 +2071,11 @@ body:not(.page-lesson) .site-footer {
   transform: translateY(0);
 }
 
-/* قرار المالك: زر الصعود يخصّ صفحة الدرس الطويلة لا صفحة واحدة على الشاشة.
-   في وضع العرض لا شيء يُصعد إليه، فيختفي الزر — بالشفافية والانتقال نفسهما
-   لا بـdisplay، فلا يقفز عند الدخول والخروج. والنموذج المرجعي يبقيه دائمًا،
-   وهذا تباعد مقصود. */
 .page-lesson[data-viewer-stage="on"] .pg-top.is-visible {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transform: translateY(10px);
-  /* الدخول قطع لا انتقال: لا يبقى الزر نصف ظاهر فوق صفحة واحدة. والعودة
-     إلى القراءة تبقى متدرّجة بقاعدة الزر العامة. */
   transition: none;
 }
 
@@ -2355,25 +2136,17 @@ body:not(.page-lesson) .site-footer {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
   .page-lesson .pg-top { background: rgb(253 251 242 / 94%); }
 }
-/* END scroll-top */
 
-/* BEGIN lesson-strip */
-/* ---------- التنقل بين الدروس ----------
-   شريط واحد أعلى الدرس: الدرس الحالي في وسطه، والسابق والتالي على طرفيه،
-   ويفتح الضغط على الوسط لوحة الدروس. الشريط يلتصق بأعلى الشاشة أثناء
-   القراءة، ويخرج منها في وضع العرض حيث الصفحة المركّبة وشريط الأدوات. */
 .page-lesson {
   --pg-strip-pad: var(--pg-space-2);
   --pg-strip-h: calc(var(--pg-touch-target) + (2 * var(--pg-strip-pad)) + var(--pg-border-width));
 }
 
-/* على 320x640 الشريط يبقى صفًا واحدًا بأزرار 44px. */
 @media screen and (max-width: 359px) {
   .page-lesson { --pg-strip-pad: 0px; }
 }
 
 
-/* الشريط مخفي افتراضيًا ولا يظهر إلا على الشاشة: في الطباعة لا تنقّل. */
 .page-lesson .lesson-switch { display: none; }
 
 @media screen {
@@ -2394,9 +2167,6 @@ body:not(.page-lesson) .site-footer {
     transition: transform .2s ease-out;
   }
 
-  /* الشريط العلوي زجاج كالشريط السفلي: القيم نفسها (blur 22px، saturate 1.4،
-     حلقة الخشب، الظل) مُكيَّفة لارتفاع الشريط وحافته السفلية وحدها. السطحان
-     يُقرآن عائلة واحدة لا ورقتين مختلفتين. */
   .page-lesson .lesson-switch ,
   .page-hub .lesson-switch {
     background: rgba(253, 251, 242, .66) !important;
@@ -2412,8 +2182,6 @@ body:not(.page-lesson) .site-footer {
     .page-lesson .lesson-switch { background: rgba(253, 251, 242, .95) !important; }
   }
 
-  /* كل ما يمرّر صفحة إلى الأعلى يترك حدّها العلوي تحت الشريط لا خلفه: تحميل
-     #page-N والعودة إلى موضع محفوظ. */
   .page-lesson:not([data-viewer-stage="on"]) .lesson-page {
     scroll-margin-block-start: calc(var(--pg-strip-h) + 4px);
   }
@@ -2444,7 +2212,6 @@ body:not(.page-lesson) .site-footer {
   text-decoration: none;
 }
 
-/* ما بين السهمين: اسم الوحدة والدرس، ويُلمس لفتح قائمة الدروس. */
 .page-lesson .lesson-switch-open ,
 .page-hub .lesson-switch-open {
   flex: 1 1 auto;
@@ -2465,8 +2232,6 @@ body:not(.page-lesson) .site-footer {
   .page-lesson .lesson-switch-code { font-size: 13px; }
 }
 
-/* الطرف الذي لا درس فيه يبقى في مكانه معتمًا: الصف لا يتغيّر عرضه بين درس
-   ودرس، فلا يقفز الوسط عند الانتقال. */
 .page-lesson .lesson-switch-step:not([href]) { opacity: 0.4; cursor: default; }
 
 .page-lesson .lesson-switch-step[href]:active,
@@ -2479,7 +2244,6 @@ body:not(.page-lesson) .site-footer {
 
 .page-lesson .lesson-switch-open:active .lesson-switch-caret { color: var(--pg-paper); }
 
-/* الشريط ينسحب بإزاحة، فيبقى في التدفّق ولا يقفز المحتوى تحته. */
 .page-lesson .lesson-switch.is-hidden { transform: translateY(-100%); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2488,7 +2252,6 @@ body:not(.page-lesson) .site-footer {
 
 .page-lesson[data-viewer-stage="on"] .lesson-switch { display: none; }
 
-/* لوحة الدروس: قائمة واحدة، الدرس الحالي معلَّم بحدّ وتظليل. */
 .page-lesson .viewer-sheet {
   inline-size: min(520px, calc(100vw - 24px));
   margin: auto;
@@ -2512,8 +2275,6 @@ body:not(.page-lesson) .site-footer {
 
 .page-lesson .viewer-sheet-title { margin: 0; font-size: 17px; }
 
-/* الرابط إلى الرئيسة داخل اللوحة: التذييل أُزيل، فالصفحة تحتاج طريقًا إلى
-   الرئيسة يبقى في الوسم ويعمل بلا سكربت، تحت القائمة لا في صف العنوان. */
 .lesson-picker-home-row {
   margin: var(--pg-space-3) var(--pg-space-0) var(--pg-space-0);
   text-align: center;
@@ -2522,19 +2283,8 @@ body:not(.page-lesson) .site-footer {
 .lesson-picker-home {
   display: inline-block;
   padding: var(--pg-space-2) var(--pg-space-3);
-  /* اللون وحده تغيّر: الحجم والوزن والموضع والصندوق كما كانت.
-     اللون هو الرمز النصّي الدافئ الآمن للقراءة، لا رمز التمييز #C0501F: ذاك
-     4.12:1 عند 1080 و3.99:1 عند 390 على تعبئة الورقة، تحت 4.5:1 لنص 13px.
-     وهذا 4.61:1 عند 1080 و4.46:1 عند 390. الفرق 0.04 داخل ضجيج أخذ لون
-     الخلفية من لقطة شاشة، فسُجّل مقيسًا ومقبولًا في ADR-0029. */
   color: var(--pg-orange-text);
-  /* وزيادة الحبر على الحرف نفسه، بشرط المالك: ألا تتأثر الأبعاد. الحدّ يرسم
-     داخل حدود الحرف ولا يغيّر عرضه المتقدم، والصندوق والنص في موضعهما. */
   -webkit-text-stroke: 0.3px currentColor;
-  /* قوسان رأسيان على الجانبين فقط، بلون النص نفسه، وأقصر من ارتفاع الصف من
-     أعلاه وأدناه بطلب المالك: 28px في صف ارتفاعه 42.09، مركّزان على منتصفه.
-     الحدّان الباقيان شفافان بعرض 1px، فيبقى عرض الصندوق 178.06 كما هو،
-     والخطّان يرسمهما عنصران زائفان على حدّ الصندوق تمامًا. */
   border-inline-start: 1px solid transparent;
   border-inline-end: 1px solid transparent;
   position: relative;
@@ -2583,8 +2333,6 @@ body:not(.page-lesson) .site-footer {
 .lesson-picker-list {
   display: grid;
   gap: var(--pg-space-1);
-  /* لا سقف للقائمة ولا تمرير داخلها: سقف 58vh كان يقصّ الدروس البعيدة بلا
-     دليل تمرير. اللوحة وحدها هي الحاوية التي تُمرَّر، وسقفها يحترم الشريط. */
   max-block-size: none;
   margin: var(--pg-space-0);
   padding: var(--pg-space-0);
@@ -2604,8 +2352,6 @@ body:not(.page-lesson) .site-footer {
   text-decoration: none;
 }
 
-/* رقم الدرس واسمه شيئان لا جملة واحدة: الرقم سطر مستقل 13/700 بالذهبي فوق
-   الاسم، والاسم سطر كامل الوزن تحته. */
 .lesson-picker-head { display: grid; gap: 2px; }
 
 .lesson-picker-code {
@@ -2617,13 +2363,10 @@ body:not(.page-lesson) .site-footer {
 
 .lesson-picker-title { font-weight: 700; }
 
-/* صف وحدة بلا رابط: يحمل حدّ الصف وحشوه ومقاسه، وليس هدف نقر — لا href ولا
-   مؤشر يد ولا حالة تحويم ولا تركيز، فلا يوهم بأن نقرة تفعل شيئًا. */
 .lesson-picker-link--static {
   cursor: default;
 }
 
-/* عنوان الوحدة داخل القائمة: سطر فاصل رفيع، لا صف قابل للنقر. */
 .lesson-picker-unit {
   padding: var(--pg-space-2) 2px 0;
   color: var(--pg-slate-600);
@@ -2635,13 +2378,9 @@ body:not(.page-lesson) .site-footer {
   border-color: var(--pg-navy-700);
   background: var(--pg-paper-2);
 }
-/* END lesson-strip */
 
 
-/* الشريط والسطح واللوحات: قواعد الشاشة وحدها. الطباعة لها عقدها
-   (ADR-0011)، والكتلة كلها داخل @media screen فلا تُطبع. */
 @media screen {
-/* ===== شريط التشغيل الجديد: شريط واحد دائم في الأسفل + ورقة «المزيد» ===== */
 .page-lesson { padding-bottom: calc(var(--viewer-bar-h, 106px) + env(safe-area-inset-bottom, 0px)); }
 
 .page-lesson .lesson-viewer-controls {
@@ -2660,36 +2399,18 @@ body:not(.page-lesson) .site-footer {
   border-block-start: 2px solid var(--pg-navy-700, #1b2a4a);
   box-shadow: 0 -2px 10px rgba(20, 30, 50, 0.12);
 }
-/* زر البورد العائم لم يبق له دور: البورد من ورقة «المزيد».
-   الحاوية تُخفى إلا حين يكون حوار البورد مفتوحًا، فترسم فعليًا بدل أن تبتلع النقر. */
-/* زر البورد العائم لم يبق له دور: البورد من ورقة «المزيد».
-   الحاوية تُخفى إلا حين يكون حوار البورد مفتوحًا، فترسم فعليًا بدل أن تبتلع النقر. */
 .page-lesson .pg-lesson-board-root { display: none !important; }
 .page-lesson .pg-lesson-board-root > button { display: none !important; }
 .page-lesson .pg-lesson-board-root:has(.pg-lesson-board-dialog[open]) {
   display: block !important;
-  /* البصمة على الحاوية لا على الحوار وحده: الحاوية fixed بلا z-index،
-     فتُرسم شجرتها كلها في طبقة الصفحة، وz-index الحوار 45 داخلها لا يعلو
-     شيئًا. قيس في وضع التفاعل: الأدوات مقيسة وقابلة للّمس ولا تُرسم، وبإعطاء
-     الحاوية 45 ظهرت. وهذا هو سبب بقاء عيب ADR-0030 حيًّا بعد إصلاحه. */
   z-index: 45 !important;
 }
-/* أثناء الرسم لا زخرفة صفحة على الشاشة: الشريط العلوي وزر الصعود يُخفيان
-   بالآلية نفسها (:has) لا بجافاسكربت، فيعودان كما كانا عند الإغلاق —
-   و.pg-top يحتفظ بحالة is-visible لأن أحدًا لا يمسّ أصنافه.
-   وشريحة «الرجوع للقراءة» (.lesson-return، تظهر في وضع التفاعل) زخرفة عائمة
-   فوق سطح الرسم وتأخذ لمسة وهو يرسم، فتُخفى حاويتها وزرّها بالآلية نفسها؛
-   نصّها في DOM لا يُمسّ، فتعود بلفظها عند الإغلاق. */
 .page-lesson:has(.pg-lesson-board-dialog[open]) .lesson-switch,
 .page-lesson:has(.pg-lesson-board-dialog[open]) .pg-top,
 .page-lesson:has(.pg-lesson-board-dialog[open]) .lesson-return,
 .page-lesson:has(.pg-lesson-board-dialog[open]) [data-viewer-return-reading],
 .page-lesson:has(.pg-lesson-board-dialog[open]) #viewer-panel-nav [data-viewer-mode] { display: none !important; }
-/* شريط التشغيل يبقى فوق البورد: سطح الرسم يبتلع اللمس، فلو غطّى الشريط
-   لتوقّف الصوت بلا وسيلة إيقاف وهو يرسم. البورد يعلو الشريط العلوي وزر
-   الصعود، ولا يعلو شريط التشغيل. */
 .page-lesson:has(.pg-lesson-board-dialog[open]) .lesson-viewer-controls { z-index: 46; }
-/* كل ما يمكن الضغط عليه داخل الحاوية يستعيد المؤشر: الحاوية نفسها شفافة للنقر. */
 .page-lesson .lesson-viewer-controls .viewer-bar,
 .page-lesson .lesson-viewer-controls .viewer-progress,
 .page-lesson .lesson-viewer-controls .viewer-progress *,
@@ -2751,7 +2472,6 @@ body:not(.page-lesson) .site-footer {
 }
 
 .page-lesson .viewer-bar {
-  /* مجموعة واحدة مضغوطة ووسطية في كل عرض: التنقل | التشغيل | اللغة */
   direction: ltr;
   display: flex;
   align-items: center;
@@ -2767,7 +2487,6 @@ body:not(.page-lesson) .site-footer {
   align-items: center;
   justify-content: center;
 }
-/* الشيفرون لا يُقلب: › يبقى يشير يمينًا و‹ يسارًا داخل الشريط RTL. */
 .page-lesson .viewer-bar-btn > span[aria-hidden="true"] { direction: ltr; unicode-bidi: isolate; }
 .page-lesson .viewer-group.viewer-nav-end { order: 1; gap: 8px; }
 .page-lesson .viewer-centre { order: 2; }
@@ -2835,9 +2554,6 @@ body:not(.page-lesson) .site-footer {
 
 .page-lesson .viewer-sheet {
   inline-size: min(420px, calc(100vw - 24px));
-  /* السقف يحترم الشريط: المتاح هو النافذة ناقص ارتفاع الشريط المقيس وهامشه،
-     كما يحسبه حشو الصفحة نفسه. 80vh وحده كان يجعل اللوحة ترسم فوق الشريط
-     حين يكفي محتواها للنزول إليه (14 درسًا لا درسين). */
   max-block-size: min(calc(100dvh - var(--viewer-bar-h, 106px) - 24px), 560px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -2850,9 +2566,6 @@ body:not(.page-lesson) .site-footer {
 }
 .page-lesson .viewer-sheet::backdrop { background: rgba(16, 24, 40, 0.45); }
 
-/* لوحة الدروس (14 درسًا بأسماء الوحدات) لا تتّسع في سقف 560px الذي كفى
-   النموذج المرجعي بدرسين: قائمة الدروس تأخذ المتاح كله فوق الشريط، ويبقى
-   التمرير الداخلي احتياطًا لا حاجة. */
 .page-lesson .viewer-sheet.lesson-picker ,
 .page-hub .viewer-sheet.lesson-picker {
   max-block-size: calc(100dvh - var(--viewer-bar-h, 106px) - 24px);
@@ -2877,15 +2590,12 @@ body:not(.page-lesson) .site-footer {
   .page-lesson .viewer-bar-btn { padding: 6px 8px; font-size: 14px; }
 }
 
-/* Bar at phone widths: keep the play button dead centre with 44px targets. */
 @media (max-width: 430px) {
   .page-lesson .viewer-bar { gap: 4px; }
   .page-lesson .viewer-group { gap: 4px; }
-  /* الصفحة أضيق: زر التشغيل 48px يبقي المجموعتين متساويتين حوله. */
   .page-lesson .viewer-primary { inline-size: 48px; block-size: 48px; min-inline-size: 48px; min-block-size: 48px; font-size: 18px; }
 }
 
-/* ملاحظة صوتية ظاهرة: تعذّر تحميل مقطع الصفحة */
 .page-lesson .viewer-audio-note {
   margin: 0 0 4px;
   padding: 4px 8px;
@@ -2902,8 +2612,6 @@ body:not(.page-lesson) .site-footer {
   cursor: not-allowed;
 }
 
-/* التشغيل أثناء تحميل المقطع: الزر يبقى في مكانه وتركيزه، والأيقونة حلقة تدور.
-   الزر لا يُعطَّل بـdisabled، فيأخذ حالته من aria-disabled وaria-busy. */
 .page-lesson .viewer-primary[aria-busy="true"] { cursor: progress; }
 .page-lesson .viewer-primary[aria-busy="true"] .viewer-icon {
   display: inline-block;
@@ -2931,21 +2639,14 @@ body:not(.page-lesson) .site-footer {
 .page-lesson .lesson-viewer-controls { display: flex !important; flex-direction: column; gap: 0 !important; row-gap: 0 !important; }
 .page-lesson .viewer-progress { order: -1; inline-size: 100%; }
 
-/* الهاتف هو المرجع: فاصل 12px بين شريط التقدّم والشريط (الفارق 8px من الحاوية) */
 @media (max-width: 430px) {
   .page-lesson .lesson-viewer-controls { row-gap: 8px !important; }
 }
 
-/* الشريط يتعبّأ من اليسار إلى اليمين في العربية والإنجليزية */
 .page-lesson .viewer-range { direction: ltr; }
 
-/* الزمنان يتبعان الشريط: الحالي على اليسار عند بداية المؤشر، والكلي على اليمين */
 .page-lesson .viewer-progress { direction: ltr; }
 
-/* ============================================================
-   Glass controls — same treatment as the project's homepage cards
-   (rgba(255,255,255,.5) + blur(6px) + 1.5px wood ring + soft wood shadow)
-   ============================================================ */
 :root{
   --pg-glass-bg: rgba(255, 255, 255, .5);
   --pg-glass-bg-hover: rgba(255, 255, 255, .78);
@@ -2955,7 +2656,6 @@ body:not(.page-lesson) .site-footer {
   --pg-glass-shadow-hover: 0 14px 30px rgba(122, 78, 40, .28);
 }
 
-/* The bar itself becomes a glass surface so the buttons read as glass on it. */
 .page-lesson .lesson-viewer-controls{
   background: rgba(253, 251, 242, .66) !important;
   -webkit-backdrop-filter: blur(22px) saturate(1.4);
@@ -2969,8 +2669,6 @@ body:not(.page-lesson) .site-footer {
   .page-lesson .viewer-sheet{ background: rgb(253, 251, 245) !important; }
 }
 
-/* Every secondary control is a glass chip. Border is replaced by the inset
-   ring, so the padding grows by the old 2px border to keep the same outer box. */
 .page-lesson .viewer-bar-btn,
 .page-lesson .viewer-sheet-close,
 .page-lesson .viewer-rate,
@@ -2987,10 +2685,7 @@ body:not(.page-lesson) .site-footer {
 .page-lesson .viewer-bar-btn{ padding: 8px 12px; }
 .page-lesson .viewer-bar-btn.viewer-count{ padding-inline: 6px; }
 
-/* 320px: الشريط كله يدخل الشاشة بلا تمرير أفقي، وكل زر يبقى 44x44 على الأقل. */
 @media (max-width: 379px) {
-  /* سبعة أزرار × 44 = 308، فالمساحة كلها للأزرار: لا فراغ بينها ولا حشو
-     حولها، وكل هدف يبقى 44x44 على الشاشة. */
   .page-lesson .lesson-viewer-controls { padding-inline: 0 !important; }
   .page-lesson .viewer-bar { gap: 0; padding-inline: 0; inline-size: 100%; justify-content: space-evenly; }
   .page-lesson .viewer-bar > span { gap: 0; }
@@ -3005,14 +2700,12 @@ body:not(.page-lesson) .site-footer {
 }
 .page-lesson .viewer-sheet-close{ padding: 0; inline-size: 44px; block-size: 44px; }
 
-/* Primary action keeps the project's solid-navy treatment. */
 .page-lesson .viewer-primary{
   border: 0 !important;
   background: var(--pg-navy-700, #1B4C7E);
   box-shadow: 0 8px 20px rgba(27, 76, 126, .28);
 }
 
-/* Selected chips stay solid navy: unambiguous, and AA for white on navy. */
 .page-lesson .viewer-bar-btn[aria-pressed="true"],
 .page-lesson .viewer-rate[aria-pressed="true"]{
   background: var(--pg-navy-700, #1B4C7E) !important;
@@ -3020,7 +2713,6 @@ body:not(.page-lesson) .site-footer {
   box-shadow: 0 8px 20px rgba(27, 76, 126, .26), inset 0 0 0 1.5px rgba(22, 60, 99, .85);
 }
 
-/* Disabled keeps its dimmed look after the border change. */
 .page-lesson .viewer-btn[disabled],
 .page-lesson .viewer-bar-btn:disabled{
   color: var(--pg-slate-600, #3A5A63) !important;
@@ -3063,7 +2755,6 @@ body:not(.page-lesson) .site-footer {
   }
 }
 
-/* ---------- The المزيد sheet: a designed grid instead of a stacked list ---------- */
 .page-lesson .viewer-sheet{
   background: rgba(253, 251, 245, .9) !important;
   -webkit-backdrop-filter: blur(20px) saturate(1.2);
@@ -3102,12 +2793,10 @@ body:not(.page-lesson) .site-footer {
   padding: 6px 4px;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
-  /* «0.75×» لا «×0.75»: العزل الاتجاهي يمنع RTL من قلب الرقم وعلامة الضرب. */
   direction: ltr;
   unicode-bidi: isolate;
 }
 
-/* Tool tiles: icon over label, one grid, one rhythm. */
 .page-lesson .viewer-btn.viewer-tile{
   border-radius: 14px;
   display: flex;
@@ -3132,7 +2821,6 @@ body:not(.page-lesson) .site-footer {
   -webkit-mask: var(--tile-icon) center / 24px 24px no-repeat;
   mask: var(--tile-icon) center / 24px 24px no-repeat;
 }
-/* Tile واحد في صف كامل: نفس مكوّن الأيقونة فوق النص، بعرض الصف وارتفاع 78. */
 .page-lesson .viewer-btn.viewer-tile.viewer-tile-wide{
   grid-column: 1 / -1;
   block-size: 78px;
@@ -3159,30 +2847,17 @@ body:not(.page-lesson) .site-footer {
   --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h20'/%3E%3Cpath d='M3 3v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V3'/%3E%3Cpath d='M12 15v6'/%3E%3Cpath d='M8 21h8'/%3E%3C/svg%3E");
 }
 
-/* Page picker sheet keeps its simple flow, on the same rhythm. */
 .page-lesson #viewer-panel-nav .viewer-jump-label{ margin: 10px 0 8px; font-size: 13px; color: var(--pg-wood-700, #7A4E28); }
 .page-lesson #viewer-panel-nav .viewer-select{ min-block-size: 44px; padding: 8px 10px; font-size: 15px; }
 .page-lesson #viewer-panel-nav .viewer-btn{ inline-size: 100%; min-block-size: 48px; margin-block-start: 12px; text-align: center; }
 
-/* ---------- اختيار الصفحة داخل لوحة «الصفحات» ----------
-   حبّة صغيرة تعرض «N من 49» بسهم خشبي، في منتصف اللوحة، تفتح شبكة أرقام
-   الصفحات كطبقة معلّقة فوقها فلا يتحرّك الزر ولا يتغيّر ارتفاع اللوحة.
-   الصفحة الحالية مربّع ممتلئ بنفس لون الزر النشط في الشريط، وموضع لوحة
-   المفاتيح إطار رقيق حول المربّع لا يُقرأ كتعبئة فلا يظهر «حاليّان» معًا. */
 .page-lesson #viewer-panel-nav .viewer-picker { position: static; margin-block: 16px 8px; text-align: center; }
-/* الشبكة مفتوحة: تنمو اللوحة إلى أعلى (بسقف لا يتجاوز الشاشة) وتُدفع الحبّة
-   وزر التشغيل إلى أسفلها، فيبقى موضع الحبّة كما هو بالبكسل وتتّسع الشبكة بين
-   صفّ العنوان والحبّة. */
 .page-lesson #viewer-panel-nav.is-jump-open {
   display: flex;
   flex-direction: column;
   block-size: min(78vh, 520px);
 }
-/* الهامش السفلي للحبّة يُصفَّر في العمود المرن: الهوامش لا تنطبق هناك كما في
-   التدفّق العادي، فتصغيرها هنا هو ما يُبقي الحبّة في موضعها بالبكسل. */
 .page-lesson #viewer-panel-nav.is-jump-open .viewer-picker { margin-block-start: auto; margin-block-end: 0; }
-/* الشبكة طبقة معلّقة فوق اللوحة، فلا تُقصّ عند حدّها. محتوى اللوحة نفسه
-   لا يفيض، فإظهار الفائض لا يضيف شريط تمرير ولا يغيّر ارتفاعها. */
 .page-lesson #viewer-panel-nav { padding-block-end: 16px; overflow: visible; }
 
 .page-lesson #viewer-panel-nav .viewer-picker__button {
@@ -3203,12 +2878,7 @@ body:not(.page-lesson) .site-footer {
 .page-lesson #viewer-panel-nav .viewer-picker__button:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
 .page-lesson #viewer-panel-nav .viewer-picker__value { direction: rtl; unicode-bidi: isolate; }
 .page-lesson #viewer-panel-nav .viewer-picker__chev { flex: none; font: 700 13px/1 var(--pg-font, Arial, Tahoma, sans-serif); color: #1b4c7e; }
-/* نص زر الوضع يطول ويقصر مع الحالة، والشيت لا يجوز أن يتغيّر ارتفاعه معه.
-   ارتفاع ثابت يسع سطرين في كل عرض يجعل ارتفاع الشيت لا يعتمد على الحالة
-   ولا على عدد أسطر اللفظ. */
 .page-lesson #viewer-panel-nav [data-viewer-mode] {
-  /* الارتفاع يسع سطرين بمقياس الخط نفسه لا برقم مقيس مرة واحدة:
-     اللفظان يتبادلان بين الحالتين، وارتفاع اللوحة لا يتبدّل معهما. */
   line-height: 1.35;
   min-block-size: calc(2.7em + 2 * var(--pg-space-2));
   display: inline-flex;
@@ -3265,17 +2935,12 @@ body:not(.page-lesson) .site-footer {
   outline-offset: 1px;
 }
 
-/* الحافة العلوية للشريط تأخذ بكسلًا واحدًا من حشو أعلاه، فيبقى صندوق الشريط
-   نفسه تمامًا كما قاسه الناقد: 106px ارتفاعًا، وصف التقدّم والشريط في موضعهما. */
 .page-lesson .lesson-viewer-controls{ padding-block-start: 5px !important; }
 }
 
 /* زر الوضع مخفي حتى يُنقل وضع العرض كاملًا (B8): لا زر حيّ يعطب الصفحة. */
 .page-lesson .viewer-btn[hidden] { display: none !important; }
 
-/* الزر المعطّل يبدو معطّلًا. في النموذج المرجعي كان التعطيل تغيّر لون وحده،
-   فبدا الزر حيًّا على الهاتف؛ ومن نقر زرًا لا يفعل شيئًا ظنّ الموقع معطوبًا.
-   opacity 0.45 بلا hover ولا تركيز (pointer-events: none يمنع الحالتين). */
 .page-lesson .viewer-btn[disabled] {
   opacity: 0.45;
   cursor: default;
@@ -3283,22 +2948,13 @@ body:not(.page-lesson) .site-footer {
 }
 
 
-/* B8: وضع العرض والتكبير، منقولين من النموذج المرجعي. السمة الوحيدة هي
-   data-viewer-stage على body، يضعها العارض وحده عند التركيب التفاعلي. */
 .page-lesson[data-viewer-stage="on"] .lesson-head { display: none; }
 
 .page-lesson[data-viewer-stage="on"] .lesson-next,
 .page-lesson[data-viewer-stage="on"] .lesson-foot { display: none; }
 
-/* التذييل يقف خلف شريط التشغيل السفلي حين يُفتح العارض، فلا يُقرأ ولا يُنقر.
-   يُخفى في تلك الحالة وحدها، بنفس مسار lesson-head وlesson-foot أعلاه: السمة
-   التي يضعها العارض على body، بلا راية جديدة وبلا سكربت إضافي. ويعود كما هو
-   لحظة الإغلاق، وبلا جافاسكربت لا تُوضع السمة أصلًا فيبقى ظاهرًا. والطباعة لا
-   تعرف هذه السمة، فما يُطبع من درس يبقى كما هو اليوم. */
 .page-lesson[data-viewer-stage="on"] .site-footer { display: none; }
 
-/* غلاف الصفحة: تمرير أفقي داخله وحده، والتكبير يوسّع الصفحة بداخله.
-   touch-action: manipulation يمنع تكبير المتصفح بالنقرة المزدوجة. */
 .page-lesson .lesson-stage-zoom {
   position: relative;
   direction: ltr;
@@ -3313,23 +2969,13 @@ body:not(.page-lesson) .site-footer {
   max-inline-size: none;
   margin-inline: 0;
 }
-/* مساحة تمرير أسفل الصفحة في وضع العرض، فتستطيع آخر أسطر الصفحة أن تصعد
-   فوق الشريط بدل أن يقف التمرير عند آخر المستند. */
-/* مساحة التمرير أسفل الصفحة: قيمة احتياطية فقط، والعارض يضبطها من ارتفاع
-   الشريط المقيس (شريط + 24px). 55vh كانت تترك ورقًا ميتًا على الصفحات القصيرة. */
 .page-lesson[data-viewer-stage="on"] .lesson-stage { margin-block-end: 130px; }
 
-/* زرّ الرجوع إلى القراءة أسفل الصفحة المفردة: باب ظاهر بلا شيت. لا يظهر
-   في وضع القراءة، ويقف بعد نص الصفحة في التدفّق فلا يغطّي اللوحة ولا
-   الشريط، والخلوص من الشريط يضبطه العارض من ارتفاعه المقيس. */
 .page-lesson .lesson-return { display: none; }
 .page-lesson[data-viewer-stage="on"] .lesson-return {
   display: flex;
   justify-content: center;
   margin-block-start: var(--pg-space-6);
-  /* يظهر كاملًا فوق الشريط فقط: لا شريحة مقصوصة ولا نقرة على لفظ مقطوع.
-     وvisibility: hidden تُخرجه من شجرة الوصولية ومن ترتيب Tab معًا، فلا
-     يقف كيبورد القارئ على زر لا يراه. */
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -3347,7 +2993,6 @@ body:not(.page-lesson) .site-footer {
 
 
 
-/* Terms page — /terms/ */
 .page-terms main {
   line-height: var(--pg-line-height-body);
 }
@@ -3403,11 +3048,6 @@ body:not(.page-lesson) .site-footer {
   margin-top: var(--pg-space-8);
 }
 
-/* التذييل — الرئيسة وصفحات المنهج والدروس.
-   سطر الحقوق أولًا، ثم زرّ صفحة الشروط تحته. الرابط لم يعد جزءًا من جملة
-   قانونية: هو الشيء الوحيد القابل للنقر هنا، فيُقرأ مقصدًا لا شرطًا. الإطار
-   الذي كان يحيط بالشريط أُزيل: الورقة في هذا الموقع بلا إطار، وهذا شريط ورق
-   تحت الورقة لا ورقة ثانية. */
 .site-footer {
   width: min(var(--pg-size-full), var(--pg-content-width));
   margin: var(--pg-space-7) auto var(--pg-space-8);
@@ -3423,8 +3063,6 @@ body:not(.page-lesson) .site-footer {
   line-height: var(--pg-line-height-body);
 }
 
-/* حدّ 2px على ورق-2: عائلة التحكم الثانية في الموقع (صفوف اختيار الدرس، أسهم
-   الشريط)، لا الزر الممتلئ الذي في «تواصل معنا» — هذا طريق لا دعوة. */
 .site-footer a {
   display: inline-flex;
   align-items: center;
@@ -3445,18 +3083,7 @@ body:not(.page-lesson) .site-footer {
   color: var(--pg-paper);
 }
 
-/* ==========================================================================
-   Terms page — the sheet becomes glass
-   Same surface as the homepage cards: the tokens below are the ones defined for
-   that treatment, not new ones. The wood reads through the panel. Body text
-   sits on it, so the alpha is the one that clears 4.5:1 at the darkest point of
-   the wood behind the panel — measured, not assumed. The comment beside the
-   value carries the measurement.
-   ========================================================================== */
 
-/* الزجاج الحقيقي: التوكن المشترك نفسه، 0.50. النص يتحمّل عليه لأنه navy-900:
-   قيس على البكسل المركّب عند أغمق نقطة من الخشب خلف اللوحة، 4.90:1 للنص
-   وللعناوين، على 1440 و390. */
 .page-terms main {
   background-color: var(--pg-glass-bg);
   background-image: none;
@@ -3465,25 +3092,13 @@ body:not(.page-lesson) .site-footer {
   box-shadow: var(--pg-glass-ring), var(--pg-glass-shadow);
 }
 
-/* A browser without backdrop-filter gets a near-opaque panel instead of text on
-   wood: the same pattern the lesson viewer uses. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .page-terms main {
     background-color: rgb(253 251 242 / 96%);
   }
 }
 
-/* ==========================================================================
-   Terms page
-   A document, not a designed object. One title, one measure, headings that are
-   headings, and a way back to the site. No rules under the title, no numbers on
-   the sections, no hairline above them, no panel around the contents.
-   ========================================================================== */
 
-/* مسار التصفح في صفحة الشروط هو مكوّن الفهارس نفسه. وقواعد .page-terms ol تلي
-   .hub-crumb ol في الملف فتمنح قائمة المسار هامشًا سفليًّا وحشيًّا لم يطلبها،
-   فيرتفع الشريط 64px بدل 46 وينزاح عن موضعه. هذا المحدِّد أخصّ فيعيد للقائمة
-   هامشها الصفري وحشوها، فيقف الشريط حيث يقف في صفحة الكورس والترم. */
 .page-terms .hub-crumb ol {
   margin: var(--pg-space-0);
   padding: var(--pg-space-0) var(--pg-space-3);
@@ -3495,8 +3110,6 @@ body:not(.page-lesson) .site-footer {
   text-align: start;
 }
 
-/* على الزجاج يصير الرابط والنص بلون واحد، فالعُرف وحده يميّز الرابط:
-   خط تحت الكلمة، بلا إطار ولا خلفية. */
 .terms-contents a {
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -3515,7 +3128,6 @@ body:not(.page-lesson) .site-footer {
   padding-block: var(--pg-space-8) var(--pg-space-4);
 }
 
-/* زر الخروج في آخر الصفحة: هيئة الموقع نفسها، معرّف لا رابط عابر. */
 .terms-foot a {
   display: inline-flex;
   align-items: center;
@@ -3545,7 +3157,6 @@ body:not(.page-lesson) .site-footer {
   }
 }
 
-/* قائمة محتويات عادية: عناوين الصفحة نفسها، بلا إطار ولا أرقام. */
 .terms-contents {
   margin-block: var(--pg-space-7) 0;
 }
@@ -3625,13 +3236,6 @@ body:not(.page-lesson) .site-footer {
   line-height: 1.85;
 }
 
-/* ==========================================================================
-   Terms page — structure a reader can navigate without a mouse
-   A skip link that appears on the first Tab, a visible focus ring on every
-   control, and sections that a screen reader announces by their heading.
-   Logical properties only, so the Arabic document and the English block inside
-   it behave the same way.
-   ========================================================================== */
 
 .skip-link {
   position: absolute;

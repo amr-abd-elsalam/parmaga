@@ -65,3 +65,58 @@
 ويُسجَّل دينان معلنان لا مكتومان: أولهما أن `sitemap.xml` يدوي بلا حارس آلي، مع أن `ADR-0004` سطر 844 يصف تطابق كل `<loc>` مع canonical صفحة منشورة معيارَ قبول، ولا اختبار ينفّذ هذا المعيار اليوم. وثانيهما أن وصلة الرئيسة المباشرة اختصار للمسار الهرمي المقرر، عمرها عمر غياب الفهارس.
 
 ويُسجَّل انحراف تاريخي: نشر الدرس الأول بلا تحديث `sitemap.xml` خلافًا لـ`ADR-0004` سطر 422. يُسجَّل ولا يُعاد كتابة ماضيه.
+
+## سجل تعليقات ورقة الأنماط — 2026-12-30
+
+نُقلت تعليقات `assets/css/parmaga.css` التي تخصّ هذا القرار إلى هذا السجل حرفيًّا قبل حذفها من الورقة، ومعها موضعها الأصلي: رقم السطر في الورقة وقت النقل، ومحدِّد القاعدة الذي يليها. والورقة بعد النقل 97,788 بايت على القرص (من 139,720)، و16,472 مضغوطة (من 31,886). وما بقي فيها من تعليقات هو تحذيرات موضعية قصيرة تعمل في مكانها وحده، وموضعها الورقة نفسها.
+
+**L535 — `.page-hub main .page-section > .hub-measure`**
+
+```css
+/* The terms page proves the measure the site can hold; hub prose takes the same one. */
+```
+
+**L554 — `@media screen`**
+
+```css
+/* اللون وحده تغيّر. الوزن 700 كما كان (والعنصر strong يرفعه أصلًا)، لأن
+     إنزاله إلى وزن السطر يغيّر التفاف الفقرة على 390 من ثلاثة أسطر إلى سطرين. */
+```
+
+**L561 — `@media screen`**
+
+```css
+/* Stage picker: screen-only styles for the homepage. */
+```
+
+**L821 — `.page-home #lessons > h3`**
+
+```css
+/* Home cards retain the existing frozen print contract. */
+```
+
+**L823 — `.page-home #lessons > h3`**
+
+```css
+/* Term dividers: stronger than unit headings, without ruled backgrounds. */
+```
+
+**L897 — `.site-footer .footer-name`**
+
+```css
+/* اسم المالك في سطر الحقوق بلون بنّي من عائلة النص البرتقالي: تمييز باللون وحده،
+   بلا وزن ولا مقاس ولا خطّ. النسبة على الورق 5.14:1، فوق حدّ 4.5:1 لنص 13.6px. */
+```
+
+**L903 — `.page-not-found`**
+
+```css
+/* Keep the continuous notebook ruling on main.
+   Local measured ruling is intentionally disabled. */
+```
+
+**L906 — `.page-not-found`**
+
+```css
+/* Error page — 404.html */
+```
