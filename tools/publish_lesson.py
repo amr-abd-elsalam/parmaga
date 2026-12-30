@@ -1271,7 +1271,6 @@ def lesson_video_html(config):
         '<span class="lesson-video-label">تشغيل الفيديو</span>'
         '</span>',
         '</button>',
-        '<p class="lesson-video-note">لا يُطلَب شيء من يوتيوب قبل الضغط على التشغيل.</p>',
         '</section>',
     ]
     return "\n".join(parts)
