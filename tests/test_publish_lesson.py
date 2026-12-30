@@ -1435,59 +1435,50 @@ class HubPageTitleTests(unittest.TestCase):
                 self.assertNotIn("ثانية بكالوريا", unit_title)
                 self.assertLessEqual(len(unit_title), 70)
 
-class TermTwoNoindexTests(unittest.TestCase):
-    """الترم الثاني noindex ما دام بلا درس منشور، ويُرفع يوم يُنشر أول درس.
+class TermTwoIndexableTests(unittest.TestCase):
+    """الترم الثاني في الفهرس: أُخرج بوسم noindex ثم أُعيد بطلب المالك.
 
-    صفحته تقول بنفسها إن دروسه لم تُنشر، فلا معنى لفهرستها. والوسم هو القاعدة
-    التي يقرأها tools/build_sitemap.py، فلا استثناء يدوي في الخريطة. والرابط
-    إليها يبقى من الرئيسة: noindex ليست إلغاء رابط، والصفحة تظل مقصدًا حقيقيًّا.
+    الحارس الذي كان يفشل يوم يصير للترم الثاني درس منشور والصفحة لا تزال noindex
+    أُزيل مع الوسم نفسه، لا لأنه ضعف: لم يبقَ ما يحرسه بعد أن عادت الصفحة إلى
+    sitemap.xml. والسبب في ADR-0034 ملحق 1: تصدير Search Console أظهر 23 عنوانًا
+    مفهرسًا و10 غير مفهرسة، ولا تُسحب صفحة من الفهرس والموقع في هذه السن. والقاعدة
+    نفسها باقية في الأداتين، ويحرسها الاختبار الأخير هنا على صفحة تحمل الوسم.
     """
 
     REL = os.path.join("courses", "programming-ai-baccalaureate-2", "term-2", "index.html")
 
-    def test_term_2_carries_noindex_only_while_it_has_no_published_lesson(self):
-        published = [href for href in publish_lesson.published_lesson_paths(REPO_ROOT)
-                     if "/term-2/" in href]
+    def test_term_2_is_indexable_and_in_the_sitemap(self):
         with open(os.path.join(REPO_ROOT, self.REL), encoding="utf-8") as f:
             text = f.read()
-        if published:
-            self.fail(
-                "term-2 now has %d published lesson(s), starting with %s, and still carries "
-                "noindex. The page is now a real destination with content, so leaving it "
-                "deindexed hides published work. To fix: drop the robots argument from the "
-                "TERM2_PATH render() call in publish_lesson.build_hub_pages (the NOINDEX_META "
-                "constant), run 'python3 tools/publish_lesson.py hubs --in-place --force', "
-                "then 'python3 tools/build_sitemap.py .' so the URL returns to sitemap.xml, "
-                "and update docs/decisions/ADR-0034-term-2-noindex.md."
-                % (len(published), published[0]))
-        self.assertIn(publish_lesson.NOINDEX_META, text)
+        self.assertNotIn("noindex", text)
+        with open(os.path.join(REPO_ROOT, "sitemap.xml"), encoding="utf-8") as f:
+            self.assertIn("https://parmaga.com" + publish_lesson.TERM2_PATH, f.read())
 
-    def test_no_other_hub_page_carries_noindex(self):
+    def test_no_hub_page_carries_noindex(self):
         for path, html in publish_lesson.build_hub_pages():
-            if path == publish_lesson.TERM2_PATH:
-                continue
             with self.subTest(path=path):
                 self.assertNotIn("noindex", html)
 
-    def test_the_home_page_still_links_the_noindex_page(self):
+    def test_the_home_page_links_the_term_2_page(self):
         with open(os.path.join(REPO_ROOT, "index.html"), encoding="utf-8") as f:
-            self.assertIn('href="/courses/programming-ai-baccalaureate-2/term-2/"', f.read())
+            self.assertIn('href="%s"' % publish_lesson.TERM2_PATH, f.read())
 
-    def test_the_course_page_links_the_noindex_page_too(self):
-        """noindex ليست إلغاء رابط: عنوان الترم الثاني في صفحة المنهج رابط كعنوان الترم الأول."""
+    def test_the_course_page_links_the_term_2_page_too(self):
         with open(os.path.join(REPO_ROOT, "courses", "programming-ai-baccalaureate-2",
                                "index.html"), encoding="utf-8") as f:
             text = f.read()
         self.assertIn('<a href="%s">' % publish_lesson.TERM2_PATH, text)
         self.assertIn('<a href="%s">' % publish_lesson.TERM_PATH, text)
 
-    def test_the_hub_writer_leaves_the_noindex_page_out_of_the_sitemap(self):
-        """كاتب الخريطة الثاني في cmd_hubs يقرأ الوسم أيضًا، فلا يُعيد ما أخرجه غيره."""
-        paths = [path for path, _html in
-                 publish_lesson.indexable_hub_pages(publish_lesson.build_hub_pages())]
-        self.assertNotIn(publish_lesson.TERM2_PATH, paths)
-        self.assertIn(publish_lesson.TERM_PATH, paths)
-        self.assertIn(publish_lesson.COURSE_PATH, paths)
+    def test_a_page_carrying_the_tag_would_still_leave_the_sitemap(self):
+        """القاعدة باقية ولو لم تحملها صفحة اليوم: الوسم في الصفحة هو ما يُخرجها."""
+        pages = publish_lesson.build_hub_pages()
+        self.assertIn(publish_lesson.TERM2_PATH,
+                      [path for path, _html in publish_lesson.indexable_hub_pages(pages)])
+        tagged = [(path, html + publish_lesson.NOINDEX_META) for path, html in pages]
+        self.assertNotIn(publish_lesson.TERM2_PATH,
+                         [path for path, _html in publish_lesson.indexable_hub_pages(tagged)])
+
 
 class LearningResourceShapeTests(unittest.TestCase):
     """مورد الدرس بعد إخراج hasPart: لا يصف أقسامه مرتين، ولا يبقى رقيقًا.

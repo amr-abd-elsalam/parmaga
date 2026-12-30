@@ -183,11 +183,13 @@ class NoindexPageTest(unittest.TestCase):
         expected, _lastmods, _notes = build_sitemap.build(self.root, "", False)
         self.assertIn("/later/", self._urls(expected))
 
-    def test_the_term_2_page_is_noindex_and_out_of_the_published_sitemap(self):
+    def test_the_term_2_page_is_indexable_and_in_the_published_sitemap(self):
+        """الصفحة عادت إلى الفهرس بطلب المالك، والقاعدة تبقى جاهزة لأي صفحة تحمل الوسم."""
         rel = os.path.join("courses", "programming-ai-baccalaureate-2", "term-2", "index.html")
-        self.assertTrue(build_sitemap.is_noindex(REPO_ROOT, rel))
+        self.assertFalse(build_sitemap.is_noindex(REPO_ROOT, rel))
         with open(os.path.join(REPO_ROOT, "sitemap.xml"), encoding="utf-8") as handle:
-            self.assertNotIn("programming-ai-baccalaureate-2/term-2/", handle.read())
+            self.assertIn("https://parmaga.com/courses/programming-ai-baccalaureate-2/term-2/",
+                          handle.read())
 
 
 class DirtyPageLastmodTest(unittest.TestCase):
