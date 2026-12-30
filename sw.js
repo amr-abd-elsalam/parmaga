@@ -34,14 +34,14 @@
    ========================================================================== */
 'use strict';
 
-var BUILD = '23bac459';
+var BUILD = '93d2e5a1';
 var PRECACHE = ["/",
   "/courses/programming-ai-baccalaureate-2/",
   "/courses/programming-ai-baccalaureate-2/term-1/",
   "/assets/css/parmaga.css?v=f992cc29",
   "/assets/js/lesson-board.js?v=c7ccad25",
   "/assets/js/lesson-nav.js?v=ea1c5c43",
-  "/assets/js/lesson-viewer.js?v=9c5c4a65",
+  "/assets/js/lesson-viewer.js?v=b0a6067b",
   "/assets/js/pwa-install.js?v=72f01225",
   "/assets/js/scroll-top.js?v=d1235c8e",
   "/assets/js/sw-register.js?v=68883538",
