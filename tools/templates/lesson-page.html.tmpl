@@ -44,6 +44,8 @@
 {{LESSON_TRAIL}}
 </header>
 
+{{LESSON_VIDEO}}
+
 <div class="lesson-viewer-controls" data-viewer-controls data-audio-base="{{AUDIO_BASE}}" data-audio-version="{{AUDIO_VERSION}}" hidden>
 <p class="viewer-status viewer-sr" data-viewer-status role="status" aria-live="polite">جارٍ التحضير…</p>
 <p class="viewer-audio-note" data-viewer-audio-note hidden role="status"></p>
@@ -126,6 +128,40 @@
   <p>{{ACADEMIC_YEAR}} © <span class="footer-name">م. عمرو عبدالسلام</span> · جميع الحقوق محفوظة</p>
   <a href="/terms/">حقوق النشر وشروط الاستخدام</a>
 </footer>
+
+<script>
+/* واجهة الفيديو: لا شيء من يوتيوب قبل الضغط على التشغيل. السكربت مضمَّن لا
+   خارجيًا لسبب واحد: ألا يزيد عدد الطلبات قبل load على صفحة الدرس. */
+(function () {
+  function loadPoster() {
+    var poster = document.querySelector('.lesson-video-poster[data-src]');
+    if (!poster) { return; }
+    poster.src = poster.getAttribute('data-src');
+    poster.removeAttribute('data-src');
+  }
+  if (document.readyState === 'complete') {
+    loadPoster();
+  } else {
+    window.addEventListener('load', function () {
+      if ('requestIdleCallback' in window) { requestIdleCallback(loadPoster); }
+      else { setTimeout(loadPoster, 0); }
+    });
+  }
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-video-play]');
+    if (!button) { return; }
+    var frame = document.createElement('iframe');
+    frame.className = 'lesson-video-frame';
+    frame.src = 'https://www.youtube-nocookie.com/embed/'
+      + encodeURIComponent(button.getAttribute('data-video-id')) + '?autoplay=1&rel=0';
+    frame.title = button.getAttribute('data-video-title') || 'فيديو الدرس';
+    frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    frame.allowFullscreen = true;
+    frame.setAttribute('loading', 'eager');
+    button.replaceWith(frame);
+  });
+})();
+</script>
 
 </body>
 </html>

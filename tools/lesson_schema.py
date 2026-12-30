@@ -23,6 +23,7 @@ CONFIG_GLOB = os.path.join(
     REPO_ROOT, "tools", "publish_configs", "programming-ai-baccalaureate-2",
     "term-1", "chapter-0*", "lesson-*.json")
 SCHEMA_BLOCKS_PATH = os.path.join(REPO_ROOT, "tools", "schema_blocks.json")
+VIDEOS_PATH = os.path.join(REPO_ROOT, "tools", "lesson_videos.json")
 SITE = "https://parmaga.com"
 
 # أسماء شرائح القاموس تختلف بين الدروس، وهذه هي الصيغ التي وردت فعلًا في
@@ -134,6 +135,40 @@ def schema_fields(config):
     return fields
 
 
+def video_entry(config):
+    if not os.path.isfile(VIDEOS_PATH):
+        return None
+    with open(VIDEOS_PATH, encoding="utf-8") as handle:
+        data = json.load(handle)
+    return data.get("lessons", {}).get(
+        "%s/%s" % (config["chapter"], config["lesson"]))
+
+
+def video_node(config, route):
+    """VideoObject من بيانات حقيقية وحدها: العنوان من oEmbed، وتاريخ النشر من
+    تغذية قائمة يوتيوب، والملصق نسخة محلية نخدمها بأنفسنا.
+
+    duration ليست في أي مصدر متاح بلا YouTube Data API، فلا تُكتب: قيمة
+    مخترعة في مخطَّط منشور أسوأ من حقل ناقص.
+    """
+    entry = video_entry(config)
+    if not entry:
+        return None
+    url = SITE + route
+    return {
+        "@type": "VideoObject",
+        "@id": url + "#video",
+        "name": entry["title"],
+        "description": config["metaDescriptionAr"],
+        "thumbnailUrl": SITE + "/" + entry["poster"].lstrip("/"),
+        "uploadDate": entry["uploadDate"],
+        "contentUrl": "https://www.youtube.com/watch?v=" + entry["videoId"],
+        "embedUrl": "https://www.youtube-nocookie.com/embed/" + entry["videoId"],
+        "inLanguage": "ar",
+        "isPartOf": {"@id": url + "#resource"},
+    }
+
+
 def lesson_configs():
     return [json.load(open(path, encoding="utf-8")) for path in sorted(glob.glob(CONFIG_GLOB))]
 
@@ -147,8 +182,10 @@ def sync(write=False):
         if not entries:
             continue
         fields = schema_fields(config)
+        video = video_node(config, route)
         for entry in entries:
-            graph = entry.get("@graph") or []
+            graph = [node for node in (entry.get("@graph") or [])
+                     if node.get("@type") != "VideoObject"]
             for node in graph:
                 if node.get("@type") == "LearningResource":
                     # الحقول التي أُخرجت من المولّد تُزال من الكتلة المنشورة،
@@ -156,6 +193,9 @@ def sync(write=False):
                     node.pop("numberOfPages", None)
                     node.pop("hasPart", None)
                     node.update(fields)
+            if video:
+                graph.append(video)
+            entry["@graph"] = graph
         report.append((route, len(fields["teaches"]),
                        len(fields.get("keywords", [])), fields.get("timeRequired")))
     if write:
