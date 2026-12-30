@@ -766,6 +766,22 @@ SECTION_HEADING_LESSONS = {
 }
 
 
+# الدروس التي يُعرض نصها العربي مفتوحًا افتراضيًّا، والإنجليزي داخل طيّ متداخل.
+# القياس الذي جاء بها: نص 4-1 و4-4 عربيُّه 46.9% و43.3%، وإنجليزيُّه 53.1%
+# و56.7%؛ فتح الكل يضاعف الطول ويقطع إيقاع القراءة العربية. درس واحد في كل
+# مرة، فإخراج درس من هذه المجموعة يعيده إلى حاله السابقة بلا أثر آخر.
+VISIBLE_TRANSCRIPT_LESSONS = {
+    "programming-ai-baccalaureate-2/term-1/chapter-04/lesson-01",
+    "programming-ai-baccalaureate-2/term-1/chapter-04/lesson-04",
+}
+
+
+def _transcript_line(item, tag):
+    body = (isolate_rtl_numbers(item["text"]) if item["dir"] == "rtl"
+            else html_escape(item["text"], quote=True))
+    return '<%s lang="%s" dir="%s">%s</%s>' % (tag, item["lang"], item["dir"], body, tag)
+
+
 def render_page_block(page, transcript, total, is_first, config):
     n = page["order"]
     page_id = page["id"]
@@ -779,11 +795,16 @@ def render_page_block(page, transcript, total, is_first, config):
     lines = [
         '<li class="lesson-page" id="%s" data-page-index="%d">' % (html_id, n),
     ]
+    lesson_key = "%s/%s/%s/%s" % (config["course"], config["term"],
+                                  config["chapter"], config["lesson"])
+    visible = lesson_key in VISIBLE_TRANSCRIPT_LESSONS
     lines += [
         '<h2 role="presentation">الصفحة %d من %d</h2>' % (n, total),
         '<img class="lesson-page-image" data-page-image src="%s" width="%s" height="%s"%s%s alt="%s">'
             % (src, page["width"], page["height"], lazy, priority, alt),
-        '<details class="lesson-transcript">',
+        # `open` لا CSS: النص يبقى داخل .lesson-transcript، فيبقى عقد الطباعة
+        # (ADR-0011) كما هو: الترانسكربت مستبعد في الطباعة بحكم الصنف نفسه.
+        '<details class="lesson-transcript" open>' if visible else '<details class="lesson-transcript">',
         "<summary>نص الصفحة %d</summary>" % n,
         '<div class="transcript-body">',
     ]
@@ -791,23 +812,36 @@ def render_page_block(page, transcript, total, is_first, config):
     # هما عنوانا الصفحة الحقيقيان، فيصيران h3 داخل مخطط العناوين بعد أن خرج
     # العدّاد منه. التنسيق يُعاد إلى تنسيق الفقرة في الورقة، فلا يتغيّر الشكل.
     headings = heading_count(transcript, page)
-    lesson_key = "%s/%s/%s/%s" % (config["course"], config["term"],
-                                  config["chapter"], config["lesson"])
     promote = lesson_key in SECTION_HEADING_LESSONS
     promoted = False
-    for index, item in enumerate(transcript):
-        body = (isolate_rtl_numbers(item["text"]) if item["dir"] == "rtl"
-                else html_escape(item["text"], quote=True))
+
+    def tag_for(index):
+        """نفس تصنيف السطور الذي كان قبل التجميع: أول headings سطرًا عنوان."""
+        nonlocal promoted
         tag = "h3" if index < headings else "p"
-        # عنوان الشريحة العربي هو عنوان القسم: h2 في مكانه، بلا نسخة ثانية
-        # وبلا نص مخفي. العنوان الإنجليزي يبقى h3 تحته.
-        # أول سطر عنوان عربي في الشريحة يصير h2، ولو سبقه سطر إنجليزي (شيفرة
-        # أو عنوان إنجليزي): الشريحة لا تبقى بلا عنوان قسم.
-        if promote and not promoted and tag == "h3" and item["lang"] == "ar":
+        if promote and not promoted and tag == "h3" and transcript[index]["lang"] == "ar":
             tag = "h2"
             promoted = True
-        lines.append('<%s lang="%s" dir="%s">%s</%s>'
-                     % (tag, item["lang"], item["dir"], body, tag))
+        return tag
+
+    if visible:
+        # العربي أولًا وظاهرًا، ثم الإنجليزي في طيّ متداخل باسمه. الترتيب داخل
+        # كل لغة محفوظ كما في الإعداد، والتصنيف عنوان/متن محسوب على الترتيب
+        # الأصلي نفسه، فلا يتغيّر ما يُعدّ عنوانًا.
+        for index, item in enumerate(transcript):
+            if item["lang"] == "ar":
+                lines.append(_transcript_line(item, tag_for(index)))
+        lines.append('<details class="lesson-transcript">')
+        lines.append("<summary>النص الإنجليزي</summary>")
+        lines.append('<div class="transcript-body">')
+        for index, item in enumerate(transcript):
+            if item["lang"] != "ar":
+                lines.append(_transcript_line(item, tag_for(index)))
+        lines.append("</div>")
+        lines.append("</details>")
+    else:
+        for index, item in enumerate(transcript):
+            lines.append(_transcript_line(item, tag_for(index)))
     lines.append("</div>")
     lines.append("</details>")
     lines.append("</li>")
