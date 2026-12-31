@@ -892,7 +892,10 @@
     syncTabInk();
   }
   function bindEvents() {
-    openButton.addEventListener('click', openBoard);
+    openButton.addEventListener('click', function () {
+    if (dialog.open) { closeBoard(); return; }
+    openBoard();
+    });
     document.addEventListener('keydown', onBoardKeydown, true);
     closeButton.addEventListener('click', closeBoard);
     drawButton.addEventListener('click', function () {

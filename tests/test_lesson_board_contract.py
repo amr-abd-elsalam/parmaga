@@ -1115,5 +1115,15 @@ class TestScriptContract(unittest.TestCase):
         )
 
 
+
+class TestBoardButtonToggle(unittest.TestCase):
+    """زر البورد يفتح ويقفل: الضغط عليه والبورد مفتوح يقفله، لا زر الإكس وحده."""
+
+    def test_the_click_handler_toggles(self):
+        js = read_text(JS_PATH)
+        self.assertIn("if (dialog.open) { closeBoard(); return; }", js)
+        handler = js.split("openButton.addEventListener('click', function () {", 1)[1]
+        self.assertIn("openBoard();", handler.split("});", 1)[0])
+
 if __name__ == "__main__":
     unittest.main()
