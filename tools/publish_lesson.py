@@ -1290,7 +1290,7 @@ def lesson_pdf_link_html(config):
     فلا زر ولا سطر شرح ولا علامة: الكلمتان في آخر الوصف، بالأحمر على الشاشة.
     """
     href = "/assets/pdf/%s-%s.pdf" % (config["chapter"], config["lesson"])
-    return ('<a class="lesson-pdf-link" href="%s" download="%s">هنا</a>'
+    return ('<a class="lesson-pdf-link" href="%s" download="%s">من هنا</a>'
             % (html_escape(href, quote=True),
                html_escape(lesson_pdf_download_name(config), quote=True)))
 
