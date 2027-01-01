@@ -1476,9 +1476,9 @@ class TermTwoIndexableTests(unittest.TestCase):
                                "index.html"), encoding="utf-8") as f:
             text = f.read()
         for path in (publish_lesson.TERM_PATH, publish_lesson.TERM2_PATH):
-            self.assertIn('class="action-link" href="%s"' % path, text)
+            self.assertIn('class="hub-nav-button" href="%s"' % path, text)
         for chapter in ("chapter-01", "chapter-02", "chapter-03", "chapter-04"):
-            self.assertIn('class="action-link" href="%s%s/"'
+            self.assertIn('class="hub-nav-button" href="%s%s/"'
                           % (publish_lesson.TERM_PATH, chapter), text)
 
     def test_a_page_carrying_the_tag_would_still_leave_the_sitemap(self):
