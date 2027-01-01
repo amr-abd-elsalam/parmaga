@@ -1467,8 +1467,19 @@ class TermTwoIndexableTests(unittest.TestCase):
         with open(os.path.join(REPO_ROOT, "courses", "programming-ai-baccalaureate-2",
                                "index.html"), encoding="utf-8") as f:
             text = f.read()
-        self.assertIn('<a href="%s">' % publish_lesson.TERM2_PATH, text)
-        self.assertIn('<a href="%s">' % publish_lesson.TERM_PATH, text)
+        self.assertIn('href="%s"' % publish_lesson.TERM2_PATH, text)
+        self.assertIn('href="%s"' % publish_lesson.TERM_PATH, text)
+
+    def test_terms_and_units_read_as_buttons(self):
+        """طلب المالك: الترم والوحدة في صفحة المنهج زرّان، لا سطران بلا شكل رابط."""
+        with open(os.path.join(REPO_ROOT, "courses", "programming-ai-baccalaureate-2",
+                               "index.html"), encoding="utf-8") as f:
+            text = f.read()
+        for path in (publish_lesson.TERM_PATH, publish_lesson.TERM2_PATH):
+            self.assertIn('class="action-link" href="%s"' % path, text)
+        for chapter in ("chapter-01", "chapter-02", "chapter-03", "chapter-04"):
+            self.assertIn('class="action-link" href="%s%s/"'
+                          % (publish_lesson.TERM_PATH, chapter), text)
 
     def test_a_page_carrying_the_tag_would_still_leave_the_sitemap(self):
         """القاعدة باقية ولو لم تحملها صفحة اليوم: الوسم في الصفحة هو ما يُخرجها."""
