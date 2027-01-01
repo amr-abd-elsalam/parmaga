@@ -1769,16 +1769,17 @@ def build_hub_pages():
         label, name = unit_h1.split(": ", 1)
         items.append(
             '<h3 class="home-unit-title">'
-            '<a href="%s%s/">'
-            '<span class="home-unit-label">%s:</span> %s'
+            '<a class="action-link" href="%s%s/">'
+            '<span><span class="home-unit-label">%s:</span> %s</span>'
             '</a></h3>\n%s'
             % (TERM_PATH, chapter, html_escape(label), html_escape(name),
                _unit_lesson_rows(lessons.get(chapter, []))))
     # Variant B: the picker's own rows as content on the page, no bar, no dialog.
     sections = ('<section class="page-section hub-index" aria-labelledby="term-1">\n'
                 '<h2 id="term-1" class="home-unit-title">'
-                '<a href="%s"><span class="home-unit-label">الترم الأول:</span>'
-                ' أربع وحدات، أربعة عشر درسًا.</a></h2>\n'
+                '<a class="action-link" href="%s"><span>'
+                '<span class="home-unit-label">الترم الأول:</span>'
+                ' أربع وحدات، أربعة عشر درسًا.</span></a></h2>\n'
                 '<div class="hub-measure">\n<ol class="lesson-picker-list" role="list">\n'
                 % TERM_PATH
                 + "\n".join(items) + '\n</ol>\n</div>\n</section>')
@@ -1795,9 +1796,9 @@ def build_hub_pages():
             % (html_escape(label), html_escape(name)))
     sections += ('\n<section class="page-section hub-index" aria-labelledby="term-2">\n'
                  '<h2 id="term-2" class="home-unit-title">'
-                 '<a href="' + TERM2_PATH + '">'
+                 '<a class="action-link" href="' + TERM2_PATH + '"><span>'
                  '<span class="home-unit-label">الترم الثاني:</span> ثلاث وحدات، تسعة دروس.'
-                 '</a></h2>\n'
+                 '</span></a></h2>\n'
                  '<div class="hub-measure">\n'
                  + "\n".join(term2_items) + '\n</div>\n</section>')
     pages.append(render(COURSE_PATH, course["title"], course["h1"], course["desc"],
