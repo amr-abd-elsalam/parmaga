@@ -499,35 +499,60 @@ summary:focus-visible {
   text-decoration: underline;
 }
 
-/* صفحة المنهج: الترم والوحدة زرّان بشكل زر «المنهج كامل» في الرئيسة، لا عنوانًا
-   داخل صندوق. هنا يُستبدل شكل العنوان كله: الخط والمقاس واللون ووسم الوحدة،
-   فلا يبقى من العنوان إلا موضعه في الصفحة. */
-.page-hub .home-unit-title > a.hub-nav-button {
-  display: inline-flex;
-  min-height: var(--pg-touch-target);
-  align-items: center;
-  justify-content: center;
-  padding: var(--pg-space-2) var(--pg-space-3);
-  border: var(--pg-border-width) solid var(--pg-navy-700);
+/* صفحة المنهج: زر الترم وزر الوحدة كما في الرئيسة تمامًا، بشكلٍ يستبدل شكل
+   العنوان ولا يضيف إليه: لا مقاس عنوان، ولا وسم وحدة بخلفيته البيج.
+   الترم يأخذ زر «المنهج كامل» الممتلئ، والوحدة تأخذ زر «الترم الأول» المحدَّد. */
+.page-hub .home-unit-title > a.hub-nav-primary {
+  display: block;
+  box-sizing: border-box;
+  inline-size: var(--pg-size-full);
+  padding: var(--pg-space-3) var(--pg-space-4);
+  border: 0;
+  border-inline-start: var(--pg-border-width-strong) solid var(--pg-gold-500);
+  border-radius: 0;
+  background: var(--pg-navy-700);
+  color: var(--pg-paper);
+  font-family: var(--pg-font-family-base);
+  font-size: var(--pg-font-size-heading-3);
+  font-weight: 700;
+  line-height: var(--pg-line-height-body);
+  text-align: start;
+  text-decoration: none;
+}
+
+.page-hub .home-unit-title > a.hub-nav-primary:hover,
+.page-hub .home-unit-title > a.hub-nav-primary:focus-visible {
+  background: var(--pg-navy-900);
+  color: var(--pg-paper);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.page-hub .home-unit-title > a.hub-nav-secondary {
+  display: block;
+  box-sizing: border-box;
+  inline-size: var(--pg-size-full);
+  padding: calc(var(--pg-space-3) - var(--pg-border-width-strong)) var(--pg-space-4);
+  border: var(--pg-border-width-strong) solid var(--pg-navy-700);
   border-radius: var(--pg-radius-control);
-  background: var(--pg-paper-2);
+  background-color: var(--pg-paper-2);
   color: var(--pg-navy-700);
   font-family: var(--pg-font-family-base);
-  font-size: 1rem;
-  font-weight: var(--pg-font-weight-strong);
+  font-size: var(--pg-font-size-heading-3);
+  font-weight: 700;
   line-height: var(--pg-line-height-body);
   text-decoration: none;
 }
 
-.page-hub .home-unit-title > a.hub-nav-button:hover,
-.page-hub .home-unit-title > a.hub-nav-button:focus-visible {
-  border-color: var(--pg-navy-900);
-  background: var(--pg-navy-700);
+.page-hub .home-unit-title > a.hub-nav-secondary:hover,
+.page-hub .home-unit-title > a.hub-nav-secondary:focus-visible {
+  background-color: var(--pg-navy-700);
   color: var(--pg-paper);
   text-decoration: none;
 }
 
-.page-hub .home-unit-title > a.hub-nav-button .home-unit-label {
+.page-hub .home-unit-title > a.hub-nav-primary .home-unit-label,
+.page-hub .home-unit-title > a.hub-nav-secondary .home-unit-label {
   padding-inline: 0;
   background: none;
   color: inherit;
