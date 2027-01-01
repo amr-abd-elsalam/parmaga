@@ -1826,10 +1826,16 @@ def build_hub_pages():
         rows = "\n".join('<p>%s — %s</p>' % (html_escape(code), html_escape(title))
                          for code, title in TERM2_LESSONS[chapter]
                          if code not in published_codes)
+        # عنوان الوحدة: نصّ ما دامت لم تُنشر، وزر الترم نفسه حين تُنشر دروسها،
+        # فقاعدة صفحة الترم تُطبَّق هنا يوم يصل أول درس بلا عمل إضافي.
+        head = html_escape(unit_h1)
+        if published:
+            head = ('<a class="hub-nav-primary" href="%s%s/">%s</a>'
+                    % (TERM2_PATH, chapter, html_escape(unit_h1)))
         term2_units.append(
             '<section class="page-section" aria-labelledby="%s">\n'
             '<h2 id="%s" class="home-unit-title">%s</h2>\n%s%s\n</section>'
-            % (chapter, chapter, html_escape(unit_h1), rows, cards))
+            % (chapter, chapter, head, rows, cards))
         # صفحة الوحدة تُبنى حين يوجد درس منشور فيها وحده: صفحة وحدة بلا درس
         # منشور صفحة رقيقة بلا مضمون، ومكانها في صفحة الترم حتى يُنشر أول درس.
         if published:
