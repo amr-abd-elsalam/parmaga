@@ -1277,6 +1277,12 @@ def lesson_video_html(config):
     return "\n".join(parts)
 
 
+ARABIC_ORDINALS = {1: "الأول", 2: "الثاني", 3: "الثالث", 4: "الرابع", 5: "الخامس",
+                   6: "السادس", 7: "السابع", 8: "الثامن", 9: "التاسع", 10: "العاشر"}
+ARABIC_ORDINALS_F = {1: "الأولى", 2: "الثانية", 3: "الثالثة", 4: "الرابعة",
+                     5: "الخامسة", 6: "السادسة", 7: "السابعة", 8: "الثامنة"}
+
+
 def lesson_pdf_link_html(config):
     """كلمتا «من هنا» داخل الوصف نفسه: هما رابط تنزيل الدرس PDF.
 
@@ -1284,7 +1290,7 @@ def lesson_pdf_link_html(config):
     فلا زر ولا سطر شرح ولا علامة: الكلمتان في آخر الوصف، بالأحمر على الشاشة.
     """
     href = "/assets/pdf/%s-%s.pdf" % (config["chapter"], config["lesson"])
-    return ('<a class="lesson-pdf-link" href="%s" download="%s">من هنا</a>'
+    return ('<a class="lesson-pdf-link" href="%s" download="%s">هنا</a>'
             % (html_escape(href, quote=True),
                html_escape(lesson_pdf_download_name(config), quote=True)))
 
@@ -1295,8 +1301,14 @@ def lesson_pdf_download_name(config):
     كروم يأخذ اسم الملف من آخر جزء في المسار، فيصل الطالب ملفٌّ اسمه
     chapter-01-lesson-04.pdf لا يدل على درسه. والاسم هنا من رقم الدرس وعنوانه.
     """
-    name = "%s %s" % (config["displayNumber"], config["displayTitleAr"])
-    for bad in ('/', '\\', ':', '*', '?', '"', '<', '>', '|'):
+    try:
+        unit = ARABIC_ORDINALS_F[int(str(config.get("chapter", "")).split("-")[-1])]
+        lesson = ARABIC_ORDINALS[int(str(config.get("lesson", "")).split("-")[-1])]
+    except (KeyError, ValueError):
+        unit = lesson = ""
+    prefix = "الدرس %s من الوحدة %s " % (lesson, unit) if unit and lesson else ""
+    name = "%s%s | parmaga" % (prefix, config["displayTitleAr"])
+    for bad in ('/', '\\', ':', '*', '?', '"', '<', '>'):
         name = name.replace(bad, " ")
     return " ".join(name.split()) + ".pdf"
 
