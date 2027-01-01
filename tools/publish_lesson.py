@@ -1277,18 +1277,19 @@ def lesson_video_html(config):
 
 
 def lesson_pdf_html(config):
-    """زر تنزيل الدرس PDF: الملف مولَّد من الصفحة نفسها بورقة الطباعة.
+    """رابط تنزيل الدرس PDF: على الكلمات نفسها، بعلامة تنزيل صغيرة.
 
-    الطالب يبحث عن «pdf» كثيرًا، والملف موجود أصلًا، فالصفحة تقول ذلك صراحة:
-    زر ينزّل الملف، وسطر يقول ما فيه. والزر لا يُطبع ولا يظهر داخل الملف.
+    الطالب يبحث عن «pdf» كثيرًا، والملف مولَّد من الصفحة نفسها بورقة الطباعة.
+    فلا زر ولا سطر شرح: رابط واحد بسيط بجوار الوصف، قبل مسار التصفح.
     """
     href = "/assets/pdf/%s-%s.pdf" % (config["chapter"], config["lesson"])
     return (
         '<p class="lesson-pdf">'
-        '<a class="action-link lesson-pdf-link" href="%s" download>'
+        '<a class="lesson-pdf-link" href="%s" download>'
+        '<span class="lesson-pdf-mark" aria-hidden="true">&#8681;</span>'
         'تحميل الدرس PDF</a>'
-        '<span class="lesson-pdf-hint">الشرائح كاملة، من غير واجهة، جاهزة للطباعة.</span>'
         '</p>' % html_escape(href, quote=True))
+
 
 
 def build_html(config, manifest):
