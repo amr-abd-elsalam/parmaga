@@ -615,6 +615,25 @@ class AllNewLessonTests(unittest.TestCase):
         self.assertEqual(os.listdir(outdir), [])
 
 
+class TermTwoUnitButtonTests(unittest.TestCase):
+    """قاعدة صفحة الترم تُطبَّق على الترم الثاني يوم تُنشر دروسه، لا بعده."""
+
+    def test_a_published_term_two_unit_reads_as_the_term_button(self):
+        from unittest import mock
+        with mock.patch.object(publish_lesson, "_hub_lessons",
+                               return_value={"chapter-05": [{"code": "5-1"}]}), \
+                mock.patch.object(publish_lesson, "_unit_block", return_value=""):
+            pages = dict(publish_lesson.build_hub_pages())
+        html = pages[publish_lesson.TERM2_PATH]
+        self.assertIn('class="hub-nav-primary" href="%schapter-05/"'
+                      % publish_lesson.TERM2_PATH, html)
+
+    def test_an_unpublished_term_two_unit_stays_text(self):
+        pages = dict(publish_lesson.build_hub_pages())
+        html = pages[publish_lesson.TERM2_PATH]
+        self.assertIn('<h2 id="chapter-05" class="home-unit-title">', html)
+        self.assertNotIn('href="%schapter-05/"' % publish_lesson.TERM2_PATH, html)
+
 if __name__ == "__main__":
     unittest.main()
 class SeoTitlesTests(unittest.TestCase):
