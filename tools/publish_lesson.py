@@ -509,7 +509,7 @@ def build_lesson_lede(config, subject, has_audio):
     return (
         "%s\u060C منهج البرمجة والذكاء الاصطناعي \u2014 الصف الثاني الثانوي\u060C البكالوريا. "
         "يجيب الدرس عن سؤال: %s %d صفحة\u060C لكل صفحة نصها الكامل بالعربية والإنجليزية%s\u060C "
-        "وإمكانية تحميله كملف pdf {{PDFLINK}}."
+        "وإمكانية تحميله كملف pdf من {{PDFLINK}}."
         % (subject, config["pivotQuestionAr"], config["declaredPageCount"], tail))
 
 
@@ -1290,7 +1290,7 @@ def lesson_pdf_link_html(config):
     فلا زر ولا سطر شرح ولا علامة: الكلمتان في آخر الوصف، بالأحمر على الشاشة.
     """
     href = "/assets/pdf/%s-%s.pdf" % (config["chapter"], config["lesson"])
-    return ('<a class="lesson-pdf-link" href="%s" download="%s">من هنا</a>'
+    return ('<a class="lesson-pdf-link" href="%s" download="%s">هنا</a>'
             % (html_escape(href, quote=True),
                html_escape(lesson_pdf_download_name(config), quote=True)))
 
