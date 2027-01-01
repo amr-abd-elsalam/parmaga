@@ -508,7 +508,8 @@ def build_lesson_lede(config, subject, has_audio):
     tail = "\u060C مع تسجيل صوتي" if has_audio else ""
     return (
         "%s\u060C منهج البرمجة والذكاء الاصطناعي \u2014 الصف الثاني الثانوي\u060C البكالوريا. "
-        "يجيب الدرس عن سؤال: %s %d صفحة\u060C لكل صفحة نصها الكامل بالعربية والإنجليزية%s."
+        "يجيب الدرس عن سؤال: %s %d صفحة\u060C لكل صفحة نصها الكامل بالعربية والإنجليزية%s\u060C "
+        "وإمكانية تحميله كملف pdf {{PDFLINK}}."
         % (subject, config["pivotQuestionAr"], config["declaredPageCount"], tail))
 
 
@@ -1276,20 +1277,15 @@ def lesson_video_html(config):
     return "\n".join(parts)
 
 
-def lesson_pdf_html(config):
-    """رابط تنزيل الدرس PDF: على الكلمات نفسها، بعلامة تنزيل صغيرة.
+def lesson_pdf_link_html(config):
+    """كلمتا «من هنا» داخل الوصف نفسه: هما رابط تنزيل الدرس PDF.
 
     الطالب يبحث عن «pdf» كثيرًا، والملف مولَّد من الصفحة نفسها بورقة الطباعة.
-    فلا زر ولا سطر شرح: رابط واحد بسيط بجوار الوصف، قبل مسار التصفح.
+    فلا زر ولا سطر شرح ولا علامة: الكلمتان في آخر الوصف، بالأحمر على الشاشة.
     """
     href = "/assets/pdf/%s-%s.pdf" % (config["chapter"], config["lesson"])
-    return (
-        '<p class="lesson-pdf">'
-        '<a class="lesson-pdf-link" href="%s" download>'
-        '<span class="lesson-pdf-mark" aria-hidden="true">&#8681;</span>'
-        'تحميل الدرس PDF</a>'
-        '</p>' % html_escape(href, quote=True))
-
+    return ('<a class="lesson-pdf-link" href="%s" download>من هنا</a>'
+            % html_escape(href, quote=True))
 
 
 def build_html(config, manifest):
@@ -1330,12 +1326,12 @@ def build_html(config, manifest):
     grade_label = course_label.split("\u060C")[-1].strip() if course_label else ""
     meta_description = lesson_meta_description(config, grade_label)
     assert_academic_year()
-    tmpl = tmpl.replace("{{LESSON_LEDE}}", html_escape(
-        build_lesson_lede(config, subject, bool(audio_base)), quote=True))
+    lede = html_escape(build_lesson_lede(config, subject, bool(audio_base)), quote=True)
+    lede = lede.replace("{{PDFLINK}}", lesson_pdf_link_html(config))
+    tmpl = tmpl.replace("{{LESSON_LEDE}}", lede)
     # المسار مرئيٌّ تحت وصف الدرس، بمقياس الصفحة نفسه ولون النص الثانوي،
     # فيُقرأ مسارًا لا عنوانًا. والعنصر الأخير نصٌّ لا رابط.
     tmpl = tmpl.replace("{{LESSON_TRAIL}}", lesson_trail_html_for(path))
-    tmpl = tmpl.replace("{{LESSON_PDF}}", lesson_pdf_html(config))
     tmpl = tmpl.replace("{{LESSON_VIDEO}}", lesson_video_html(config))
     permanent_url = "https://parmaga.com/courses/%s/%s/%s/%s/" % (
         config["course"], config["term"], config["chapter"], config["lesson"])
