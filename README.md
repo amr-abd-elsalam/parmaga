@@ -254,7 +254,7 @@ python3 tools/build_sitemap.py .
 python3 tools/check_schema.py
 ```
 
-ولتشغيل مجموعة الاختبارات كاملة، وهي 447 اختبارًا في اثني عشر ملفًا تحت `tests/`:
+ولتشغيل مجموعة الاختبارات كاملة، وهي 470 اختبارًا في ثلاثة عشر ملفًا تحت `tests/`:
 
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py' -v
