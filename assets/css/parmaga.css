@@ -3410,24 +3410,27 @@ body:not(.page-lesson) .site-footer {
   outline: none;
 }
 
-/* زر تنزيل الدرس PDF: فعل ثانوي بجوار العنوان، لا زر رئيسي يزاحم الفيديو.
-   مخفي أصلًا، ويُظهره @media screen وحده: فالطباعة — وملف الـPDF المولَّد
-   منها — لا يحملانه، بلا قاعدة طباعة جديدة تُضاف إلى الكتلة المجمدة. */
+
+/* رابط تنزيل الدرس PDF: على الكلمات نفسها بعلامة صغيرة، لا زر ولا سطر شرح.
+   مخفي أصلًا ويُظهره @media screen وحده، فلا يظهر في الطباعة ولا في الملف. */
 .lesson-pdf { display: none; }
 
 @media screen {
 .lesson-pdf {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--pg-space-2) var(--pg-space-3);
-  margin-block: 0 var(--pg-space-4);
+  display: block;
+  margin: var(--pg-space-2) 0 var(--pg-space-3);
 }
 }
 
-.lesson-pdf-hint {
-  color: var(--pg-slate-600);
-  font-size: .9rem;
+.lesson-pdf-link {
+  color: var(--pg-navy-700);
+  font-weight: var(--pg-font-weight-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lesson-pdf-mark {
+  font-size: .95em;
 }
 
 @media print {
