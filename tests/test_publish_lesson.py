@@ -654,12 +654,15 @@ class LessonPdfTests(unittest.TestCase):
             self.assertTrue(os.path.isfile(pdf), pdf)
             self.assertGreater(os.path.getsize(pdf), 100000, pdf)
 
-    def test_the_button_is_hidden_outside_screen(self):
+    def test_the_download_link_is_red_text_inside_the_lede(self):
         with open(os.path.join(REPO_ROOT, "assets", "css", "parmaga.css"),
                   encoding="utf-8") as f:
             css = f.read()
-        self.assertIn(".lesson-pdf { display: none; }", css)
+        # في الطباعة وفي الملف: نصٌّ عادي داخل الجملة، بلا لون ولا خط.
+        self.assertIn("color: inherit;\n  text-decoration: none;", css)
+        # على الشاشة وحدها: أحمر، وهو الرابط.
         self.assertIn("@media screen {", css)
+        self.assertIn("color: var(--pg-red-600);", css)
 
 if __name__ == "__main__":
     unittest.main()
