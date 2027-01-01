@@ -354,7 +354,8 @@ class ToolInventoryTests(unittest.TestCase):
     the repository. A new Python tool under tools/ needs its own ADR and must be
     added to this recorded set in the same pull request."""
 
-    RECORDED = ["annotate_svg_title.py", "browser_baseline.py", "build_sitemap.py",
+    RECORDED = ["annotate_svg_title.py", "browser_baseline.py", "build_lesson_pdf.py",
+                "build_sitemap.py",
                 "check_schema.py", "fix_bidi_numbers.py", "indexnow.py",
                 "lesson_schema.py", "normalize_rtl_svg.py", "publish_lesson.py",
                 "verify_lesson.py"]
@@ -633,6 +634,32 @@ class TermTwoUnitButtonTests(unittest.TestCase):
         html = pages[publish_lesson.TERM2_PATH]
         self.assertIn('<h2 id="chapter-05" class="home-unit-title">', html)
         self.assertNotIn('href="%schapter-05/"' % publish_lesson.TERM2_PATH, html)
+
+class LessonPdfTests(unittest.TestCase):
+    """لكل درس ملف PDF حقيقي، وصفحته تربطه، والزر لا يُطبع."""
+
+    def test_every_lesson_links_an_existing_pdf(self):
+        root = pathlib.Path(REPO_ROOT, "tools", "publish_configs", "programming-ai-baccalaureate-2",
+                            "term-1")
+        for config_path in sorted(root.glob("chapter-*/lesson-*.json")):
+            config = publish_lesson.load_config(str(config_path))
+            chapter, lesson = config["chapter"], config["lesson"]
+            page = os.path.join(REPO_ROOT, "courses", "programming-ai-baccalaureate-2",
+                                "term-1", chapter, lesson, "index.html")
+            with open(page, encoding="utf-8") as f:
+                html = f.read()
+            href = "/assets/pdf/%s-%s.pdf" % (chapter, lesson)
+            self.assertIn('href="%s" download' % href, html, lesson)
+            pdf = os.path.join(REPO_ROOT, href.lstrip("/"))
+            self.assertTrue(os.path.isfile(pdf), pdf)
+            self.assertGreater(os.path.getsize(pdf), 100000, pdf)
+
+    def test_the_button_is_hidden_outside_screen(self):
+        with open(os.path.join(REPO_ROOT, "assets", "css", "parmaga.css"),
+                  encoding="utf-8") as f:
+            css = f.read()
+        self.assertIn(".lesson-pdf { display: none; }", css)
+        self.assertIn("@media screen {", css)
 
 if __name__ == "__main__":
     unittest.main()

@@ -1276,6 +1276,21 @@ def lesson_video_html(config):
     return "\n".join(parts)
 
 
+def lesson_pdf_html(config):
+    """زر تنزيل الدرس PDF: الملف مولَّد من الصفحة نفسها بورقة الطباعة.
+
+    الطالب يبحث عن «pdf» كثيرًا، والملف موجود أصلًا، فالصفحة تقول ذلك صراحة:
+    زر ينزّل الملف، وسطر يقول ما فيه. والزر لا يُطبع ولا يظهر داخل الملف.
+    """
+    href = "/assets/pdf/%s-%s.pdf" % (config["chapter"], config["lesson"])
+    return (
+        '<p class="lesson-pdf">'
+        '<a class="action-link lesson-pdf-link" href="%s" download>'
+        'تحميل الدرس PDF</a>'
+        '<span class="lesson-pdf-hint">الشرائح كاملة، من غير واجهة، جاهزة للطباعة.</span>'
+        '</p>' % html_escape(href, quote=True))
+
+
 def build_html(config, manifest):
     tmpl = read_text(os.path.join(TOOLS_DIR, "templates", "lesson-page.html.tmpl"))
     tmpl = tmpl.replace("\r\n", "\n")
@@ -1319,6 +1334,7 @@ def build_html(config, manifest):
     # المسار مرئيٌّ تحت وصف الدرس، بمقياس الصفحة نفسه ولون النص الثانوي،
     # فيُقرأ مسارًا لا عنوانًا. والعنصر الأخير نصٌّ لا رابط.
     tmpl = tmpl.replace("{{LESSON_TRAIL}}", lesson_trail_html_for(path))
+    tmpl = tmpl.replace("{{LESSON_PDF}}", lesson_pdf_html(config))
     tmpl = tmpl.replace("{{LESSON_VIDEO}}", lesson_video_html(config))
     permanent_url = "https://parmaga.com/courses/%s/%s/%s/%s/" % (
         config["course"], config["term"], config["chapter"], config["lesson"])

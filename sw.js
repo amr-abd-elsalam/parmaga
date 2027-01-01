@@ -34,11 +34,11 @@
    ========================================================================== */
 'use strict';
 
-var BUILD = '6fee5fcb';
+var BUILD = 'ab3a3633';
 var PRECACHE = ["/",
   "/courses/programming-ai-baccalaureate-2/",
   "/courses/programming-ai-baccalaureate-2/term-1/",
-  "/assets/css/parmaga.css?v=f401141c",
+  "/assets/css/parmaga.css?v=d7c40f74",
   "/assets/js/lesson-board.js?v=46dd91ac",
   "/assets/js/lesson-nav.js?v=ea1c5c43",
   "/assets/js/lesson-viewer.js?v=b0a6067b",
@@ -55,7 +55,7 @@ var PRECACHE = ["/",
   "/assets/images/amr-abdelsalam-ad-1080.webp",
   "/assets/images/amr-abdelsalam-ad-1536.webp"];
 /* الحرجة: إن سقط أحدها فالتركيب يفشل ولا يُنشأ عامل بقشرة فارغة. */
-var CRITICAL = ["/", "/offline.html", "/assets/css/parmaga.css?v=f401141c"];
+var CRITICAL = ["/", "/offline.html", "/assets/css/parmaga.css?v=d7c40f74"];
 
 var SHELL_CACHE = 'parmaga-shell-' + BUILD;
 var CONTENT_CACHE = 'parmaga-content-v1';
