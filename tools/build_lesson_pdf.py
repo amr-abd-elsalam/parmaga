@@ -63,6 +63,7 @@ def main(argv):
             url = "http://127.0.0.1:%d/courses/%s/%s/%s/%s/" % (port, COURSE, TERM, chapter, lesson)
             out = os.path.join(out_dir, "%s-%s.pdf" % (chapter, lesson))
             subprocess.run([CHROME, "--headless", "--disable-gpu", "--no-sandbox",
+                            "--no-pdf-header-footer",
                             "--virtual-time-budget=15000",
                             "--run-all-compositor-stages-before-draw",
                             "--print-to-pdf=" + out, url],
