@@ -499,6 +499,41 @@ summary:focus-visible {
   text-decoration: underline;
 }
 
+/* صفحة المنهج: الترم والوحدة زرّان بشكل زر «المنهج كامل» في الرئيسة، لا عنوانًا
+   داخل صندوق. هنا يُستبدل شكل العنوان كله: الخط والمقاس واللون ووسم الوحدة،
+   فلا يبقى من العنوان إلا موضعه في الصفحة. */
+.page-hub .home-unit-title > a.hub-nav-button {
+  display: inline-flex;
+  min-height: var(--pg-touch-target);
+  align-items: center;
+  justify-content: center;
+  padding: var(--pg-space-2) var(--pg-space-3);
+  border: var(--pg-border-width) solid var(--pg-navy-700);
+  border-radius: var(--pg-radius-control);
+  background: var(--pg-paper-2);
+  color: var(--pg-navy-700);
+  font-family: var(--pg-font-family-base);
+  font-size: 1rem;
+  font-weight: var(--pg-font-weight-strong);
+  line-height: var(--pg-line-height-body);
+  text-decoration: none;
+}
+
+.page-hub .home-unit-title > a.hub-nav-button:hover,
+.page-hub .home-unit-title > a.hub-nav-button:focus-visible {
+  border-color: var(--pg-navy-900);
+  background: var(--pg-navy-700);
+  color: var(--pg-paper);
+  text-decoration: none;
+}
+
+.page-hub .home-unit-title > a.hub-nav-button .home-unit-label {
+  padding-inline: 0;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+}
+
 .page-hub main > p,
 .page-hub main .page-section > p,
 .page-hub main .page-section > .hub-measure {
