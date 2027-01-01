@@ -1687,7 +1687,8 @@ def _unit_block(unit_h1, entries, section_id, level=2, heading=True, unit_href=N
     if heading:
         title = html_escape(unit_h1)
         if unit_href:
-            title = '<a href="%s">%s</a>' % (html_escape(unit_href, quote=True), title)
+            title = ('<a class="hub-nav-primary" href="%s">%s</a>'
+                     % (html_escape(unit_href, quote=True), title))
         head = ('<section class="page-section" aria-labelledby="%s">\n'
                 '<h%d id="%s" class="home-unit-title">%s</h%d>\n'
                 % (section_id, level, section_id, title, level))
